@@ -1,0 +1,31 @@
+name: Allrounder CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run workspace audit & gate
+        run: |
+          ./scripts/check-workspace.sh
+          python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
+
+      - name: Run unit tests & skill trigger evals
+        run: |
+          python3 -m unittest discover -s workflows/allrounder/tests -p 'test_*.py' -v
+          python3 skills/allrounder-workflow/evals/run_evals.py

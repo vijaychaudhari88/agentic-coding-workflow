@@ -208,7 +208,9 @@ def run_upstream_check(
 
     for src in data.get("sources", []):
         sid = str(src["id"])
-        if filters and sid not in filters and src["name"].lower() not in filters and src["repo"].lower() not in filters:
+        sname = str(src.get("name", "")).lower()
+        srepo = str(src.get("repo", "")).lower()
+        if filters and sid not in filters and sname not in filters and srepo not in filters:
             continue
 
         age = _days_since(src.get("last_checked", ""), now_date)

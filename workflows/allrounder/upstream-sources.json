@@ -15,8 +15,21 @@
       "adopted": [
         {
           "mechanism": "DEFINE->SHIP lifecycle, interview-me, floor-guard, specialist auditors, /a11y, /webperf, /constraints",
-          "target_phases": ["P1", "P2", "P3", "P5", "P7", "P8"],
-          "upstream_paths": ["skills/**", "commands/**", "scripts/**", "evals/**", "SKILL.md"],
+          "target_phases": [
+            "P1",
+            "P2",
+            "P3",
+            "P5",
+            "P7",
+            "P8"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "commands/**",
+            "scripts/**",
+            "evals/**",
+            "SKILL.md"
+          ],
           "local_files": [
             "skills/allrounder-p3-spec/SKILL.md",
             "skills/allrounder-p3-spec/references/spec-driven-gates.md",
@@ -43,8 +56,19 @@
       "adopted": [
         {
           "mechanism": "grilling, to-spec, to-tickets, domain-modeling, .out-of-scope, GLOSSARY/SCOPE/ADR, handoff, retro",
-          "target_phases": ["P1", "P2", "P3", "P4", "P7", "P9"],
-          "upstream_paths": ["**/SKILL.md", "scripts/**", "commands/**"],
+          "target_phases": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P7",
+            "P9"
+          ],
+          "upstream_paths": [
+            "**/SKILL.md",
+            "scripts/**",
+            "commands/**"
+          ],
           "local_files": [
             "skills/allrounder-setup/scripts/init-project.py",
             "skills/allrounder-workflow/commands/allrounder-grill-with-docs.md",
@@ -69,8 +93,21 @@
       "adopted": [
         {
           "mechanism": "SessionStart bootstrap, HARD-GATE spec lock, worktrees, Verification Iron Law, 5-round breaker, 13-harness plugin packaging",
-          "target_phases": ["P1", "P3", "P4", "P5", "P6", "P7"],
-          "upstream_paths": ["skills/**", "hooks/**", "docs/porting-to-a-new-harness.md", ".*-plugin/**", "gemini-extension.json"],
+          "target_phases": [
+            "P1",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "hooks/**",
+            "docs/porting-to-a-new-harness.md",
+            ".*-plugin/**",
+            "gemini-extension.json"
+          ],
           "local_files": [
             "skills/allrounder-setup/scripts/install-allrounder.py",
             "skills/allrounder-p4-architect/SKILL.md",
@@ -94,8 +131,19 @@
       "adopted": [
         {
           "mechanism": "Elephant vs Goldfish fresh-context split, comprehension test, egm-review-loop, egm-drift-report, cross-harness adapters",
-          "target_phases": ["P1", "P2", "P3", "P7", "P9"],
-          "upstream_paths": ["skills/**", "adapters/**", "scripts/**", "*.md"],
+          "target_phases": [
+            "P1",
+            "P2",
+            "P3",
+            "P7",
+            "P9"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "adapters/**",
+            "scripts/**",
+            "*.md"
+          ],
           "local_files": [
             "skills/allrounder-p7-review/SKILL.md",
             "skills/allrounder-workflow/commands/allrounder-egm-bootstrap.md",
@@ -117,8 +165,19 @@
       "adopted": [
         {
           "mechanism": "poteto-mode, architect, figure-it-out, interrogate, arena, comment-sicko, unslop, blast-radius, statechart, show-me-your-work",
-          "target_phases": ["P2", "P4", "P5", "P6", "P7", "P9"],
-          "upstream_paths": ["pstack/**", "**/SKILL.md", "**/commands/**"],
+          "target_phases": [
+            "P2",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P9"
+          ],
+          "upstream_paths": [
+            "pstack/**",
+            "**/SKILL.md",
+            "**/commands/**"
+          ],
           "local_files": [
             "skills/allrounder-workflow/commands/allrounder-architect.md",
             "skills/allrounder-workflow/commands/allrounder-arena.md",
@@ -141,8 +200,19 @@
       "adopted": [
         {
           "mechanism": "6-rung smallest-change ladder, shortcut debt ledger, SessionStart symbol map, byte-equality rule check",
-          "target_phases": ["P1", "P2", "P4", "P5", "P9"],
-          "upstream_paths": ["skills/**", "rules/**", "hooks/**", "scripts/**"],
+          "target_phases": [
+            "P1",
+            "P2",
+            "P4",
+            "P5",
+            "P9"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "rules/**",
+            "hooks/**",
+            "scripts/**"
+          ],
           "local_files": [
             "skills/allrounder-p5-execute/SKILL.md",
             "skills/allrounder-workflow/commands/allrounder-ponytail-debt.md"
@@ -162,8 +232,20 @@
       "adopted": [
         {
           "mechanism": "check-careful, check-freeze, SHA-256 verify-gate, commit-bound ship-receipt, disjoint worktrees",
-          "target_phases": ["P4", "P5", "P6", "P8", "P9"],
-          "upstream_paths": ["**/check-careful*", "**/check-freeze*", "*verify*", "*ship*", "skills/**"],
+          "target_phases": [
+            "P4",
+            "P5",
+            "P6",
+            "P8",
+            "P9"
+          ],
+          "upstream_paths": [
+            "**/check-careful*",
+            "**/check-freeze*",
+            "*verify*",
+            "*ship*",
+            "skills/**"
+          ],
           "local_files": [
             "skills/allrounder-p8-security/SKILL.md",
             "skills/allrounder-p9-release/SKILL.md",
@@ -185,9 +267,22 @@
       "adopted": [
         {
           "mechanism": "egress-firewall enforcement, workflow hardening, devcontainer firewall, plugin test & security mods",
-          "target_phases": ["P1", "P5", "P6", "P8"],
-          "upstream_paths": [".github/egress-firewall.yaml", ".devcontainer/init-firewall.sh", "plugins/**", "scripts/check_workflow_hardening.py"],
-          "local_files": ["skills/allrounder-p8-security/SKILL.md", "skills/allrounder-p1-substrate/SKILL.md"]
+          "target_phases": [
+            "P1",
+            "P5",
+            "P6",
+            "P8"
+          ],
+          "upstream_paths": [
+            ".github/egress-firewall.yaml",
+            ".devcontainer/init-firewall.sh",
+            "plugins/**",
+            "scripts/check_workflow_hardening.py"
+          ],
+          "local_files": [
+            "skills/allrounder-p8-security/SKILL.md",
+            "skills/allrounder-p1-substrate/SKILL.md"
+          ]
         }
       ]
     },
@@ -203,9 +298,20 @@
       "adopted": [
         {
           "mechanism": "binary asset denial, heading-scoped doc reader, multi-engine timeout runner",
-          "target_phases": ["P2", "P5", "P6", "P8"],
-          "upstream_paths": ["scripts/**", ".claude/**"],
-          "local_files": ["skills/allrounder-p5-execute/SKILL.md", "skills/allrounder-p6-verify/SKILL.md"]
+          "target_phases": [
+            "P2",
+            "P5",
+            "P6",
+            "P8"
+          ],
+          "upstream_paths": [
+            "scripts/**",
+            ".claude/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p5-execute/SKILL.md",
+            "skills/allrounder-p6-verify/SKILL.md"
+          ]
         }
       ]
     },
@@ -221,9 +327,21 @@
       "adopted": [
         {
           "mechanism": "RepoMap ranking + prompt-cache stability, ArchitectCoder plan/edit split, .aiderignore scope lock",
-          "target_phases": ["P2", "P4", "P5", "P6"],
-          "upstream_paths": ["aider/repomap.py", "aider/coders/architect_coder.py", "aider/linter.py"],
-          "local_files": ["skills/token-economy/SKILL.md", "skills/allrounder-p4-architect/SKILL.md"]
+          "target_phases": [
+            "P2",
+            "P4",
+            "P5",
+            "P6"
+          ],
+          "upstream_paths": [
+            "aider/repomap.py",
+            "aider/coders/architect_coder.py",
+            "aider/linter.py"
+          ],
+          "local_files": [
+            "skills/token-economy/SKILL.md",
+            "skills/allrounder-p4-architect/SKILL.md"
+          ]
         }
       ]
     },
@@ -239,9 +357,20 @@
       "adopted": [
         {
           "mechanism": "WindowedFile bounded viewer, interactive command filter (PAGER=cat), LastNObservations compaction",
-          "target_phases": ["P1", "P5", "P6"],
-          "upstream_paths": ["sweagent/environment/**", "sweagent/agent/history_processors.py", "config/**"],
-          "local_files": ["skills/allrounder-p1-substrate/SKILL.md", "skills/token-economy/SKILL.md"]
+          "target_phases": [
+            "P1",
+            "P5",
+            "P6"
+          ],
+          "upstream_paths": [
+            "sweagent/environment/**",
+            "sweagent/agent/history_processors.py",
+            "config/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p1-substrate/SKILL.md",
+            "skills/token-economy/SKILL.md"
+          ]
         }
       ]
     },
@@ -257,9 +386,19 @@
       "adopted": [
         {
           "mechanism": "offline manual-edit reconciliation, RelevantFiles filtering, BugHunter state machine",
-          "target_phases": ["P2", "P4", "P5"],
-          "upstream_paths": ["core/agents/**", "core/state/**"],
-          "local_files": ["skills/allrounder-p5-execute/SKILL.md", "workflows/allrounder/02-core-lifecycle-and-gates.md"]
+          "target_phases": [
+            "P2",
+            "P4",
+            "P5"
+          ],
+          "upstream_paths": [
+            "core/agents/**",
+            "core/state/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p5-execute/SKILL.md",
+            "workflows/allrounder/02-core-lifecycle-and-gates.md"
+          ]
         }
       ]
     },
@@ -275,9 +414,21 @@
       "adopted": [
         {
           "mechanism": "ACP multi-backend routing, Host/Origin DNS/CSRF guard, 7-day release-age cooldown, diff mutation testing",
-          "target_phases": ["P4", "P5", "P6", "P8"],
-          "upstream_paths": ["openhands/security/**", "openhands/runtime/**", "openhands/agenthub/**"],
-          "local_files": ["skills/allrounder-p8-security/SKILL.md", "workflows/allrounder/04-verification-security-and-token-economy.md"]
+          "target_phases": [
+            "P4",
+            "P5",
+            "P6",
+            "P8"
+          ],
+          "upstream_paths": [
+            "openhands/security/**",
+            "openhands/runtime/**",
+            "openhands/agenthub/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p8-security/SKILL.md",
+            "workflows/allrounder/04-verification-security-and-token-economy.md"
+          ]
         }
       ]
     },
@@ -293,9 +444,21 @@
       "adopted": [
         {
           "mechanism": "incremental git diff + SHA-256 AST graph, minimal-context query, blast-radius risk scorer, LoopbackOriginGuard",
-          "target_phases": ["P2", "P4", "P6", "P7", "P8"],
-          "upstream_paths": ["code_review_graph/**", "src/**"],
-          "local_files": ["skills/token-economy/SKILL.md", "skills/allrounder-workflow/commands/allrounder-blast-radius.md"]
+          "target_phases": [
+            "P2",
+            "P4",
+            "P6",
+            "P7",
+            "P8"
+          ],
+          "upstream_paths": [
+            "code_review_graph/**",
+            "src/**"
+          ],
+          "local_files": [
+            "skills/token-economy/SKILL.md",
+            "skills/allrounder-workflow/commands/allrounder-blast-radius.md"
+          ]
         }
       ]
     },
@@ -311,9 +474,20 @@
       "adopted": [
         {
           "mechanism": "AX-tree visibility stripping, domain/secret masking, batch screenshot pruning, post-run judge",
-          "target_phases": ["P5", "P6", "P8"],
-          "upstream_paths": ["browser_use/dom/**", "browser_use/browser/**", "browser_use/agent/judge.py"],
-          "local_files": ["skills/allrounder-p6-verify/SKILL.md", "skills/allrounder-p8-security/SKILL.md"]
+          "target_phases": [
+            "P5",
+            "P6",
+            "P8"
+          ],
+          "upstream_paths": [
+            "browser_use/dom/**",
+            "browser_use/browser/**",
+            "browser_use/agent/judge.py"
+          ],
+          "local_files": [
+            "skills/allrounder-p6-verify/SKILL.md",
+            "skills/allrounder-p8-security/SKILL.md"
+          ]
         }
       ]
     },
@@ -329,9 +503,20 @@
       "adopted": [
         {
           "mechanism": "bounded depth/breadth search, multi-tier compression, report-in-files <=150w reply rule",
-          "target_phases": ["P2", "P4", "P5", "P7"],
-          "upstream_paths": ["gpt_researcher/skills/**", "multi_agents/**"],
-          "local_files": ["skills/token-economy/SKILL.md", "workflows/allrounder/04-verification-security-and-token-economy.md"]
+          "target_phases": [
+            "P2",
+            "P4",
+            "P5",
+            "P7"
+          ],
+          "upstream_paths": [
+            "gpt_researcher/skills/**",
+            "multi_agents/**"
+          ],
+          "local_files": [
+            "skills/token-economy/SKILL.md",
+            "workflows/allrounder/04-verification-security-and-token-economy.md"
+          ]
         }
       ]
     },
@@ -347,9 +532,20 @@
       "adopted": [
         {
           "mechanism": "HITLRequest contracts, ToolCallLimitMiddleware, ClearToolUsesEdit compaction, PII redaction",
-          "target_phases": ["P3", "P4", "P5", "P8", "P9"],
-          "upstream_paths": ["libs/langchain/langchain/agents/middleware/**"],
-          "local_files": ["workflows/allrounder/02-core-lifecycle-and-gates.md", "skills/allrounder-p8-security/SKILL.md"]
+          "target_phases": [
+            "P3",
+            "P4",
+            "P5",
+            "P8",
+            "P9"
+          ],
+          "upstream_paths": [
+            "libs/langchain/langchain/agents/middleware/**"
+          ],
+          "local_files": [
+            "workflows/allrounder/02-core-lifecycle-and-gates.md",
+            "skills/allrounder-p8-security/SKILL.md"
+          ]
         }
       ]
     },
@@ -365,9 +561,17 @@
       "adopted": [
         {
           "mechanism": "Dual-ledger Task+Progress Ledger w/ stall counter, typed handoffs, TerminationCondition algebra",
-          "target_phases": ["P4", "P5"],
-          "upstream_paths": ["python/packages/autogen-agentchat/**"],
-          "local_files": ["workflows/allrounder/02-core-lifecycle-and-gates.md", "skills/allrounder-setup/scripts/init-project.py"]
+          "target_phases": [
+            "P4",
+            "P5"
+          ],
+          "upstream_paths": [
+            "python/packages/autogen-agentchat/**"
+          ],
+          "local_files": [
+            "workflows/allrounder/02-core-lifecycle-and-gates.md",
+            "skills/allrounder-setup/scripts/init-project.py"
+          ]
         }
       ]
     },
@@ -383,9 +587,19 @@
       "adopted": [
         {
           "mechanism": "ActionNode schemas w/ ReviewMode/ReviseMode, cross-run ExperienceManager",
-          "target_phases": ["P3", "P4", "P5", "P9"],
-          "upstream_paths": ["metagpt/actions/action_node.py", "metagpt/ext/sela/**"],
-          "local_files": ["workflows/allrounder/02-core-lifecycle-and-gates.md"]
+          "target_phases": [
+            "P3",
+            "P4",
+            "P5",
+            "P9"
+          ],
+          "upstream_paths": [
+            "metagpt/actions/action_node.py",
+            "metagpt/ext/sela/**"
+          ],
+          "local_files": [
+            "workflows/allrounder/02-core-lifecycle-and-gates.md"
+          ]
         }
       ]
     },
@@ -401,9 +615,19 @@
       "adopted": [
         {
           "mechanism": "Lossless archive-backed compaction, @approval gates, PromptInjectionGuardrail",
-          "target_phases": ["P4", "P5", "P8"],
-          "upstream_paths": ["libs/agno/agno/compression/**", "libs/agno/agno/guardrails/**"],
-          "local_files": ["skills/allrounder-p8-security/SKILL.md", "skills/token-economy/SKILL.md"]
+          "target_phases": [
+            "P4",
+            "P5",
+            "P8"
+          ],
+          "upstream_paths": [
+            "libs/agno/agno/compression/**",
+            "libs/agno/agno/guardrails/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p8-security/SKILL.md",
+            "skills/token-economy/SKILL.md"
+          ]
         }
       ]
     },
@@ -419,9 +643,19 @@
       "adopted": [
         {
           "mechanism": "Budget-aware RoleAssigner, VerticalDecisionMaker review filtering, JsonRepair fallback",
-          "target_phases": ["P4", "P5", "P6", "P7"],
-          "upstream_paths": ["agentverse/environments/**", "agentverse/agents/**"],
-          "local_files": ["skills/allrounder-p7-review/SKILL.md"]
+          "target_phases": [
+            "P4",
+            "P5",
+            "P6",
+            "P7"
+          ],
+          "upstream_paths": [
+            "agentverse/environments/**",
+            "agentverse/agents/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p7-review/SKILL.md"
+          ]
         }
       ]
     },
@@ -437,9 +671,19 @@
       "adopted": [
         {
           "mechanism": "ContinueGate (budget slope + rework ratio), EnforcementGates, OWASP-ASI01 ToolOutputGuardrail",
-          "target_phases": ["P4", "P5", "P8"],
-          "upstream_paths": ["src/gates/**", "src/guardrails/**"],
-          "local_files": ["skills/allrounder-p5-execute/SKILL.md", "skills/allrounder-p8-security/SKILL.md"]
+          "target_phases": [
+            "P4",
+            "P5",
+            "P8"
+          ],
+          "upstream_paths": [
+            "src/gates/**",
+            "src/guardrails/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p5-execute/SKILL.md",
+            "skills/allrounder-p8-security/SKILL.md"
+          ]
         }
       ]
     },
@@ -455,9 +699,17 @@
       "adopted": [
         {
           "mechanism": "AST-parsed versioned function registry, execution lineage tracking",
-          "target_phases": ["P1", "P5", "P6"],
-          "upstream_paths": ["babyagi/functionz/**"],
-          "local_files": ["workflows/allrounder/03-target-profiles.md"]
+          "target_phases": [
+            "P1",
+            "P5",
+            "P6"
+          ],
+          "upstream_paths": [
+            "babyagi/functionz/**"
+          ],
+          "local_files": [
+            "workflows/allrounder/03-target-profiles.md"
+          ]
         }
       ]
     },
@@ -473,9 +725,18 @@
       "adopted": [
         {
           "mechanism": "Offline Mock/grammar match tests, constrained decoding contracts",
-          "target_phases": ["P3", "P5", "P6"],
-          "upstream_paths": ["guidance/**", "tests/unit/**"],
-          "local_files": ["workflows/allrounder/03-target-profiles.md"]
+          "target_phases": [
+            "P3",
+            "P5",
+            "P6"
+          ],
+          "upstream_paths": [
+            "guidance/**",
+            "tests/unit/**"
+          ],
+          "local_files": [
+            "workflows/allrounder/03-target-profiles.md"
+          ]
         }
       ]
     },
@@ -491,9 +752,19 @@
       "adopted": [
         {
           "mechanism": "Archival vs recall memory tiering realized via CONTEXT_LEDGER.md",
-          "target_phases": ["P1", "P5", "P9"],
-          "upstream_paths": ["AGENTS.md", "README.md"],
-          "local_files": ["skills/token-economy/SKILL.md", "skills/allrounder-setup/scripts/init-project.py"]
+          "target_phases": [
+            "P1",
+            "P5",
+            "P9"
+          ],
+          "upstream_paths": [
+            "AGENTS.md",
+            "README.md"
+          ],
+          "local_files": [
+            "skills/token-economy/SKILL.md",
+            "skills/allrounder-setup/scripts/init-project.py"
+          ]
         }
       ]
     },
@@ -509,9 +780,20 @@
       "adopted": [
         {
           "mechanism": "anti-workaround rule, OutputFailureOrchestrator, openspec workflow contracts",
-          "target_phases": ["P1", "P3", "P4", "P5"],
-          "upstream_paths": [".claude/**", "AGENTS.md", "docs/openspec/**"],
-          "local_files": ["workflows/allrounder/02-core-lifecycle-and-gates.md"]
+          "target_phases": [
+            "P1",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "upstream_paths": [
+            ".claude/**",
+            "AGENTS.md",
+            "docs/openspec/**"
+          ],
+          "local_files": [
+            "workflows/allrounder/02-core-lifecycle-and-gates.md"
+          ]
         }
       ]
     },
@@ -527,9 +809,16 @@
       "adopted": [
         {
           "mechanism": "DAG cycle prevention, multi-parent fan-in sync, stale HITL state clearing",
-          "target_phases": ["P4", "P5"],
-          "upstream_paths": ["packages/server/src/utils/buildAgentflow.ts"],
-          "local_files": ["skills/allrounder-p4-architect/SKILL.md"]
+          "target_phases": [
+            "P4",
+            "P5"
+          ],
+          "upstream_paths": [
+            "packages/server/src/utils/buildAgentflow.ts"
+          ],
+          "local_files": [
+            "skills/allrounder-p4-architect/SKILL.md"
+          ]
         }
       ]
     },
@@ -545,9 +834,19 @@
       "adopted": [
         {
           "mechanism": "SHA-256 deterministic eval sampling, typed NUMERIC/BOOLEAN/CATEGORICAL judge contracts",
-          "target_phases": ["P6", "P7", "P9"],
-          "upstream_paths": ["worker/src/features/evaluation/**", "AGENTS.md"],
-          "local_files": ["workflows/allrounder/03-target-profiles.md", "skills/allrounder-p6-verify/SKILL.md"]
+          "target_phases": [
+            "P6",
+            "P7",
+            "P9"
+          ],
+          "upstream_paths": [
+            "worker/src/features/evaluation/**",
+            "AGENTS.md"
+          ],
+          "local_files": [
+            "workflows/allrounder/03-target-profiles.md",
+            "skills/allrounder-p6-verify/SKILL.md"
+          ]
         }
       ]
     },
@@ -563,9 +862,19 @@
       "adopted": [
         {
           "mechanism": "TokenUsage normalization (cached/reasoning), success vs fail token attribution, promptarmor guardrails",
-          "target_phases": ["P6", "P8", "P9"],
-          "upstream_paths": ["agentops/instrumentation/**", "agentops/guardrails/**"],
-          "local_files": ["skills/token-economy/SKILL.md", "workflows/allrounder/04-verification-security-and-token-economy.md"]
+          "target_phases": [
+            "P6",
+            "P8",
+            "P9"
+          ],
+          "upstream_paths": [
+            "agentops/instrumentation/**",
+            "agentops/guardrails/**"
+          ],
+          "local_files": [
+            "skills/token-economy/SKILL.md",
+            "workflows/allrounder/04-verification-security-and-token-economy.md"
+          ]
         }
       ]
     },
@@ -581,9 +890,18 @@
       "adopted": [
         {
           "mechanism": "fail-closed PII sanitization, temp=0 DebateJudge pattern, strict JSON fence stripper",
-          "target_phases": ["P2", "P5", "P7", "P8"],
-          "upstream_paths": ["README.md"],
-          "local_files": ["skills/allrounder-p8-security/SKILL.md"]
+          "target_phases": [
+            "P2",
+            "P5",
+            "P7",
+            "P8"
+          ],
+          "upstream_paths": [
+            "README.md"
+          ],
+          "local_files": [
+            "skills/allrounder-p8-security/SKILL.md"
+          ]
         }
       ]
     },
@@ -599,9 +917,22 @@
       "adopted": [
         {
           "mechanism": "5-tier skill CI, env -i isolated mktemp dispatches, least-privilege MCP routing",
-          "target_phases": ["P1", "P4", "P5", "P6", "P7", "P8"],
-          "upstream_paths": [".claude/**", "skills/**"],
-          "local_files": ["skills/allrounder-p4-architect/SKILL.md", "skills/allrounder-p8-security/SKILL.md"]
+          "target_phases": [
+            "P1",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8"
+          ],
+          "upstream_paths": [
+            ".claude/**",
+            "skills/**"
+          ],
+          "local_files": [
+            "skills/allrounder-p4-architect/SKILL.md",
+            "skills/allrounder-p8-security/SKILL.md"
+          ]
         }
       ]
     },
@@ -617,9 +948,16 @@
       "adopted": [
         {
           "mechanism": "architecture x domain tagging taxonomy",
-          "target_phases": ["P2", "P4"],
-          "upstream_paths": ["README.md"],
-          "local_files": ["workflows/allrounder/01-triage-and-lanes.md"]
+          "target_phases": [
+            "P2",
+            "P4"
+          ],
+          "upstream_paths": [
+            "README.md"
+          ],
+          "local_files": [
+            "workflows/allrounder/01-triage-and-lanes.md"
+          ]
         }
       ]
     },
@@ -635,9 +973,19 @@
       "adopted": [
         {
           "mechanism": "20-category surface taxonomy, OWASP Agentic Top 10, NIST/EU compliance hooks",
-          "target_phases": ["P1", "P2", "P6", "P8", "P9"],
-          "upstream_paths": ["README.md"],
-          "local_files": ["skills/allrounder-p8-security/SKILL.md"]
+          "target_phases": [
+            "P1",
+            "P2",
+            "P6",
+            "P8",
+            "P9"
+          ],
+          "upstream_paths": [
+            "README.md"
+          ],
+          "local_files": [
+            "skills/allrounder-p8-security/SKILL.md"
+          ]
         }
       ]
     },
@@ -647,14 +995,24 @@
       "repo": "multica-ai/andrej-karpathy-skills",
       "url": "https://github.com/multica-ai/andrej-karpathy-skills",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "4 behavioral principles (Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution)",
-          "target_phases": ["P2", "P3", "P5", "P7"],
-          "upstream_paths": ["SKILL.md", "CLAUDE.md", "README.md", "skills/**"],
+          "target_phases": [
+            "P2",
+            "P3",
+            "P5",
+            "P7"
+          ],
+          "upstream_paths": [
+            "SKILL.md",
+            "CLAUDE.md",
+            "README.md",
+            "skills/**"
+          ],
           "local_files": [
             "skills/allrounder-p5-execute/SKILL.md",
             "skills/allrounder-workflow/commands/allrounder-karpathy-guidelines.md",
@@ -670,14 +1028,20 @@
       "repo": "heydamir/unslop",
       "url": "https://github.com/heydamir/unslop",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "8091f22aaf303843caf45528541f746b4767e3de",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "9-pass UI redline audit + anti-hype/no-trend-swap constraints + RTL mirroring checklist",
-          "target_phases": ["P6", "P7"],
-          "upstream_paths": ["SKILL.md", "references/**"],
+          "target_phases": [
+            "P6",
+            "P7"
+          ],
+          "upstream_paths": [
+            "SKILL.md",
+            "references/**"
+          ],
           "local_files": [
             "skills/allrounder-p7-review/references/ui-redline-passes.md",
             "skills/allrounder-p7-review/references/rtl-checklist.md",
@@ -693,14 +1057,23 @@
       "repo": "DeadInternetStudios/100x-engineer-skill",
       "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "db57003588b2dd3804b77534eeb21252738b9e93",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "Hash-anchored verify/ledger.tsv staleness tracking, 6 formal properties, planted-bug prove-it gate",
-          "target_phases": ["P3", "P5", "P7", "P9"],
-          "upstream_paths": ["skills/**", "SKILL.md", "lib/**"],
+          "target_phases": [
+            "P3",
+            "P5",
+            "P7",
+            "P9"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "SKILL.md",
+            "lib/**"
+          ],
           "local_files": [
             "workflows/allrounder/bin/allrounder.py",
             "skills/allrounder-p5-execute/SKILL.md",
@@ -715,14 +1088,27 @@
       "repo": "ayghri/i-have-adhd",
       "url": "https://github.com/ayghri/i-have-adhd",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "a4335cffce3664fbbd2731f6f7f376972641a3d8",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "10-rule action-first zero-filler output & <=5-item cognitive-load contract",
-          "target_phases": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9"],
-          "upstream_paths": ["skills/**", "SKILL.md"],
+          "target_phases": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "SKILL.md"
+          ],
           "local_files": [
             "skills/token-economy/SKILL.md",
             "skills/allrounder-workflow/commands/allrounder-focus-mode.md"
@@ -732,17 +1118,23 @@
     },
     {
       "id": 38,
+      "name": "icm-architect",
       "repo": "RinDig/icm-architect",
       "url": "https://github.com/RinDig/icm-architect",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "ICM 3-primitive layout vocabulary (Sequences, Shelves, Catalogs) and dry-run Restructure/Audit mode",
-          "target_phases": ["P1"],
-          "upstream_paths": ["SKILL.md", "skills/**"],
+          "target_phases": [
+            "P1"
+          ],
+          "upstream_paths": [
+            "SKILL.md",
+            "skills/**"
+          ],
           "local_files": [
             "skills/allrounder-p1-substrate/SKILL.md",
             "skills/allrounder-workflow/commands/allrounder-restructure.md"
@@ -752,17 +1144,25 @@
     },
     {
       "id": 39,
+      "name": "Claude-BugHunter",
       "repo": "elementalsouls/Claude-BugHunter",
       "url": "https://github.com/elementalsouls/Claude-BugHunter",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "5d1c9f319cc0a669ebc2066561b1a08aade72cba",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "Defensive AppSec & CI/CD vulnerability checklist, 7-Question Validation Gate (false-positive filter), and evidence/PII hygiene",
-          "target_phases": ["P7", "P8"],
-          "upstream_paths": ["skills/**", "docs/**", "README.md"],
+          "target_phases": [
+            "P7",
+            "P8"
+          ],
+          "upstream_paths": [
+            "skills/**",
+            "docs/**",
+            "README.md"
+          ],
           "local_files": [
             "skills/allrounder-p8-security/SKILL.md",
             "skills/allrounder-p8-security/references/appsec-audit-checklist.md",
@@ -773,17 +1173,25 @@
     },
     {
       "id": 40,
+      "name": "plannotator",
       "repo": "backnotprop/plannotator",
       "url": "https://github.com/backnotprop/plannotator",
       "tier": "tier-1-skills",
-      "last_seen_sha": "",
+      "last_seen_sha": "5e73b034e96965a06a64a8b2c96acada09d20870",
       "last_checked": "2026-12-08",
       "etag": "",
       "adopted": [
         {
           "mechanism": "Optional plannotator CLI detection, 4-verb plan/diff annotation protocol (STRIKE/REPLACE/COMMENT/APPROVE), and round-over-round plan-diff review",
-          "target_phases": ["P3", "P7"],
-          "upstream_paths": ["README.md", "skills/**", "packages/**"],
+          "target_phases": [
+            "P3",
+            "P7"
+          ],
+          "upstream_paths": [
+            "README.md",
+            "skills/**",
+            "packages/**"
+          ],
           "local_files": [
             "skills/allrounder-setup/scripts/scan_ecosystem.py",
             "skills/allrounder-p3-spec/SKILL.md",

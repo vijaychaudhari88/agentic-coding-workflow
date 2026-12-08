@@ -1,6 +1,6 @@
 ---
 name: allrounder-setup
-description: Install, link, verify, or uninstall the Allrounder modular skill pack and slash commands across Antigravity, Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and Windsurf.
+description: Install, link, verify, or uninstall the Allrounder modular skill pack and slash commands across Antigravity, Claude Code, Codex, Cursor, DeepSeek, Devin, Gemini CLI, Hermes, Kimi, OpenCode, and Windsurf.
 license: MIT
 compatibility: Platform-independent AAIF Skill; zero-dependency Python 3 installer
 allowed-tools: read_file run_command write_file edit_file
@@ -11,16 +11,19 @@ allowed-tools: read_file run_command write_file edit_file
 Use this skill when setting up, linking, or verifying the **Allrounder Modular Skill Pack** on a new machine, project, or AI coding harness.
 
 ## 1. Run Safe Dry-Run First (Auto-Detects Current Harness)
-By default `--target auto` automatically detects the running harness (`antigravity`, `claude`, `codex`, `cursor`, `deepseek`, `gemini`, `opencode`, `windsurf`) via environment variables and config dirs. Preview before changing disk state:
+By default `--target auto` automatically detects the running harness (`antigravity`, `claude`, `codex`, `cursor`, `deepseek`, `devin`, `gemini`, `hermes`, `kimi`, `opencode`, `windsurf`) via environment variables and config dirs. Preview before changing disk state:
 ```bash
 python3 skills/allrounder-setup/scripts/install-allrounder.py --dry-run
 ```
 
 ## 2. Supported Targets & Modes
-- `--target`: `auto` (default), `antigravity`, `claude`, `codex`, `cursor`, `deepseek`, `gemini`, `opencode`, `windsurf`, or `all`
+- `--target`: `auto` (default), `antigravity`, `claude`, `codex`, `cursor`, `deepseek`, `devin`, `gemini`, `hermes`, `kimi`, `opencode`, `windsurf`, or `all`
 - `--scope`: `user` (default, installs under `$HOME` harness config) or `project` (installs inside `--project-dir`)
-- `--mode`: `symlink` (default on POSIX/Termux, stays auto-synced) or `copy`
+- `--mode`: `symlink` (default on POSIX/Termux, stays auto-synced) or `copy` (standalone copy installs also sync `allrounder.py` & `upstream_watch.py` under `allrounder-workflow/bin/`)
 - `--uninstall`: cleanly removes only `allrounder-*` and `token-economy` links/copies created by this pack
+- **Executable Runtime Hooks (`scripts/hooks/`):**
+  - `check_careful.py` — `PreToolUse` / CLI destructive-command guard (`rm -rf /`, `git reset --hard`, `git push --force`)
+  - `session_start_map.py` — `<=2KB` `SessionStart` context banner that automatically skips child subagents when `session.parentID` is set
 
 ## 3. Initialize a Target Project Directory (`/allrounder-init`)
 Before running `init-project.py` interactively inside an agent chat, **ask all 4 setup questions at once via `ask_question`** (putting `(Recommended)` first):

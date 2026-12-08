@@ -54,7 +54,10 @@ def target_paths(target: str, scope: str, project_dir: Path) -> tuple[Path, Path
             "codex": (project_dir / ".codex" / "skills", project_dir / ".codex" / "prompts", ".md"),
             "cursor": (project_dir / ".cursor" / "skills", project_dir / ".cursor" / "commands", ".md"),
             "deepseek": (project_dir / ".deepseek" / "skills", project_dir / ".deepseek" / "commands", ".md"),
+            "devin": (project_dir / ".devin" / "skills", project_dir / ".devin" / "commands", ".md"),
             "gemini": (project_dir / ".gemini" / "skills", project_dir / ".gemini" / "commands", ".toml"),
+            "hermes": (project_dir / ".hermes" / "skills", project_dir / ".hermes" / "commands", ".md"),
+            "kimi": (project_dir / ".kimi" / "skills", project_dir / ".kimi" / "commands", ".md"),
             "opencode": (project_dir / ".opencode" / "skills", project_dir / ".opencode" / "commands", ".md"),
             "windsurf": (project_dir / ".windsurf" / "skills", project_dir / ".windsurf" / "workflows", ".md"),
         }
@@ -65,7 +68,10 @@ def target_paths(target: str, scope: str, project_dir: Path) -> tuple[Path, Path
             "codex": (home / ".codex" / "skills", home / ".codex" / "prompts", ".md"),
             "cursor": (home / ".cursor" / "skills", home / ".cursor" / "commands", ".md"),
             "deepseek": (home / ".deepseek" / "skills", home / ".deepseek" / "commands", ".md"),
+            "devin": (home / ".devin" / "skills", home / ".devin" / "commands", ".md"),
             "gemini": (home / ".gemini" / "skills", home / ".gemini" / "commands", ".toml"),
+            "hermes": (home / ".hermes" / "skills", home / ".hermes" / "commands", ".md"),
+            "kimi": (home / ".kimi" / "skills", home / ".kimi" / "commands", ".md"),
             "opencode": (home / ".config" / "opencode" / "skills", home / ".config" / "opencode" / "commands", ".md"),
             "windsurf": (home / ".codeium" / "windsurf" / "skills", home / ".codeium" / "windsurf" / "global_workflows", ".md"),
         }
@@ -116,8 +122,11 @@ def detect_harness(project_dir: Path | None = None, env: Mapping[str, str] | Non
         ("opencode", ("OPENCODE", "OPENCODE_CLIENT")),
         ("codex", ("CODEX_HOME", "CODEX_SANDBOX", "OPENAI_CODEX")),
         ("deepseek", ("DEEPSEEK_CLI", "DEEPSEEK_HARNESS")),
+        ("devin", ("DEVIN_CLI", "DEVIN_SESSION")),
         ("cursor", ("CURSOR_TRACE_ID", "CURSOR_CLI")),
         ("gemini", ("GEMINI_CLI", "GOOGLE_GEMINI_CLI")),
+        ("hermes", ("HERMES_HOME", "HERMES_CLI")),
+        ("kimi", ("KIMI_CLI", "KIMI_HOME")),
         ("windsurf", ("WINDSURF_CLI", "CODEIUM_WINDSURF")),
     ]
     for name, keys in env_checks:
@@ -131,8 +140,11 @@ def detect_harness(project_dir: Path | None = None, env: Mapping[str, str] | Non
             ("opencode", ".opencode"),
             ("codex", ".codex"),
             ("deepseek", ".deepseek"),
+            ("devin", ".devin"),
             ("cursor", ".cursor"),
             ("gemini", ".gemini"),
+            ("hermes", ".hermes"),
+            ("kimi", ".kimi"),
             ("windsurf", ".windsurf"),
         ]
         for name, folder in proj_markers:
@@ -146,8 +158,11 @@ def detect_harness(project_dir: Path | None = None, env: Mapping[str, str] | Non
         ("opencode", home / ".config" / "opencode"),
         ("codex", home / ".codex"),
         ("deepseek", home / ".deepseek"),
+        ("devin", home / ".devin"),
         ("cursor", home / ".cursor"),
         ("gemini", home / ".gemini"),
+        ("hermes", home / ".hermes"),
+        ("kimi", home / ".kimi"),
         ("windsurf", home / ".codeium" / "windsurf"),
     ]
     for name, path in home_markers:
@@ -175,17 +190,19 @@ def build_release_manifest(repo_root: Path | None = None, output_path: Path | No
     entries: dict[str, dict[str, Any]] = {}
 
     skills_dir = root / "skills"
-    for skill_dir in sorted(skills_dir.iterdir()):
-        if not (skill_dir.is_dir() and (skill_dir.name.startswith("allrounder-") or skill_dir.name == "token-economy")):
-            continue
-        for file_path in sorted(skill_dir.rglob("*")):
-            if not file_path.is_file():
+    if skills_dir.is_dir():
+        for skill_dir in sorted(skills_dir.iterdir()):
+            if not (skill_dir.is_dir() and (skill_dir.name.startswith("allrounder-") or skill_dir.name == "token-economy")):
                 continue
-            if "__pycache__" in file_path.parts or file_path.suffix == ".pyc" or file_path.name == ".DS_Store":
-                continue
-            rel = file_path.relative_to(root).as_posix()
-            raw = file_path.read_bytes()
-            entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
+            for file_path in sorted(skill_dir.rglob("*")):
+                if not file_path.is_file():
+                    continue
+                if "__pycache__" in file_path.parts or file_path.suffix == ".pyc" or file_path.name == ".DS_Store":
+                    continue
+                rel = file_path.relative_to(root).as_posix()
+                raw = file_path.read_bytes()
+                entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
+    skills_dir.mkdir(parents=True, exist_ok=True)
 
     for bin_name in ("allrounder.py", "upstream_watch.py"):
         bin_path = root / "workflows" / "allrounder" / "bin" / bin_name
@@ -233,6 +250,8 @@ def _map_manifest_dest(
     if rel_path.startswith("skills/"):
         sub = rel_path[len("skills/"):]
         return skills_dest / sub
+    if rel_path.startswith("workflows/allrounder/bin/"):
+        return skills_dest / "allrounder-workflow" / "bin" / Path(rel_path).name
     return None
 
 
@@ -307,15 +326,22 @@ def run_self_update(
             dest.write_bytes(payload)
             updated.append(rel_path)
 
-        if prune and skills_dest.is_dir():
-            for skill_dir in skills_dest.iterdir():
-                if not (skill_dir.is_dir() and (skill_dir.name.startswith("allrounder-") or skill_dir.name == "token-economy")):
-                    continue
-                for existing in sorted(skill_dir.rglob("*")):
-                    if existing.is_file() and existing.name != ".allrounder-version" and existing.resolve() not in expected_dests:
-                        pruned.append(str(existing))
+        if prune:
+            if skills_dest.is_dir():
+                for skill_dir in skills_dest.iterdir():
+                    if not (skill_dir.is_dir() and (skill_dir.name.startswith("allrounder-") or skill_dir.name == "token-economy")):
+                        continue
+                    for existing in sorted(skill_dir.rglob("*")):
+                        if existing.is_file() and existing.name != ".allrounder-version" and existing.resolve() not in expected_dests:
+                            pruned.append(str(existing))
+                            if not dry_run:
+                                existing.unlink()
+            if cmds_dest.is_dir():
+                for existing_cmd in sorted(cmds_dest.glob(f"allrounder*{cmd_ext}")):
+                    if existing_cmd.is_file() and existing_cmd.resolve() not in expected_dests:
+                        pruned.append(str(existing_cmd))
                         if not dry_run:
-                            existing.unlink()
+                            existing_cmd.unlink()
 
         if not dry_run:
             skills_dest.mkdir(parents=True, exist_ok=True)
@@ -336,7 +362,19 @@ def run_self_update(
 
 
 def main(argv: list[str] | None = None) -> int:
-    targets_list = ["antigravity", "claude", "codex", "cursor", "deepseek", "gemini", "opencode", "windsurf"]
+    targets_list = [
+        "antigravity",
+        "claude",
+        "codex",
+        "cursor",
+        "deepseek",
+        "devin",
+        "gemini",
+        "hermes",
+        "kimi",
+        "opencode",
+        "windsurf",
+    ]
     parser = argparse.ArgumentParser(description="Install or delta-update Allrounder modular skills and slash commands.")
     parser.add_argument("--target", choices=["auto", "all"] + targets_list, default="auto")
     parser.add_argument("--scope", choices=["user", "project"], default="user")

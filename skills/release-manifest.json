@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "repository": "https://github.com/vijaychaudhari88/agentic-coding-workflow",
   "raw_base_url": "https://raw.githubusercontent.com/vijaychaudhari88/agentic-coding-workflow/main",
-  "file_count": 138,
+  "file_count": 142,
   "files": {
     "skills/allrounder-p1-substrate/SKILL.md": {
       "sha256": "86d8d9c9f432e21c7d015b4c89fd93b87ba25184920a52e003f1616f6d45c93a",
@@ -58,16 +58,24 @@
       "size": 1336
     },
     "skills/allrounder-setup/SKILL.md": {
-      "sha256": "fc422a041ad70ca0dc6f52d66896795d15d76e9a9ee7566ef81bc6330acd1faf",
-      "size": 4275
+      "sha256": "14717ef95bc61e91c2cca5257facc7b153ace488e7d4d139bce3645fba81fa14",
+      "size": 4785
+    },
+    "skills/allrounder-setup/scripts/hooks/check_careful.py": {
+      "sha256": "0087a5d61b26d37d2524b95a69c5e46e2fe3768c17f425b0ee96fd39a09f27f3",
+      "size": 2685
+    },
+    "skills/allrounder-setup/scripts/hooks/session_start_map.py": {
+      "sha256": "0af14861fcd76d5657d60a1dab4963cbf58873029951b295b25094e5e6e5609b",
+      "size": 1990
     },
     "skills/allrounder-setup/scripts/init-project.py": {
       "sha256": "da77736a880bf534bd0725844b276816f810c11c4cb8310941b1a1f0e248133c",
       "size": 17818
     },
     "skills/allrounder-setup/scripts/install-allrounder.py": {
-      "sha256": "98f1539a3d5eea3d9121ef1e5528fe56c0b65b09a7f7c2a7ff7b6fc33e25ac94",
-      "size": 17505
+      "sha256": "2bc004f461c755933939f5b1d93238e597200f4479181fb29eceb17caf4cdffd",
+      "size": 19218
     },
     "skills/allrounder-setup/scripts/scan_ecosystem.py": {
       "sha256": "535a913ce4acb621668f9457a9f35ed4172475c2f4f5d575e4bfc5bacb05acf6",
@@ -545,17 +553,25 @@
       "sha256": "c23f1e91ca5b29c88957fc0fd98e7c45d22acb162ae580efb6518c52c01f606f",
       "size": 3202
     },
+    "skills/allrounder-workflow/evals/run_evals.py": {
+      "sha256": "6dbf99674001b4cb30740fdae6c64be548aad0dc29810012e8fe7875666893dc",
+      "size": 2459
+    },
+    "skills/allrounder-workflow/evals/trigger-cases.json": {
+      "sha256": "90e7339ac5ac0fa49729c413876dbd349988131198c9f9ccbb70f77430b2b294",
+      "size": 1839
+    },
     "skills/token-economy/SKILL.md": {
       "sha256": "a681927d3865f5b0d94141933821a9df29582c05086fd7a039a0a166cecb5506",
       "size": 3184
     },
     "workflows/allrounder/bin/allrounder.py": {
-      "sha256": "cb4b38d6ac57ce503f78036a410e5339a82b085e7685f763881e9609f16bbed1",
-      "size": 38849
+      "sha256": "ed373969e6589db235410d15d09c4325c8f72a335b3ab230abe80c2b39bc7465",
+      "size": 42514
     },
     "workflows/allrounder/bin/upstream_watch.py": {
-      "sha256": "f00c7c4f67bd43ea5d64d5cde7f21ccf4f4c6cf1f75c99fc226e5336b4987ce7",
-      "size": 13307
+      "sha256": "062138b3c76372d21aca7bd18119abcaadfb523b323c49e90fa5a6d8e9822002",
+      "size": 13377
     }
   }
 }

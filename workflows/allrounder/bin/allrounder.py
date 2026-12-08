@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -492,6 +493,69 @@ def _audit_diff_floor(root: Path) -> list[str]:
     return warnings
 
 
+def _audit_skill_pack_integrity(root: Path) -> list[str]:
+    """Validate slash-command parity/TOML, release-manifest freshness, and upstream links."""
+    errors: list[str] = []
+    cmd_dir = root / "skills" / "allrounder-workflow" / "commands"
+    if cmd_dir.is_dir():
+        mds = {p.stem for p in cmd_dir.glob("*.md") if p.name != "README.md"}
+        tomls = {p.stem for p in cmd_dir.glob("*.toml")}
+        for missing in sorted(mds - tomls):
+            errors.append(f"skills/allrounder-workflow/commands/{missing}.md: missing matching .toml")
+        for missing in sorted(tomls - mds):
+            errors.append(f"skills/allrounder-workflow/commands/{missing}.toml: missing matching .md")
+        for tp in sorted(cmd_dir.glob("*.toml")):
+            try:
+                tomllib.loads(tp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"{tp.relative_to(root).as_posix()}: invalid TOML ({exc})")
+        readme = cmd_dir / "README.md"
+        if readme.is_file():
+            rtxt = readme.read_text(encoding="utf-8", errors="replace")
+            for cmd in sorted(mds):
+                if f"/{cmd}" not in rtxt:
+                    errors.append(f"skills/allrounder-workflow/commands/README.md: missing /{cmd}")
+
+    manifest_path = root / "skills" / "release-manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entries = manifest.get("files", {})
+        skills_dir = root / "skills"
+        if skills_dir.is_dir():
+            for sd in sorted(skills_dir.iterdir()):
+                if not (sd.is_dir() and (sd.name.startswith("allrounder-") or sd.name == "token-economy")):
+                    continue
+                for fp in sorted(sd.rglob("*")):
+                    if not fp.is_file() or "__pycache__" in fp.parts or fp.suffix == ".pyc" or fp.name == ".DS_Store":
+                        continue
+                    rel = fp.relative_to(root).as_posix()
+                    if rel not in entries:
+                        errors.append(f"skills/release-manifest.json: missing entry for {rel} (run --build-manifest)")
+                    else:
+                        digest = hashlib.sha256(fp.read_bytes()).hexdigest()
+                        if digest != entries[rel].get("sha256"):
+                            errors.append(f"skills/release-manifest.json: stale SHA-256 for {rel} (run --build-manifest)")
+
+    upstream_path = root / "workflows" / "allrounder" / "upstream-sources.json"
+    if upstream_path.is_file():
+        reg = json.loads(upstream_path.read_text(encoding="utf-8"))
+        for src in reg.get("sources", []):
+            for adopted in src.get("adopted", []):
+                for lf in adopted.get("local_files", []):
+                    if not (root / lf).exists():
+                        errors.append(f"workflows/allrounder/upstream-sources.json (#{src.get('id')}): missing local_file {lf}")
+
+    claude_plugin = root / ".claude-plugin" / "plugin.json"
+    if claude_plugin.is_file():
+        expected_ver = str(json.loads(claude_plugin.read_text(encoding="utf-8")).get("version", ""))
+        for mp in sorted(root.glob(".*-plugin/plugin.json")) + [root / ".plugin" / "plugin.json", root / "gemini-extension.json"]:
+            if mp.is_file():
+                ver = str(json.loads(mp.read_text(encoding="utf-8")).get("version", ""))
+                if expected_ver and ver != expected_ver:
+                    errors.append(f"{mp.relative_to(root).as_posix()}: version '{ver}' != '{expected_ver}'")
+    return errors
+
+
 def run_check_gate(root: Path, strict_ledger: bool = False, check_diff: bool = False) -> dict[str, Any]:
     """Run deterministic pre-completion hygiene, syntax, zero-stub, secret, and floor checks."""
     root = root.resolve()
@@ -572,6 +636,8 @@ def run_check_gate(root: Path, strict_ledger: bool = False, check_diff: bool = F
     if check_diff:
         diff_warns = _audit_diff_floor(root)
         errors.extend(diff_warns)
+
+    errors.extend(_audit_skill_pack_integrity(root))
 
     return {
         "root": str(root),

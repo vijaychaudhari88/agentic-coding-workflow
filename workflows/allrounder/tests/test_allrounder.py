@@ -157,6 +157,28 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
             self.assertFalse(after_edit["passed"])
             self.assertEqual(after_edit["stale"], ["p1"])
 
+    def test_check_gate_catches_pack_and_manifest_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cmd_dir = root / "skills" / "allrounder-workflow" / "commands"
+            cmd_dir.mkdir(parents=True)
+            (cmd_dir / "README.md").write_text("# Commands\n", encoding="utf-8")
+            (cmd_dir / "allrounder-demo.md").write_text("# Demo\n", encoding="utf-8")
+            (root / "skills" / "release-manifest.json").write_text('{"files":{}}', encoding="utf-8")
+            wf = root / "workflows" / "allrounder"
+            wf.mkdir(parents=True)
+            (wf / "upstream-sources.json").write_text(
+                '{"sources":[{"id":99,"adopted":[{"local_files":["skills/missing.md"]}]}]}',
+                encoding="utf-8",
+            )
+            gate = allrounder.run_check_gate(root)
+            self.assertFalse(gate["passed"])
+            joined = "\n".join(gate["errors"])
+            self.assertIn("missing matching .toml", joined)
+            self.assertIn("missing /allrounder-demo", joined)
+            self.assertIn("missing entry for skills/allrounder-workflow/commands/allrounder-demo.md", joined)
+            self.assertIn("missing local_file skills/missing.md", joined)
+
 
 if __name__ == "__main__":
     unittest.main()
