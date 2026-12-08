@@ -1,0 +1,24 @@
+---
+name: allrounder-p2-triage
+description: Phase 2 (Intake, Triage & Knowledge Discovery): Classify task Lane (0-3) and Target Profile (A-H), check .out-of-scope/, and locate reuse targets via maps/graphs before reading raw files.
+license: MIT
+compatibility: Platform-independent AAIF Skill (Lanes 0-3)
+allowed-tools: read_file run_command
+---
+
+# Phase 2: Intake, Triage & Knowledge Discovery (`L0–L3`)
+
+Run this modular skill after Phase 1 to match workflow depth to task risk and prevent wasted file reads (`egm-lite`, `blast-radius`, `ketchup`).
+
+## Checklist
+1. **Classify Lane & Profile:** Run `python3 workflows/allrounder/bin/allrounder.py classify --task "<summary>"`.
+   - `Lane 0` (`<=100`L, `<3` files, clear) -> `P1, P2, P5, P6, P8, P9`.
+   - `Lane 1` (standard feature/bug) -> `P1, P2, P5, P6, P7, P8, P9`.
+   - `Lane 2` (major/greenfield/auth/payments/schema/ambiguous) -> `P1–P9`.
+   - `Lane 3` (AI/Agent/RAG/MCP/Eval) -> `P1–P9` + `>=20`-case eval lock.
+2. **Rejection Ledger Check:** Check `.out-of-scope/*.md` (if present) so previously rejected ideas are not re-proposed.
+3. **Locate Before Reading (Strict Token-Saver Priority):** Search via installed token-saving tools listed in `ECOSYSTEM_TOOLS.md` first (`graphify query`, `jcodemunch`, `qmd`, `agy-fast_fast` `batch_search`/`quick_outline`, `rg --files`), then read only targeted `<=200`-line ranges or `# Heading` sections (`md-section`). Improvise phase execution to use any installed domain skills or MCPs (e.g., `browser_mcp`, `context7`).
+4. **Impact & Uncertainty:** Map callers/dependents (`blast-radius`) and tag unconfirmed assumptions `[⚠️ UNVERIFIED]`.
+
+## Exit Gate
+Lane `0–3`, Target Profile `A–H`, and reuse/impact map locked. (Lanes `0–1` jump to `allrounder-p5-execute`; Lanes `2–3` go to `allrounder-p3-spec`.)

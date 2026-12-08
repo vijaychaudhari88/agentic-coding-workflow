@@ -1,0 +1,29 @@
+# External cloned corpus & local graph outputs/caches (do not commit or push)
+temp_repos/
+**/temp_repos/
+graphify-out/
+**/graphify-out/
+**/graphify-out/graph.json
+**/graphify-out/cache/
+
+# Local personal overrides & secrets (never commit)
+CLAUDE.local.md
+AGENTS.local.md
+*.local.md
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Runtime artifacts, dependencies, OS junk
+node_modules/
+.pnpm-store/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

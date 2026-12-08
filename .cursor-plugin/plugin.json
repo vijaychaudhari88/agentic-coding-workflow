@@ -1,0 +1,9 @@
+{
+  "name": "allrounder-workflow",
+  "version": "2.0.0",
+  "description": "Universal 9-phase modular agentic coding skill pack with Lanes 0-3, Target Profiles A-H, and 49 slash commands.",
+  "skills": "./skills/",
+  "commands": "./skills/allrounder-workflow/commands/",
+  "license": "MIT",
+  "repository": "https://github.com/vijaychaudhari88/agentic-coding-workflow"
+}

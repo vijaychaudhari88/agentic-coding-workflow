@@ -1,0 +1,26 @@
+# Ripgrep / fd / agy-fast search exclusions for token-lean discovery.
+# Query mapping-results/ and graphify-results/**/*.md before inspecting raw sources.
+
+temp_repos/
+graphify-out/
+graphify-results/**/graphify-out/
+research-study/**/_extract/
+
+# Zero-entropy lockfiles, minified bundles, source maps, binary DBs
+*.lock
+*-lock.yaml
+package-lock.json
+yarn.lock
+bun.lockb
+*.min.js
+*.min.css
+*.map
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+node_modules/
+__pycache__/
+.venv/
+dist/
+build/

@@ -1,0 +1,14 @@
+description = "Prove It (from DeadInternetStudios/100x-engineer-skill): 6-property contract check, planted-bug proof, and hash-anchored verify/ledger.tsv"
+
+prompt = """
+Invoke the allrounder-p5-execute skill using the prove-it + 6-property + verify/ledger.tsv pattern (from DeadInternetStudios/100x-engineer-skill, Phases 5-9).
+
+Plain-English Purpose: Prevent "almost works" code and tautological tests using 6 formal properties, planted-bug test proof, and hash-anchored staleness tracking in verify/ledger.tsv.
+
+Steps:
+1. For stateful or high-risk blocks (Lanes 2-3), check 6 properties: States, Transitions, Preconditions, Postconditions, Invariants, and Liveness.
+2. Prove each critical test/property explicitly fails on the unfixed bug or a temporarily planted bug before accepting it as green evidence.
+3. Sync/verify file hashes in verify/ledger.tsv via:
+   python3 workflows/allrounder/bin/allrounder.py verify-ledger --root . [--sync]
+4. Refuse sign-off until diff + test output + runtime/ledger evidence are all observed.
+"""

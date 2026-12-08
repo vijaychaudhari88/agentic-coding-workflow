@@ -1,0 +1,12 @@
+description = "EGM Review Loop (from elephant-goldfish-model): Run fresh-context Goldfish review rounds until 2 consecutive clean rounds (capped at 5)"
+
+prompt = """
+Invoke the allrounder-workflow skill using egm-review-loop (from elephant-goldfish-model, Phase 7).
+
+Plain-English Purpose: Run unbiased fresh-context ("Goldfish") review rounds until 2 clean rounds pass (max 5 rounds).
+
+Steps:
+1. Spawn a clean-context reviewer with no prior chat history to run blind comprehension + Spec/Standards review.
+2. Fix verified issues, re-run tests, and repeat.
+3. Converge after 2 consecutive clean rounds, or escalate to the user at the 5-round cap.
+"""

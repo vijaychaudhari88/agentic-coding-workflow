@@ -1,0 +1,22 @@
+---
+name: allrounder-p7-review
+description: Phase 7 (Independent Fresh-Context Review & Bounded Fix Loop): Freeze edits, spawn clean-context Goldfish/specialist reviewers, keep Spec vs Standards unmerged, prune bloat, cap at 5 rounds.
+license: MIT
+compatibility: Platform-independent AAIF Skill (Lanes 1-3)
+allowed-tools: read_file edit_file run_command invoke_subagent
+---
+
+# Phase 7: Independent Fresh-Context Review & Bounded Fix Loop (`L1–L3`)
+
+Use this modular skill for **Lanes `1–3`** (`check-freeze`, `egm-review-loop`, `egm-resolve`, `egm-drift-report`, `interrogate`, `unslop`, `ui-unslop`, `receiving-code-review`).
+
+## Checklist
+1. **Freeze & Clean Context (`Goldfish`):** Pause edits (`check-freeze`) and spawn fresh-context reviewers (`omitClaudeMd` / clean subagent) with zero prior chat bias.
+2. **Unmerged Review Axes:**
+   - **Spec Compliance:** Does it fulfill `SPEC.md` / user requirements (`comprehension` test)?
+   - **Engineering Standards:** Fan out specialist auditors (`structural`, `style`, `design_critic`, `security-auditor`, `accessibility-auditor`, `web-performance-auditor`). For UI changes, run the 9-pass redline audit in [ui-redline-passes.md](./references/ui-redline-passes.md) (and [rtl-checklist.md](./references/rtl-checklist.md) when RTL is supported).
+3. **Evidence-Only Findings & Cleanup:** Report only `path:line` or repro-proven issues (`interrogate`) and prune AI bloat (`unslop` / `comment-sicko`).
+4. **Bounded Fix Loop (`<=5` rounds):** Target 2 consecutive clean rounds (`egm-review-loop`); trigger circuit breaker at 5 rounds with `"Rulings I made"` escalation and update `Spec Delta` / `egm-drift-report`.
+
+## Exit Gate
+Fresh-context review passes both `Spec` and `Standards` within `<=5` rounds. Proceed to `allrounder-p8-security`.

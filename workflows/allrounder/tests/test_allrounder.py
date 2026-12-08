@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Unit and CLI integration tests for the Allrounder Workflow CLI."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BIN = ROOT / "bin" / "allrounder.py"
+sys.path.insert(0, str(ROOT / "bin"))
+
+import allrounder  # noqa: E402
+
+
+class TestAllrounderClassify(unittest.TestCase):
+    def test_routes_small_script_to_lane_0(self) -> None:
+        res = allrounder.classify_task(
+            "Write a small bash script to rotate logs",
+            files=1,
+            lines=40,
+        )
+        self.assertEqual(res["lane"], 0)
+        self.assertFalse(res["spec_required"])
+        self.assertEqual([p["id"] for p in res["profiles"]], ["script"])
+
+    def test_routes_standard_single_surface_to_lane_1(self) -> None:
+        res = allrounder.classify_task(
+            "Add pagination controls to the product table in React",
+            files=4,
+            lines=180,
+        )
+        self.assertEqual(res["lane"], 1)
+        self.assertFalse(res["spec_required"])
+        self.assertEqual(res["profiles"][0]["id"], "web")
+
+    def test_routes_cross_platform_app_to_lane_2(self) -> None:
+        res = allrounder.classify_task(
+            "Build shared OAuth authentication across Android, macOS, and backend API",
+            multi_component=True,
+        )
+        self.assertEqual(res["lane"], 2)
+        self.assertTrue(res["spec_required"])
+        ids = {p["id"] for p in res["profiles"]}
+        self.assertTrue({"android", "macos", "backend"}.issubset(ids))
+
+    def test_routes_ai_eval_task_to_lane_3(self) -> None:
+        res = allrounder.classify_task(
+            "Optimize RAG retriever and build an MCP server eval harness",
+        )
+        self.assertEqual(res["lane"], 3)
+        self.assertTrue(res["spec_required"])
+        self.assertEqual(res["profiles"][0]["id"], "ai")
+
+    def test_detect_repo_profiles_on_temp_android_and_desktop_repos(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (t / "build.gradle.kts").write_text("", encoding="utf-8")
+            (t / "package.json").write_text(json.dumps({"devDependencies": {"electron": "30.0.0"}}), encoding="utf-8")
+            detected = allrounder.detect_repo_profiles(t)
+            self.assertIn("android", detected)
+            self.assertIn("desktop", detected)
+
+
+class TestAllrounderScaffoldAndGate(unittest.TestCase):
+    def test_scaffold_respects_lane_and_no_overwrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            out1 = allrounder.run_scaffold(dest, lane=0, target="script")
+            self.assertFalse((dest / "SPEC.md").exists())
+            self.assertIn("AGENTS.md", out1["created"])
+            self.assertIn("CONTEXT_LEDGER.md", out1["created"])
+
+            (dest / "AGENTS.md").write_text("custom rules\n", encoding="utf-8")
+            out2 = allrounder.run_scaffold(dest, lane=2, target="macos")
+            self.assertIn("AGENTS.md", out2["skipped"])
+            self.assertIn("SPEC.md", out2["created"])
+            self.assertEqual((dest / "AGENTS.md").read_text(encoding="utf-8"), "custom rules\n")
+            self.assertTrue((dest / "SPEC.md").exists())
+
+            gate = allrounder.run_check_gate(dest, strict_ledger=True)
+            self.assertTrue(gate["passed"], msg=str(gate))
+
+    def test_check_gate_blocks_stubs_secrets_and_bad_skill_frontmatter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            allrounder.run_scaffold(repo, lane=2, target="backend")
+            bad_py = repo / "app.py"
+            bad_py.write_text("# " + "TO" + "DO: finish parser\nx = 1\n", encoding="utf-8")
+            bad_swift = repo / "ViewModel.swift"
+            bad_swift.write_text("// " + "FIX" + "ME: wire keychain\n", encoding="utf-8")
+            skill_dir = repo / "skills" / "demo-skill"
+            skill_dir.mkdir(parents=True)
+            (skill_dir / "SKILL.md").write_text(
+                "---\nname: wrong-name\nallowed-tools: [read_file, edit_file]\n---\n",
+                encoding="utf-8",
+            )
+            gate = allrounder.run_check_gate(repo, strict_ledger=True)
+            self.assertFalse(gate["passed"])
+            joined = "\n".join(gate["errors"])
+            self.assertIn("app.py:1: forbidden stub", joined)
+            self.assertIn("ViewModel.swift:1: forbidden stub", joined)
+            self.assertIn("name 'wrong-name' != directory 'demo-skill'", joined)
+            self.assertIn("allowed-tools must be a space-separated string", joined)
+
+    def test_cli_invocation_json(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(BIN), "classify", "--task", "Build Windows WPF desktop installer", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["profiles"][0]["id"], "desktop")
+        self.assertIn(payload["lane"], (0, 1, 2, 3))
+        self.assertGreaterEqual(len(payload["active_phases"]), 4)
+
+    def test_phases_command_reports_nine_inclusive_phases(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(BIN), "phases", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["total_phases"], 9)
+        self.assertEqual([p["id"] for p in payload["phases"]], list(range(1, 10)))
+        lane0 = allrounder.classify_task("Small bash script", files=1, lines=20)
+        lane2 = allrounder.classify_task("Cross-platform auth migration", multi_component=True)
+        self.assertEqual(len(lane0["active_phases"]), 6)
+        self.assertEqual(len(lane2["active_phases"]), 9)
+
+    def test_verify_ledger_detects_stale_and_syncs_hashes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "app.py"
+            src.write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
+            ledger_dir = root / "verify"
+            ledger_dir.mkdir()
+            ledger = ledger_dir / "ledger.tsv"
+            ledger.write_text("id\tfile\tsha256\tproperty\tstatus\np1\tapp.py\toutdated00000000\tinvariant\tstale\n", encoding="utf-8")
+
+            stale_res = allrounder.run_verify_ledger(root)
+            self.assertFalse(stale_res["passed"])
+            self.assertEqual(stale_res["stale"], ["p1"])
+
+            sync_res = allrounder.run_verify_ledger(root, sync=True)
+            self.assertTrue(sync_res["passed"])
+            self.assertEqual(sync_res["entries"][0]["status"], "verified")
+
+            src.write_text("def add(a, b):\n    return a - b\n", encoding="utf-8")
+            after_edit = allrounder.run_verify_ledger(root)
+            self.assertFalse(after_edit["passed"])
+            self.assertEqual(after_edit["stale"], ["p1"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,26 @@
+---
+name: allrounder-p6-verify
+description: Phase 6 (Multi-Layer Target Verification & AI Evals): Run Profile A-H runtime oracles (Web, Android, macOS, Desktop, Backend, Scripts, AI/MCP), enforce Verification Iron Law and floor-guard.
+license: MIT
+compatibility: Platform-independent AAIF Skill (Lanes 0-3)
+allowed-tools: read_file run_command
+---
+
+# Phase 6: Multi-Layer Target Verification & AI Evals (`L0–L3`)
+
+Use this modular skill to verify changes in the **real target runtime** (`workflows/allrounder/03-target-profiles.md`, `a11y`, `webperf`, `prove-it-works`).
+
+## Checklist
+1. **Run Target Profile (`A–H`) Oracle:**
+   - **Web (`A`):** Typecheck + build + Playwright/browser A11y tree (`a11y`), layout/bounds, console/network errors, `webperf`, permanent `.spec` test.
+   - **Android (`B`):** `./gradlew` lint/unit + single-owner `adb` / UI-tree check + manifest permission diff.
+   - **macOS (`C`):** `swift test` / `xcodebuild` (or remote macOS runner) + XCTest/entitlements audit.
+   - **PC Desktop (`D`):** Strict build + headless IPC/logic tests + WebView/display smoke check.
+   - **Backend/CLI (`E`):** Strict types + ephemeral DB integration + held-out/mutation tests.
+   - **Scripts (`F`):** `bash -n`/`shellcheck`/`ast.parse` + `--dry-run` in `$TMPDIR` + idempotency.
+   - **AI/MCP (`G`):** Static `SKILL.md`/schema validation + paired A/B offline eval against Phase 3 baseline.
+   - **Game/Embedded (`H`):** Engine/headless driver + manifest checks.
+2. **Verification Iron Law & `floor-guard`:** Run checks *after* the final edit, report exact observed counts, and never delete/weaken assertions to pass.
+
+## Exit Gate
+Profile `A–H` runtime oracle and eval metrics pass cleanly. (Lane `0` goes to `allrounder-p8-security`; Lanes `1–3` go to `allrounder-p7-review`.)

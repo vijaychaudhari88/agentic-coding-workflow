@@ -1,0 +1,486 @@
+Token Economy and Context
+Optimization in Autonomous Agentic
+Coding Workflows
+The deployment of autonomous artificial intelligence coding agents—systems capable of
+reading repositories, executing terminal commands, evaluating test outputs, and iteratively
+patching code—has introduced unprecedented capabilities in software engineering.
+Frameworks such as Google Antigravity (agy), Claude Code, OpenCode, Aider, and various
+DeepSeek harnesses have transitioned LLMs from single-turn query engines into continuous,
+multi-step execution loops. However, these multi-turn workflows expose a critical scalability
+bottleneck: context window saturation and token expenditure. While modern Large Language
+Models (LLMs) advertise massive context windows reaching up to 1 or 2 million tokens, naive
+utilization of this capacity triggers cascading architectural and financial failures. These failures
+manifest as API rate limiting, exorbitant operational costs, mobile latency spikes, and severe
+"lost in the middle" cognitive degradation where the agent hallucinates implementations or
+forgets explicitly stated constraints.
+Achieving a 50% to 90% reduction in total tokens-per-completed-task, while strictly maintaining
+feature completeness and zero quality degradation, requires abandoning generic prompt
+engineering in favor of deterministic systems architecture. This encompasses lossless noise
+pruning, Abstract Syntax Tree (AST) repository mapping, advanced prompt caching topologies,
+Model Context Protocol (MCP) optimization, and tiered multi-model routing deployed across
+robust local gateways.
+
+The "Local Metric Trap" and Context Rot Dynamics
+A pervasive anti-pattern in agentic coding is the "Local Metric Trap"—the pursuit of minimizing
+the token footprint of a single tool call or prompt at the expense of total session efficiency. When
+an agent is starved of necessary context (e.g., truncating an essential stack trace or withholding
+a dependency's type definition to save 500 tokens), the system frequently enters a recursive
+failure loop. The agent will hallucinate a fix, execute a failing test, and be forced to spend
+thousands of tokens across multiple subsequent turns re-reading files, requesting logs, and
+attempting blind patches. Thus, optimizing for local token scarcity paradoxically increases the
+total tokens per completed task.
+Conversely, maximizing the context window by injecting unbounded repository data introduces
+severe performance penalties. The research community has identified the U-shaped attention
+curve, driven largely by Rotary Position Embeddings (RoPE) and the autoregressive nature of
+transformers. Information positioned at the extremes of a prompt (0–10% and 90–100%) is
+retrieved with high fidelity, while data in the 40%–60% middle segment suffers up to a 30%
+degradation in retrieval accuracy, resulting in selective blindness and ignored constraints.
+Waiting until a context window reaches 90% utilization before compacting guarantees that
+critical early-session decisions will be corrupted by this "lost in the middle" effect. Empirical
+studies on long-context benchmarks like RULER and position-wise perplexity tests demonstrate
+that models reliably utilize only 50% to 65% of their advertised context effectively. Therefore,
+best-in-class orchestration harnesses trigger memory compaction at 50% to 60% of the
+maximum optimal capacity rather than waiting for absolute saturation.
+The engineering imperative is to define the exact operational boundary between destructive
+truncation and lossless noise pruning. Destructive truncation arbitrarily slices the end of a log
+file, drops the middle of a continuous codebase, or omits the full architectural schema, breaking
+the coding invariants required for a deterministic fix. Lossless noise pruning strips data that
+carries zero information entropy for the reasoning engine, such as terminal ANSI color codes,
+CLI progress spinners, HTTP download bars, repetitive passing test logs, and boilerplate
+package lockfiles (e.g., pnpm-lock.yaml). By implementing structural filtering, the agent receives
+a complete picture of the failure state while consuming a fraction of the raw character footprint.
+
+Prompt Caching Topology and Financial Modeling
+Prompt caching allows APIs to store the prefix of a conversation (system instructions, tool
+definitions, and historical context) in memory, dramatically reducing both latency and cost for
+subsequent turns that share the same prefix. Maximizing cache hit rates across multi-turn
+sessions requires a rigorous payload topology, ordered strictly from the most static elements to
+the most ephemeral. The optimal payload architecture sequences the System Prompt (core
+invariants and biological/domain constraints), followed by Tool Definitions (static JSON schemas
+outlining MCP functions), Static Codebase Context (AST skeletons), Conversation History
+(incrementally compacted turns), and finally, Ephemeral Tool Outputs (active terminal outputs).
+Any dynamic elements in the upper layers, such as real-time timestamps in system instructions
+or reordering tool schemas mid-session, instantly invalidate the prefix cache.
+The economics of prompt caching shifted significantly in early 2026 when providers like
+Anthropic adjusted the default Time-to-Live (TTL) for ephemeral caches from 60 minutes down
+to 5 minutes. This fundamentally altered the mathematical break-even point for token economy,
+creating scenarios where caching can actively lose money if improperly architected.
+Cache Operation            Cost Multiplier          Lifetime / TTL        Break-Even
+                                                                          Requirement
+5-Minute Write             1.25× Base Input Price 5 Minutes               Requires \ge 1 read
+                                                                          within 5 minutes
+1-Hour Write               2.00× Base Input Price 1 Hour                  Requires \ge 2 reads
+                                                                          within 1 hour
+Cache Read (Hit)           0.10× Base Input Price Refreshes active TTL Highly profitable for
+                                                                          steady traffic
+Data reflects standard 2026 pricing structures across major API providers. Note: Certain frontier
+models feature read multipliers of 0.025x, heavily subsidizing high-frequency reads.
+For an agent operating on a 20,000-token system prompt, writing to the 5-minute cache costs
+1.25x the standard input rate. If the agent does not execute another tool within 5 minutes—such
+as waiting for a lengthy local compilation step, or pausing for human approval in an interactive
+harness like AntiGem—the cache expires. The subsequent turn pays the 1.25x write penalty
+again. For low-frequency cron agents or slow, heavily-monitored human-in-the-loop sessions,
+this results in a net financial loss compared to uncached execution.
+Mitigating this requires specific architectural patterns:
+   1.​ Keep-Alive Ping Pattern: Sending a lightweight, empty request every four minutes to
+       refresh the 5-minute TTL clock, ensuring the 0.10x read discount persists across long
+       compilation pauses.
+  2.​ Explicit 1-Hour TTLs: Opting into the 1-hour cache (paying the 2.0x upfront premium) for
+      intermittent agentic tasks that guarantee at least three queries per hour.
+  3.​ Batch Processing Alignment: Structuring asynchronous tasks to share identical
+      cache_control blocks, maximizing parallel read sharing.
+
+Surgical Codebase Exploration and AST Indexing
+Feeding entire repositories into a 1-million-token context window is computationally wasteful
+and mathematically prone to attention degradation. Leading agentic frameworks abandon
+brute-force file ingestion in favor of Abstract Syntax Tree (AST) structural mapping and
+graph-based retrieval.
+Tools such as Aider, repo-mapper, and jCodeMunch utilize the Tree-sitter parsing library to
+navigate codebases surgically. Tree-sitter supports over 130 languages and features
+fault-tolerant, incremental parsing, allowing it to index mid-edit files with missing braces or
+incomplete annotations. The extraction phase walks the AST of every file, identifying function
+signatures, class definitions, and exported variables while discarding the internal logic bodies.
+Once symbols are extracted, the system constructs a directed symbol graph where source files
+act as nodes and symbol references form the edges. To determine which files are most critical
+for the LLM's current context, the algorithm executes a Personalized PageRank. Instead of
+equal restart probability across all nodes, the bias vector heavily weights specific nodes based
+on the files currently open in the chat and identifiers mentioned in the active prompt. The
+algorithm converges to a ranking favoring graph neighborhoods near those active files.
+A binary search algorithm then fits this ranked list of definitions into a strict token budget (e.g.,
+defaulting to 1,024 or 2,048 tokens), rendering the most structurally relevant signatures while
+eliding irrelevant peripheral modules with markers (e.g., ⋮). This "locate-before-reading"
+methodology allows the AI to navigate a 50,000-line monorepo using fewer than 2,000 context
+tokens. The LLM can subsequently request full-file reads or targeted line-range extractions (via
+ripgrep or grep_ast) only when it specifically requires the implementation details of a target
+function.
+Codebase Navigation Context Footprint                Analytical Precision      Ideal Project Scale
+Approach
+Full File Ingestion       Massive (100k - 1M+ Exhaustive, susceptible Small projects (< 50k
+(Claude Code)             tokens)                    to context rot            lines)
+AST Repo Map (Aider, Bounded (1k - 4k                High structural           Large monorepos (>
+repo-mapper)              tokens)                    awareness, zero body 50k lines)
+                                                     text
+Semantic Search           Moderate                   High intent match, poor Documentation
+(RAG / Embeddings)                                   structural graph linking retrieval, legacy code
+Multi-Repo Graph          Bounded (MCP               Cross-repository          Microservices,
+(Gortex)                  queried)                   contract resolution       distributed contracts
+Advanced graph indexing tools like Gortex extend this paradigm to multi-repository
+environments. By normalizing API contracts across repository boundaries, agents can trace a
+caller in one repository to an orphan provider in another, answering blast-radius queries ("what
+breaks if I change this?") via precomputed depth-reach indices rather than iterative grep
+commands.
+Lossless Noise Pruning and CLI Output Filtering
+A significant portion of token waste originates from unbounded terminal output generated by
+agent-invoked CLI tools. In environments like Claude Code or AntiGem on Android/Termux, a
+single failing test suite or compilation run can dump 10,000 to 50,000 tokens of redundant
+passing tests and ANSI formatting into the context window.
+The most effective mitigation is intercepting these outputs at the shell layer. The open-source
+proxy rtk (Rust Token Killer) represents the standard for lossless noise pruning. As a
+zero-dependency, ARM64-compatible Rust binary, rtk wraps commands like git, tsc, pytest,
+cargo, and pnpm test. Before the standard output reaches the LLM's context, rtk parses the
+stream in under 25 milliseconds, strips progress redraws, truncates massive git diff outputs to
+summary states, collapses passing test assertions into simple counts, and strictly preserves
+failing stack traces. This yields a 60% to 90% reduction in bash output tokens without stripping
+actionable debugging data, and fails closed by passing the raw output through if the parser
+encounters unrecognized formats.
+Other solutions approach compression from different architectural angles:
+   ●​ Context Mode (context-mode): An MCP sandbox that processes massive JSON
+       payloads, SQLite dumps, and web pages via local Python or JavaScript one-liners,
+       returning only the derived computational answer rather than the raw data blob.
+   ●​ Caveman Compression: A skill that intercepts the LLM's outgoing generation (output
+       tokens). The caveman skill enforces terse, noun-verb prose and strips conversational
+       preambles, reducing assistant prose by 50% to 75%. Advanced variants, like the
+       Caveman Engine, apply recoverable compression, keeping the original byte payload
+       stored locally against a hash so the agent can retrieve the lossless original via a
+       caveman_retrieve tool if needed.
+   ●​ Agentic Awesome Skills (tokenleak, zipai-optimizer): Daemonless skills specifically
+       suited for mobile Termux constraints where background loopback proxies are routinely
+       killed by Android battery management. These enforce a strict "locate-before-reading"
+       behavioral discipline and semantic log pruning directly within the agent loop.
+
+Context Compaction and Ledger Anchoring
+As a session progresses, even optimized tool outputs inevitably bloat the conversation history.
+Standard context compaction relies on destructive truncation—summarizing previous turns into
+a lossy paragraph. This frequently triggers "ghost reverts," where the agent forgets an
+edge-case fix applied earlier in the session and overwrites working code.
+To preserve execution fidelity, token-lean frameworks utilize Observation Masking and Anchored
+Iterative Summarization. Observation Masking occurs immediately after a large tool output is
+evaluated. Once the LLM processes a massive git diff or a DOM dump, the raw payload is
+masked in the conversation history and replaced with a concise status token, such as
+[Observation Mas[span_24](start_span)[span_24](end_span)ked: Step verification PASSED,
+553 tests ok, 0 errors]. This ensures the prefix remains pristine and prevents historical clutter
+from poisoning the context window.
+Anchored Iterative Summarization relies on a rigid schema, typically maintained in a
+CONTEXT_[span_52](start_span)[span_52](end_span)[span_59](start_span)[span_59](end_sp
+an)LEDGER.md file, which is protected during any compaction cycle. This ledger tracks the six
+non-negotiable coding invariants:
+  1.​ Exact paths of created or modified files.
+  2.​ Function names and parameter signatures of active modules.
+  3.​ Error messages and stack traces under active debug.
+  4.​ Active architectural decisions and biological/domain constraints (e.g., WCAG AAA
+      contrast targets).
+  5.​ Pending uncompleted tasks.
+  6.​ Stated operational constraints (e.g., zero-stub policies).
+By enforcing this ledger, orchestration harnesses can execute aggressive /compact commands
+that obliterate stale conversational prose and exploration logs without ever dropping the
+deterministic state required to complete the software feature.
+
+Model Context Protocol (MCP) and Dynamic Schema
+Loading
+The Model Context Protocol (MCP) standardizes how agents discover and interact with external
+tools, establishing a universal interface for API and data source integration. However, injecting
+massive arrays of tool schemas into the system prompt imposes a continuous, per-turn "tool
+tax" that inflates token costs and dilutes the LLM's attention. For example, loading an integration
+like google_flow_mcp injects up to 65 complex tools, while a comprehensive browser MCP
+server injects 17 highly detailed tools (e.g., browser_open_url, browser_eval_js,
+browser_upload_file).
+To eliminate this static integration problem, advanced systems implement Dynamic Tool Gating
+and Lazy Schema Loading. Tools like mcp-cli and custom discovery routers prevent the agent
+from loading all tool definitions at startup. Instead, the orchestration layer utilizes dense
+embeddings to capture semantic relationships between tool capabilities and the current user
+intent. The agent is provided with a lightweight list of available MCP servers, allowing it to
+dynamically discover, inspect, and load only the full JSON schemas required for the immediate
+phase of execution.
+
+In-Browser Autonomous QA and Self-Healing Loops
+Traditional agentic testing relies on simulated environments (e.g., Node/JSDOM), which
+inherently miss critical runtime bugs such as white-screen hydration crashes, CSS overflow
+blowouts, and local storage quota constraints. Closing the agentic loop requires automated
+in-browser verification, utilizing MCP implementations like Playwright MCP or DevLab MCP to
+interact with live development servers.
+This introduces a massive token challenge: fetching a raw HTML DOM consumes between
+45,000 and 200,000 tokens per page, rapidly exhausting the context window and budget.
+Token-lean browser agents solve this by interacting strictly through Semantic Accessibility
+(A11y) Trees via the Chrome DevTools Protocol (CDP). The browser engine converts the DOM
+into a compact ARIA tree describing interactive roles and states (e.g., button "Submit Payment"
+[enabled]), cutting prompt token consumption by 90% to 95%. This approach inherently
+validates real-world screen-reader accessibility while remaining highly resilient to CSS class
+name refactors.
+The full In-Browser Verification Loop operates across multiple technical layers to ensure
+zero-degradation:
+  1.​ Semantic Navigation: Traversing the A11y tree to execute multi-step workflows, handle
+      modals, and perform "breaker" testing (rapid double-clicks, out-of-order submissions).
+  2.​ CDP Runtime Telemetry: Subscribing to pageerror and console.error via CDP. Any
+      caught JavaScript exception, React hydration mismatch, or unhandled promise rejection
+      triggers an immediate, zero-tolerance self-healing cycle, forcing the agent to patch the
+      code before finishing the step.
+  3.​ Ergonomic and Visual Verification: Executing browser_eval_js to mathematically
+      inspect interactive element bounding boxes (getBoundingClientRect()) to assert mobile
+      touch compliance (\ge 48\text{px} or \ge 60\text{dp}), and calculating computed color
+      ratios to guarantee WCAG contrast compliance.
+  4.​ Offline State Emulation: Programmatically toggling the network to offline (offline: true) to
+      inspect IndexedDB/Dexie.js persistence and verify that service worker mutation queues
+      synchronize upon reconnection.
+  5.​ Multimodal Proof Artifacts: Capturing compositor PNG screenshots directly from
+      Chrome's Skia engine to verify visual layouts under different themes when mathematical
+      CDP verification is insufficient.
+
+Subagent Isolation and Tiered Multi-Model Routing
+Processing every minor file search, linter error, and browser log through a frontier reasoning
+model (e.g., Claude 3.7 Sonnet or DeepSeek-R1) is economically unviable and technically
+unnecessary. Scalable token economies rely on the "Clean Orchestrator / Dirty Subagent"
+delegation pattern combined with highly tuned multi-model routing.
+In this topology, the primary Orchestrator agent maintains a pristine context window, managing
+the architectural blueprint and the anchored ledger. When a noisy task is required—such as
+traversing 20 files to find an import trace or evaluating a verbose test suite output—the
+Orchestrator delegates the work to an isolated, ephemeral Subagent. This Subagent operates in
+a separate context window, frequently backed by a fast, low-cost model. It executes the broad
+searches and returns only a highly compressed, structured summary (e.g., Target found in
+/src/utils.ts, lines 45-60) back to the Orchestrator, completely insulating the primary cache from
+attention rot.
+
+Multi-Model Gateways: OmniRoute, FreeLLMAPI, and 9Router
+Executing tiered routing requires specialized local proxy gateways that normalize API endpoints
+and manage rate limits seamlessly for tools like Claude Code and AntiGem.
+  ●​ OmniRoute: Highly optimized for mobile/Termux environments due to its low RAM
+     footprint (40-60 MB) and single-port design. It utilizes Circuit Breakers (Closed, Open,
+     Half-Open states) to silently cascade failed requests (HTTP 429 or 500) to fallback
+     models without crashing the agent loop, and supports multi-account key pooling to
+     multiply free-tier rate limits.
+  ●​ 9Router: Designed for aggressive token compression, 9Router integrates RTK and
+     Caveman directly into its pipeline. It excels at quota science, draining expiring paid
+     subscriptions before cascading to free tiers, making it ideal for users managing tight token
+     budgets.
+  ●​ FreeLLMAPI: Provides dynamic, multi-factor scoring (Reliability, Speed, Intelligence)
+     rather than static combos. It offers pre-configured aliases like auto:smart (routing to
+      reasoning models) and auto:fast (routing to ultra-low-latency Groq/Cerebras endpoints),
+      though its dual-port Node architecture is heavier on system resources.
+
+The Open-Weight Model Landscape
+Selecting the correct model for each tier of the Orchestrator/Subagent hierarchy is critical for
+maintaining quality while reducing costs. Benchmarks across platforms like OpenCode CLI and
+NVIDIA NIM reveal clear specializations:
+Model Identity            Context Capacity        Benchmark / Agentic Optimal Pipeline Role
+                                                  Specialization
+Qwen 2.5 Coder 32B 32k - 128k                     41.2% SWE-bench,         Primary open-weight
+                                                  84.5% BFCL               autonomous coder;
+                                                                           zero-stub discipline;
+                                                                           AST-accurate diffs.
+DeepSeek-R1               128k                    49.2% SWE-bench,         Algorithmic debugging,
+                                                  Deep Reasoning           race conditions,
+                                                                           root-cause architectural
+                                                                           triage (Subagent).
+DeepSeek V4.1 Flash 1,000k (1M)                   90.6% Terminal-Bench, High-throughput
+                                                  high speed               generalist; multi-file
+                                                                           repository ingestion.
+GLM-5.3-Flash             1,000k (1M)             84.3% Terminal-Bench, Terminal bash
+                                                  78.4% Toolathlon         execution, long-horizon
+                                                                           loops, strict JSON
+                                                                           schema compliance.
+Nemotron 3.5 Super 128k                           81.2% BFCL,              Multimodal browser
+VL                                                Multimodal               testing, DOM bounding
+                                                                           box verification, visual
+                                                                           UI checks.
+Nemotron 3.5              262k                    Ultra-low latency, <22% Ephemeral subagent:
+Lightning                                         SWE-bench                git diff generation, linter
+                                                                           evaluation, unit-test
+                                                                           triage.
+Free and heavily subsidized endpoints (such as deepseek-v4.1-flash-free and glm-5.3-flash-free
+on OpenCode Console) provide optimal pathways for delegating hundreds of repetitive
+subagent read-queries without accumulating debilitating API costs, though developers must
+architect robust retry logic to handle shared-pool rate limits (HTTP 403).
+
+Quality Guardrails Against "Slop Debt"
+A significant risk of imposing tight token constraints and utilizing smaller, high-speed models is
+the accumulation of "slop debt"—instances where the model shortcuts a solution to save output
+tokens. This often manifests as generating // TODO: implement logic here, truncating arrays
+with /* existing code remains */, stripping edge-case validation, or deleting previously passing
+unit tests to force a green pipeline.
+To guarantee zero quality degradation while optimizing tokens, constraints must be moved out
+of the LLM's stochastic prompt and into deterministic, zero-token enforcement mechanisms
+managed by the local environment.
+ ●​ Pre-Commit AST Audits: Executing local Git hooks or rapid AST scripts (via Tree-sitter)
+    before allowing the agent to finalize a task. If the script detects stub patterns (// TODO, //
+    FIXME) inside a generated payload, the commit is deterministically rejected, and the
+    agent is forced to loop and provide a complete implementation.
+ ●​ Strict Type-checking: Enforcing tsc -b --noEmit as a non-negotiable pipeline step
+    guarantees that the agent has not hallucinated missing types or destructively removed
+    essential imports to save tokens during a file rewrite.
+ ●​ Automated Spec-Alignment: Utilizing testing frameworks to run assertions against
+    specific constraints without requiring the LLM to verify them manually, physically blocking
+    the progression of the agentic loop until environmental tests pass natively.
+
+Required Deliverable: Deep Research Prompt
+To seamlessly deploy an agentic framework configured with these token-economy standards,
+the user can utilize the following deep research setup prompt. It instructs an orchestrator agent
+to establish the necessary ignore files, initialize the CLI filters, and provision the Context Ledger
+before writing application code.
+Conduct an exhaustive, technical deep research investigation on: "Token Economy & Context
+Optimization in Autonomous Agentic Coding: Minimizing Token Expenditure with Zero Quality
+Degradation."
+Focus exclusively on empirical systems engineering practices, context management
+architectures, and open-source tooling for multi-turn, multi-step software engineering agents
+(e.g., CLI coding agents, autonomous IDE agents, and SWE-bench style harnesses). Avoid
+generic single-turn prompt engineering tips. Instead, analyze how to reduce total
+tokens-per-completed-task by 50% to 90% while maintaining 100% feature completeness,
+architectural integrity, and automated verification standards.
+Structure the research report across the following seven core pillars:
+   1.​ THE "LOCAL METRIC TRAP" VS. TOTAL TOKENS-PER-TASK
+   ●​ Analyze empirical research and engineering evaluations showing why optimizing "tokens
+       per single tool call" often increases "total tokens per completed task" by starving the agent
+       of context and triggering expensive re-reading, hallucination, and debugging loops.
+   ●​ Define the exact operational boundary between lossless noise pruning (stripping build
+       spinners, progress bars, passing test logs, and boilerplate lockfiles) and destructive
+       truncation that breaks coding invariants.
+   1.​ PROMPT CACHING TOPOLOGY & PAYLOAD ARCHITECTURE
+   ●​ Detail how to architect multi-turn agent payloads (System Prompt -> Tool Definitions ->
+       Static Codebase Context/Specs -> Conversation History -> Ephemeral Tool Outputs) to
+       achieve 80%–90%+ prefix cache hit rates across major LLM providers.
+   ●​ Identify hidden cache-invalidation anti-patterns in coding agents (such as dynamic
+       timestamps in system instructions, reordering tool schemas mid-session, or naive
+       sliding-window truncation) and how to engineer around them.
+   1.​ SURGICAL CODEBASE EXPLORATION & AST INDEXING
+   ●​ Evaluate methods that replace full-file ingestion with Abstract Syntax Tree (AST)
+       structural mapping (e.g., Tree-sitter repo maps, symbol/signature skeletons, call-graph
+       indexing) and targeted line-range file I/O (locate-before-reading via ripgrep/grep + offset
+       reads).
+  ●​ Compare open-source token-reduction proxies, CLI wrappers, and agent skill frameworks
+      (e.g., RTK / Rust Token Killer, Aider Repo Map, LLMLingua, Headroom, Tokenleak, and
+      AST-based context compressors) on token savings versus code comprehension accuracy.
+  1.​ CONTEXT COMPACTION, OBSERVATION MASKING & ANCHORED SUMMARIZATION
+  ●​ Research optimal context compaction triggers (why compacting at 50%–60% context
+      utilization prevents "lost-in-the-middle" degradation compared to waiting for 90%+
+      capacity).
+  ●​ Compare "Observation Masking" (replacing resolved raw tool outputs like massive git
+      diffs, stack traces, and DOM dumps with compact status placeholders) against "Anchored
+      Iterative Summarization."
+  ●​ Identify the non-negotiable coding invariants that must survive every compaction cycle:
+      exact modified file paths, exported function/type signatures, active unresolved error
+      traces, architectural constraints, and pending task checklists.
+  1.​ TOKEN-LEAN TOOLING, MCP SERVERS & VERIFICATION GATES
+  ●​ Analyze the token overhead of external tool integrations and Model Context Protocol
+      (MCP) servers, including dynamic/on-demand tool loading to eliminate the per-turn token
+      tax of injecting dozens of unused tool schemas.
+  ●​ Evaluate token-efficient automated verification methods: filtering compiler/linter/test stdout
+      to emit only failing assertions, and comparing Accessibility Tree (A11y) semantic
+      snapshots against raw DOM dumps or multimodal screenshots during automated
+      UI/browser testing.
+  1.​ SUBAGENT ISOLATION & MULTI-MODEL TIERED ROUTING
+  ●​ Examine the "Orchestrator / Ephemeral Subagent" pattern: keeping the primary coding
+      agent's context window clean while delegating noisy tasks (broad codebase searches, log
+      triage, documentation lookups, test suite runs) to isolated subagents that return only
+      concise, structured summaries.
+  ●​ Quantify the economics and quality trade-offs of multi-model routing (using fast, low-cost
+      models for search, summarization, and boilerplate vs. frontier reasoning models for
+      complex architecture and multi-file refactoring), including when higher retry rates on
+      cheaper models negate token savings.
+  1.​ QUALITY GUARDRAILS AGAINST "SLOP DEBT" & SHORTCUTS
+  ●​ Investigate how to prevent token-constrained agents from cutting corners (e.g., writing "//
+      TODO" stubs, skipping edge-case validation, or deleting failing tests).
+  ●​ Detail deterministic, zero-token enforcement mechanisms—such as pre-commit git hooks,
+      AST stub-detection scripts, strict typechecks, and automated spec-alignment audits—that
+      guarantee project quality remains uncompromised.
+REQUIRED DELIVERABLES IN THE FINAL REPORT:
+  1.​ Comparative Decision Matrix: A comprehensive table ranking every major token-saving
+      technique by Implementation Complexity, Average Token Reduction (%), Cache
+      Compatibility, and Risk of Quality Regression.
+  2.​ Reference Blueprints: Concrete, copy-pasteable templates for agent ignore files (.ignore /
+      .agentignore), shell wrapper functions for bounded test/build output, and an Anchored
+      Context Ledger markdown schema.
+  3.​ Anti-Pattern & Failure Mode Catalog: A diagnostic guide to the top scenarios where token
+      optimization backfires in large-scale software projects and how to fix them.
+
+Works cited
+1. Agentic coding , uploaded:Agentic coding 2. Aider vs Claude Code: Pricing, Autonomy &
+Verdict (2026) - Codegen, https://codegen.com/comparisons/aider-vs-claude-code/ 3.
+DeepSeek, GLM, and OpenCode - Vanja Petreski, https://vanja.io/deepseek-glm/ 4. Long
+Context: The Complete Guide - Prompt20 Blog,
+https://blog.prompt20.com/posts/long-context-attention/ 5. LLM Context Window Explained
+(2026): Definition, Limits ... - Niello, https://niello.ai/blog/llm-context-window-explained 6. Lost in
+the Middle: Preventing Context Window Attention Degradation,
+https://understandingdata.com/posts/lost-in-the-middle-mitigation/ 7. Your Context Window Is
+Lying to You — And It's Costing You,
+https://hexaware.com/blogs/your-context-window-is-lying-to-you-and-its-costing-you/ 8. Context
+Length Optimization Guide 2026 - Local AI Zone,
+https://local-ai-zone.github.io/guides/context-length-optimization-ultimate-guide-2025.html 9.
+Repository map - Aider, https://aider.chat/docs/repomap.html 10. Tool Attention Is All You Need:
+Dynamic Tool Gating and Lazy, https://arxiv.org/abs/2604.21816 11. Prompt Caching 2026: How
+It Works + Pricing - Future AGI,
+https://futureagi.com/blog/understanding-prompt-caching-for-faster-ai-responses/ 12. Does
+Every Instance Count Equally? Order Effects in LLM Multi, https://arxiv.org/pdf/2610.29057 13.
+Context Compaction for Long-Running AI Agents | AI/TLDR,
+https://ai-tldr.dev/learn/ai-agents/planning-and-memory/context-compaction-explained/ 14.
+Reduce AI Costs Without Losing Quality: 2026 Guide,
+https://compresr.ai/blog/reduce-ai-costs-without-losing-quality-strategy-guide 15. GitHub -
+rtk-ai/rtk: CLI proxy that reduces LLM token consumption by, https://github.com/rtk-ai/rtk 16.
+Caveman vs RTK (Rust Token Killer): which to use, https://caveman.so/compare/rtk 17. Rust
+Token Killer - Learn AI - Miraheze, https://ai.miraheze.org/wiki/Rust_Token_Killer 18. Prompt
+caching | OpenAI API, https://developers.openai.com/api/docs/guides/prompt-caching 19.
+Prompt caching - Claude Platform Docs,
+https://platform.claude.com/docs/en/build-with-claude/prompt-caching 20. Claude Prompt
+Caching in 2026: The 5-Minute TTL Change That's,
+https://dev.to/whoffagents/claude-prompt-caching-in-2026-the-5-minute-ttl-change-thats-costing-
+you-money-4363 21. Anthropic Prompt Caching Pricing: The Full 2026 Breakdown,
+https://tensormesh.ai/learn/anthropic-prompt-caching-pricing/ 22. Anthropic Claude prompt
+caching pricing: write, read, TTL math,
+https://technspire.com/en/blog/anthropic-prompt-caching-pricing-mechanics 23. Four Amazon
+Bedrock inference choices that affect cost - AWS,
+https://aws.amazon.com/blogs/machine-learning/four-amazon-bedrock-inference-choices-that-af
+fect-cost/ 24. Aider File Limits: Repo Map Tokens and File Addition Caps - Fastio,
+https://fast.io/resources/aider-file-limit/ 25. jCodeMunch vs RepoMapper: how they differ and
+when to use each, https://jcodemunch.com/vs/repomapper.php 26. Building a better repository
+map with tree sitter - Aider, https://aider.chat/2023/10/22/repomap.html 27.
+mackenney/repo-mapper: Token-budget-respecting repository map,
+https://github.com/mackenney/repo-mapper 28. Repo Map - Awesome MCP Servers,
+https://mcpservers.org/servers/pdavis68/RepoMapper 29. How Aider's repomap uses
+PageRank to rank your codebase, https://anishgandhi.com/aider-pagerank-codebase-ranking/
+30. PageRank Repo Map — Automatic Codebase Context Selection via,
+https://github.com/NousResearch/hermes-agent/issues/535 31. Code Isn't Memory: A Structural
+Codebase Index Inside a ... - arXiv, https://arxiv.org/html/2606.22417v1 32. Aider: How AI Pair
+Programming in Your Terminal Works, https://aiflowlearn.net/codex/aider 33. Your AI Coding
+Agent Is Blind: Gortex Gives It a Map of Your,
+https://dev.to/jamilxt/your-ai-coding-agent-is-blind-gortex-gives-it-a-map-of-your-codebase-5gdo
+34. Aider for QA Engineers: Complete Guide 2026 - QASkills.sh,
+https://qaskills.sh/blog/aider-qa-engineers-guide 35. How to reduce Claude Code costs without
+sacrificing output quality,
+https://www.notdiamond.ai/blog/how-to-reduce-claude-code-costs-without-sacrificing-output-qua
+lity 36. rtk/docs/guide/getting-started/installation.md at develop - GitHub,
+https://github.com/rtk-ai/rtk/blob/develop/docs/guide/getting-started/installation.md 37.
+rtk/CLAUDE.md at develop · rtk-ai/rtk - GitHub,
+https://github.com/rtk-ai/rtk/blob/develop/CLAUDE.md 38. 10 Tools to Stop Burning Your Claude
+Code Tokens - Aridane Martín, https://aridanemartin.dev/blog/stop-burning-your-claude-tokens/
+39. Ways to be token efficient | ilo, https://ilo-lang.ai/docs/ecosystem/token-efficiency/ 40.
+Caveman Uses Recoverable Compression to Slim Down AI Coding,
+https://ai-chain.tw/en/blog/caveman-recoverable-context-compression-ai-coding-agents/ 41.
+Context Compaction Techniques for Coding Agents,
+https://www.harpaljadeja.com/articles/agent-context-management 42. MCP vs mcp-cli: Dynamic
+Tool Discovery for Token-Efficient AI Agents,
+https://techcommunity.microsoft.com/blog/azuredevcommunityblog/mcp-vs-mcp-cli-dynamic-tool
+-discovery-for-token-efficient-ai-agents/4494272 43. The token cost of MCP tool definitions —
+measured on live servers, https://mcpgate.de/blog/mcp-token-overhead/ 44. The Convergence
+of Schema-Guided Dialogue Systems and ... - arXiv, https://arxiv.org/html/2602.18764v2 45.
+[2603.20313] Semantic Tool Discovery for Large Language Models,
+https://arxiv.org/abs/2603.20313 46. Browser Agents Architecture: DOM, Accessibility Tree vs
+Visi,
+https://iotdigitaltwinplm.com/browser-agents-architecture-dom-accessibility-tree-vs-vision-playwr
+ight-mcp-2026/ 47. Playwright CLI vs MCP: Token Cost Comparison (2026),
+https://playwright.aims-ai.com/blog/playwright-cli-vs-mcp-server-token-cost 48. GLM 5.3 Flash
+free over Deepseek 4.1 Flash free? - Reddit,
+https://www.reddit.com/r/opencode/comments/1xfkt5v/glm_53_flash_free_over_deepseek_41_fl
+ash_free/ 49. Deepseek V4.1 Flash Free VS GLM 5.3 Free VS Muse Spark 1.3 Free,
+https://www.reddit.com/r/opencode/comments/1x7mbm5/deepseek_v41_flash_free_vs_glm_53
+_free_vs_muse/ 50. GLM-5.3: Frontier Coding with Emergent Cyber Capabilities - Z.ai,
+https://z.ai/blog/glm-5.3 51. deepseek-ai/DeepSeek-V4.1-Flash - Hugging Face,
+https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash 52. OpenCode Free Models (2026) +
+"Free Usage Limit Reached" Fix, https://sharkly.ai/blog/opencode-free-models/
+

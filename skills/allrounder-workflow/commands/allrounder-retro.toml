@@ -1,0 +1,12 @@
+description = "Retro (from mattpocock/skills): Convert recurring mistakes or review catches into permanent lints, hooks, or tests"
+
+prompt = """
+Invoke the allrounder-workflow skill using retro (from mattpocock/skills, Phase 9).
+
+Plain-English Purpose: Convert recurring mistakes or review catches into permanent automated checks.
+
+Steps:
+1. Review friction, bugs, or review findings from the task.
+2. Turn repeatable catches into deterministic lints, hooks, tests, or skill rules.
+3. Verify `./scripts/check-workspace.sh` passes.
+"""

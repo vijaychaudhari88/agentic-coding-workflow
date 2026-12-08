@@ -1,0 +1,42 @@
+# Agent Context Exclusion Policy (.agentignore)
+# Prevents autonomous agents from ingesting high-volume, zero-entropy, or raw corpus dumps.
+# Agents must inspect mapping-results/, graphify-results/**/*.md, or research-study/*.md first.
+
+temp_repos/
+graphify-out/
+graphify-results/**/graphify-out/
+research-study/**/_extract/
+
+# Package lockfiles & generated build artifacts
+*.lock
+*-lock.yaml
+package-lock.json
+yarn.lock
+bun.lockb
+*.min.js
+*.min.css
+*.map
+node_modules/
+.pnpm-store/
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+build/
+
+# Binary media & unparsed attachments (delegate bulk image/PDF inspection to subagents)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.pdf
+*.mp4
+
+# Secrets & local overrides
+.env
+.env.*
+*.key
+*.pem
+CLAUDE.local.md
+AGENTS.local.md
