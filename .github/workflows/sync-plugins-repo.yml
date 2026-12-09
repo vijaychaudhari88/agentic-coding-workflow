@@ -41,11 +41,12 @@ jobs:
         env:
           SYNC_TOKEN: ${{ secrets.PLUGINS_SYNC_TOKEN }}
         run: |
+          SYNC_TOKEN="$(printf '%s' "$SYNC_TOKEN" | tr -d '[:space:]')"
           if [ -z "$SYNC_TOKEN" ]; then
             echo "PLUGINS_SYNC_TOKEN secret not set; skipping remote push (export verification succeeded)."
             exit 0
           fi
-          git clone "https://x-access-token:${SYNC_TOKEN}@github.com/vijaychaudhari88/allrounder-workflow-plugins.git" "$RUNNER_TEMP/target-repo"
+          git clone "https://oauth2:${SYNC_TOKEN}@github.com/vijaychaudhari88/allrounder-workflow-plugins.git" "$RUNNER_TEMP/target-repo"
           python3 scripts/export_plugin_repo.py --dest "$RUNNER_TEMP/target-repo" --repo vijaychaudhari88/allrounder-workflow-plugins
           cd "$RUNNER_TEMP/target-repo"
           git config user.name "github-actions[bot]"
