@@ -9,4 +9,6 @@ Steps:
 1. Check every suspected bug against actual code paths and guards.
 2. Reproduce or trace the exact failure condition.
 3. Drop speculative findings; report only proven issues with exact file:line or command evidence.
+
+User Narration: Explain Phase 7 (Evidence-Only Findings Filter) findings cleanly, recommend relevant follow-up commands, and state Next -> Fix verified `file:line` issues and proceed to Phase 8 (`/allrounder-p8`).
 """

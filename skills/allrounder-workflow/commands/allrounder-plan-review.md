@@ -20,3 +20,7 @@ When reviewing a plan, spec, or diff, classify every revision note into one of f
    ```bash
    python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```
+
+### User Narration & Next Step
+- **Step:** Phase 3 / 7 (4-Verb Plan & Diff Review) — summarize what this command checked/produced.
+- **`Next ->`** If `SPEC.md` approved -> Phase 4 (`/allrounder-p4`); if code diff approved -> Phase 8 (`/allrounder-p8`).

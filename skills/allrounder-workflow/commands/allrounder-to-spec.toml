@@ -9,4 +9,6 @@ Steps:
 1. Fill out SPEC.template.md (or SPEC-<change>.md if SPEC.md already exists).
 2. Include When/If -> Shall acceptance criteria, explicit Non-Goals, and verification commands.
 3. Get user approval before coding.
+
+User Narration: Explain Phase 3 (Spec Lock) findings cleanly, recommend relevant follow-up commands, and state Next -> Wait for user approval (or `/allrounder-plan-review`), then run Phase 4 (`/allrounder-p4`).
 """

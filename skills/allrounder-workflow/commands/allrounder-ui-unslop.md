@@ -23,3 +23,7 @@ Audit a frontend screen, dashboard, or landing page like a senior designer doing
    8. **Visuals** (strip decorative blobs/orbs; show real product UI)
    9. **Motion** (remove looping animations and `transition-all`; keep purposeful micro-interactions)
 4. **Verify:** Re-run build/lint/UI checks (and visual/browser inspection if available) to prove zero regressions.
+
+### User Narration & Next Step
+- **Step:** Phase 6–7 (9-Pass UI Redline + RTL) — summarize what this command checked/produced.
+- **`Next ->`** Re-verify browser layout/accessibility (`/allrounder-p6` / `/allrounder-a11y`), then Phase 8 (`/allrounder-p8`).

@@ -11,3 +11,7 @@ Write structured design docs or specs that honestly flag what is verified vs. wh
 1. Draft the spec/design doc using `skills/allrounder-workflow/templates/SPEC.template.md`.
 2. Tag every unconfirmed fact with `[⚠️ UNVERIFIED]` and every user-accepted risk/assumption with `[⏳ ACK]`.
 3. Present the draft for review before moving to implementation.
+
+### User Narration & Next Step
+- **Step:** Phase 3 (Spec / Design Draft) — summarize what this command checked/produced.
+- **`Next ->`** Review `[⚠️ UNVERIFIED]` assumptions and get approval (`/allrounder-plan-review`), then `/allrounder-p4`.

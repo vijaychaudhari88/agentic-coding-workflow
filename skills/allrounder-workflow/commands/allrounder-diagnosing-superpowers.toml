@@ -9,4 +9,6 @@ Steps:
 1. Validate SKILL.md frontmatter and links (`python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .`).
 2. Check hook permissions/paths (.githooks/, .git/hooks/) and plugin manifests.
 3. Report the exact root cause and fix cleanly.
+
+User Narration: Explain Phase 1–2 (Skills & Hook Diagnostics) findings cleanly, recommend relevant follow-up commands, and state Next -> Run `skills/allrounder-workflow/bin/allrounder.py check-gate --root .` or `/allrounder-p1`.
 """

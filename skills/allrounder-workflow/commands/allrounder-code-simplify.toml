@@ -9,4 +9,6 @@ Steps:
 1. Inspect modified code (honoring any simplify-ignore / BLOCK_<hash> markers).
 2. Extract shared helpers for duplicated logic and flatten nesting with early returns.
 3. Re-run tests to prove behavior is unchanged.
+
+User Narration: Explain Phase 5 (Behavioral Simplification) findings cleanly, recommend relevant follow-up commands, and state Next -> Re-run verification tests via Phase 6 (`/allrounder-p6`) to prove zero regressions.
 """

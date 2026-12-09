@@ -52,7 +52,7 @@ At every phase transition (and never mid-edit), evaluate context health top-down
 |---|---|---|---|
 | **1** | **Continue** | Context `< 50%` utilized and the next step directly builds on inspected source files | Full prefix cache preserved |
 | **2** | **`/clear` + Ledger** | Transitioning from Exploration/Plan → Implementation (`Lane 2`), switching tickets, or triggering the **Two-Strike Reset** | Only `AGENTS.md`, approved `SPEC.md` / `tasks.md`, and `CONTEXT_LEDGER.md` |
-| **3** | **Worktree + Subagent** | Parallel independent tasks (`Lane 2`), noisy `temp_repos/`/log audits, bulk screenshot QA, or isolated `Goldfish` code review | Strict [`SUBAGENT_BRIEF.template.md`](../templates/SUBAGENT_BRIEF.template.md); returns `<15`-line summary + report file |
+| **3** | **Worktree + Subagent** | Parallel independent tasks (`Lane 2`), noisy large/reference dirs/log audits, bulk screenshot QA, or isolated `Goldfish` code review | Strict [`SUBAGENT_BRIEF.template.md`](../templates/SUBAGENT_BRIEF.template.md); returns `<15`-line summary + report file |
 | **4** | **`/handoff`** | Changing host runtime (IDE → CLI/SSH), passing to a human/different model family, or spinning off a side experiment | Crisp handoff note naming git SHA, uncommitted state, failing check, and next command |
 | **5** | **`/compact`** | Active single-thread session crosses `50%–60%` utilization before reaching a natural boundary | Update all 6 invariant sections of `CONTEXT_LEDGER.md` first, mask old raw tool blobs, preserve prompt rules |
 

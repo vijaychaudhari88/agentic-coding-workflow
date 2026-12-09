@@ -5,4 +5,6 @@ Run the Allrounder ICM Restructure protocol on the target directory:
 2. Classify files into ICM primitives: Sequences (numbered stages), Shelves (uniformly-shaped files), Catalogs (compact index files), or Archive.
 3. Propose a dry-run Migration Map table (Current Path -> Proposed ICM Path) and wait for user confirmation before moving any files.
 4. After confirmation, move files with git mv, fix links, and run `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger`.
+
+User Narration: Explain Phase 1 (ICM Repo/Vault Restructure) findings cleanly, recommend relevant follow-up commands, and state Next -> Confirm the proposed migration map, then verify with `/allrounder-p1` or `/allrounder-p8`.
 """

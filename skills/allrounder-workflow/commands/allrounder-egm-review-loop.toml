@@ -9,4 +9,6 @@ Steps:
 1. Spawn a clean-context reviewer with no prior chat history to run blind comprehension + Spec/Standards review.
 2. Fix verified issues, re-run tests, and repeat.
 3. Converge after 2 consecutive clean rounds, or escalate to the user at the 5-round cap.
+
+User Narration: Explain Phase 7 (Fresh-Context Goldfish Review) findings cleanly, recommend relevant follow-up commands, and state Next -> Resolve findings via `/allrounder-egm-resolve`, then run Phase 8 (`/allrounder-p8`).
 """

@@ -19,3 +19,7 @@ Run a focused, low-noise security code review on `git diff` or the requested fil
    ```bash
    python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```
+
+### User Narration & Next Step
+- **Step:** Phase 8 (Defensive AppSec + 7-Question Gate) — summarize what this command checked/produced.
+- **`Next ->`** Fix confirmed `file:line` vulnerabilities and finish Phase 8 (`/allrounder-p8`) -> Phase 9 (`/allrounder-p9`).

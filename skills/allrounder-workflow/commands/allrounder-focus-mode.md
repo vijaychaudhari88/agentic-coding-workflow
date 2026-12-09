@@ -20,3 +20,7 @@ Stop burying the answer under preambles, throat-clearing, and walls of bullets. 
 10. **No preamble, no recap, no closers** (*"Great question!"*, *"Hope this helps!"*).
 
 *(Preserve factual accuracy, clickable file links, and observed verification counts.)*
+
+### User Narration & Next Step
+- **Step:** Output Style Mode (Action-First <=5 Items) — summarize what this command checked/produced.
+- **`Next ->`** Continue your active workflow step (`/allrounder`, `/allrounder-p1`..`/allrounder-p9`) using Focus Mode formatting.

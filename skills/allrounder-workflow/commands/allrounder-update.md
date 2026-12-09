@@ -11,7 +11,7 @@ Run Allrounder's **zero-clone two-plane update system**:
    ```bash
    python3 skills/allrounder-workflow/bin/allrounder.py check-upstream --root . --force
    ```
-   Review `workflows/allrounder/UPSTREAM_DIGEST.md` for `UPDATE_WORTHWHILE` items, apply only worthwhile improvements to the listed `local_files`, run any repo check script if present, and then advance `last_seen_sha`:
+   Review `UPSTREAM_DIGEST.md` for `UPDATE_WORTHWHILE` items, apply only worthwhile improvements to the listed `local_files`, run any repo check script if present, and then advance `last_seen_sha`:
    ```bash
    python3 skills/allrounder-workflow/bin/allrounder.py check-upstream --root . --force --sync-seen
    ```

@@ -110,10 +110,11 @@ def _read_template(name: str, replacements: dict[str, str]) -> str:
 
 
 def _install_project_hooks(dest: Path, dry_run: bool) -> str:
-    """Safely wire check_careful.py and session_start_map.py into .claude/settings.json."""
+    """Safely wire check_careful.py, check_freeze.py, and session_start_map.py into .claude/settings.json."""
     settings_path = dest / ".claude" / "settings.json"
     hooks_dir = (Path(__file__).resolve().parent / "hooks").resolve()
     careful_cmd = f"python3 \"{hooks_dir / 'check_careful.py'}\""
+    freeze_cmd = f"python3 \"{hooks_dir / 'check_freeze.py'}\""
     session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\""
 
     if settings_path.is_file():
@@ -131,6 +132,9 @@ def _install_project_hooks(dest: Path, dry_run: bool) -> str:
     changed = False
     if not any("check_careful.py" in json.dumps(item) for item in pre_tool):
         pre_tool.append({"matcher": "Bash", "hooks": [{"type": "command", "command": careful_cmd}]})
+        changed = True
+    if not any("check_freeze.py" in json.dumps(item) for item in pre_tool):
+        pre_tool.append({"matcher": "Edit|Write", "hooks": [{"type": "command", "command": freeze_cmd}]})
         changed = True
     if not any("session_start_map.py" in json.dumps(item) for item in sess_start):
         sess_start.append({"hooks": [{"type": "command", "command": session_cmd}]})

@@ -11,3 +11,7 @@ Catch slow page loads, bloated bundles, layout shifts, and unnecessary re-render
 1. Measure build bundle sizes, critical rendering path, Core Web Vitals (LCP/CLS/INP), and network waterfalls.
 2. Identify concrete, high-impact bottlenecks with measured timings/sizes.
 3. Apply targeted optimizations and verify improvement with fresh measurements.
+
+### User Narration & Next Step
+- **Step:** Phase 6 (Core Web Vitals & Performance) — summarize what this command checked/produced.
+- **`Next ->`** Confirm perf targets hold and proceed to Phase 7 (`/allrounder-p7`) or Phase 8 (`/allrounder-p8`).

@@ -23,3 +23,7 @@ Use this command when onboarding an unstructured repository, chaotic docs folder
    ```bash
    python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```
+
+### User Narration & Next Step
+- **Step:** Phase 1 (ICM Repo/Vault Restructure) — summarize what this command checked/produced.
+- **`Next ->`** Confirm the proposed migration map, then verify with `/allrounder-p1` or `/allrounder-p8`.

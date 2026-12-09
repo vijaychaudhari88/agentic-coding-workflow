@@ -7,6 +7,8 @@ Plain-English Purpose: Wrap up a branch cleanly with verified tests and tidy git
 
 Steps:
 1. Run full tests and any repo check script if present after final edits.
-2. Check `git status` and verify .gitignore shields temp_repos/, **/graphify-out/, and secrets.
+2. Check `git status` and verify .gitignore shields large/reference dirs (**/graphify-out/, and secrets.
 3. Merge/PR/clean up temporary worktrees as approved and update CONTEXT_LEDGER.md.
+
+User Narration: Explain Phase 9 (Branch / PR Completion) findings cleanly, recommend relevant follow-up commands, and state Next -> Emit final verification receipt via `/allrounder-p9` and merge/push cleanly.
 """

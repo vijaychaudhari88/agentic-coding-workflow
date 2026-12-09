@@ -10,4 +10,6 @@ Rules:
 2. Simplicity First: Write the minimum clean code that solves the task; nothing speculative.
 3. Surgical Changes: Touch only what you must; leave unrelated code/comments untouched; clean up only dead code/imports created by your own edit.
 4. Goal-Driven Execution: Define concrete test/verification criteria first and loop until verified.
+
+User Narration: Explain Phase 2–7 (Surgical Diff & Simplicity Rules) findings cleanly, recommend relevant follow-up commands, and state Next -> Continue active coding (`/allrounder-p5`) or run fresh review (`/allrounder-p7`).
 """

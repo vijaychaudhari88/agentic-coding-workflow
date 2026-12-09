@@ -13,3 +13,7 @@ Stop guessing blindly when something fails—use a disciplined scientific method
 3. **Predict & Test:** Design the smallest falsifying experiment/command for the top hypothesis and run it.
 4. **Conclude:** Keep only hypotheses backed by observed output; discard disproven ones (Two-Strike Reset if 2 fixes fail).
 5. **Fix & Verify:** Apply the minimal root-cause fix and re-run the reproduction to prove it is resolved.
+
+### User Narration & Next Step
+- **Step:** Phase 5 (Hypothesis-Driven Debugging) — summarize what this command checked/produced.
+- **`Next ->`** Turn confirmed root cause into a regression test and run Phase 6 (`/allrounder-p6`).

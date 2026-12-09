@@ -9,4 +9,6 @@ Steps:
 1. Confirm Lane 0 or 1 via `allrounder.py classify`.
 2. Write/run targeted test/repro, make smallest clean edit, and run runtime verification.
 3. Pass `allrounder.py check-gate --root . --strict-ledger` and any repo check script if present.
+
+User Narration: Explain Phase 2 (Adaptive Light Triage) findings cleanly, recommend relevant follow-up commands, and state Next -> Jump directly to `/allrounder-p5` (test-first implementation) for verified low-risk changes.
 """

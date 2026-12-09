@@ -9,4 +9,6 @@ Steps:
 1. State a concrete hypothesis for the highest-risk unknown.
 2. Ask 1 sharp clarifying question (and stop cleanly if non-interactive).
 3. Lock confirmed answers into SPEC.md.
+
+User Narration: Explain Phase 3 (Bounded Clarification Q&A) findings cleanly, recommend relevant follow-up commands, and state Next -> Convert answers into `SPEC.md` via `/allrounder-to-spec`, then `/allrounder-p4`.
 """

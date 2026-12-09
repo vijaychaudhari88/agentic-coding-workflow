@@ -11,3 +11,7 @@ Have a fresh, clean-context reviewer ("Goldfish"—no prior chat bias) audit the
 1. Spawn a fresh-context reviewer (`omitClaudeMd` / clean subagent) to run a blind comprehension + code/spec review.
 2. Fix only verified issues (`interrogate`), re-run tests, and repeat review.
 3. Stop after **2 consecutive clean rounds**—or trigger the circuit breaker at **5 rounds max** and report remaining rulings to the user.
+
+### User Narration & Next Step
+- **Step:** Phase 7 (Fresh-Context Goldfish Review) — summarize what this command checked/produced.
+- **`Next ->`** Resolve findings via `/allrounder-egm-resolve`, then run Phase 8 (`/allrounder-p8`).

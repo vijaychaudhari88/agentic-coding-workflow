@@ -11,3 +11,7 @@ Quickly debug broken skill discovery, invalid frontmatter, symlink issues, or ho
 1. Check `SKILL.md` frontmatter syntax (`name`, `description`, `allowed-tools`) and file paths (`python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .`).
 2. Verify symlinks/permissions on `.githooks/` / `.git/hooks/pre-commit` and plugin manifests (`.antigravity-plugin/`, `.claude-plugin/`, `.gemini/`, etc.).
 3. Report the exact misconfiguration and fix it cleanly.
+
+### User Narration & Next Step
+- **Step:** Phase 1–2 (Skills & Hook Diagnostics) — summarize what this command checked/produced.
+- **`Next ->`** Run `skills/allrounder-workflow/bin/allrounder.py check-gate --root .` or `/allrounder-p1`.

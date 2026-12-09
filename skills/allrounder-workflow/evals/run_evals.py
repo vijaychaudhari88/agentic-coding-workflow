@@ -23,6 +23,18 @@ assert _CC_SPEC is not None and _CC_SPEC.loader is not None
 check_careful = importlib.util.module_from_spec(_CC_SPEC)
 _CC_SPEC.loader.exec_module(check_careful)
 
+_CF_SPEC = importlib.util.spec_from_file_location("check_freeze", HOOKS_DIR / "check_freeze.py")
+assert _CF_SPEC is not None and _CF_SPEC.loader is not None
+check_freeze = importlib.util.module_from_spec(_CF_SPEC)
+_CF_SPEC.loader.exec_module(check_freeze)
+
+_MD_SPEC = importlib.util.spec_from_file_location(
+    "md_section", ROOT / "skills" / "allrounder-workflow" / "scripts" / "md_section.py"
+)
+assert _MD_SPEC is not None and _MD_SPEC.loader is not None
+md_section = importlib.util.module_from_spec(_MD_SPEC)
+_MD_SPEC.loader.exec_module(md_section)
+
 
 def main() -> int:
     data = json.loads(CASES_PATH.read_text(encoding="utf-8"))
@@ -64,14 +76,30 @@ def main() -> int:
             failures.append(f"narration/cli check failed in {p_skill.relative_to(ROOT).as_posix()}")
         else:
             passed += 1
-    for i in range(1, 10):
-        for ext in (".md", ".toml"):
-            cp = cmd_dir / f"allrounder-p{i}{ext}"
-            txt = cp.read_text(encoding="utf-8")
-            if "Next ->" not in txt or "scaffold --root" in txt:
-                failures.append(f"command narration/cli check failed in {cp.relative_to(ROOT).as_posix()}")
-            else:
-                passed += 1
+    for cp in sorted(cmd_dir.glob("allrounder*")):
+        if cp.name == "README.md" or cp.suffix not in {".md", ".toml"}:
+            continue
+        txt = cp.read_text(encoding="utf-8")
+        if "Next ->" not in txt or "scaffold --root" in txt:
+            failures.append(f"command narration/cli check failed in {cp.relative_to(ROOT).as_posix()}")
+        else:
+            passed += 1
+
+    # Verify check_freeze lock lifecycle & md_section extraction
+    with tempfile.TemporaryDirectory() as ftmp:
+        if check_freeze.main(["--root", ftmp, "--enable", "--json"]) != 0 or check_freeze.main(["--root", ftmp, "--json"]) != 2:
+            failures.append("check_freeze --enable failed to lock")
+        elif check_freeze.main(["--root", ftmp, "--disable", "--json"]) != 0 or check_freeze.main(["--root", ftmp, "--json"]) != 0:
+            failures.append("check_freeze --disable failed to unlock")
+        else:
+            passed += 1
+
+    sample_md = "# Alpha\nhello\n## Beta\ntarget-body\n# Gamma\nother\n"
+    extracted = md_section.extract_section(sample_md, "Beta")
+    if extracted is None or "target-body" not in extracted or "other" in extracted:
+        failures.append("md_section extract_section failed")
+    else:
+        passed += 1
 
     # Verify standalone allrounder CLI execution against an external empty directory
     with tempfile.TemporaryDirectory() as ext_tmp:

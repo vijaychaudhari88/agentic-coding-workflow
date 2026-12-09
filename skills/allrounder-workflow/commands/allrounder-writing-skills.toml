@@ -9,4 +9,6 @@ Steps:
 1. Keep SKILL.md <500 lines with valid AAIF frontmatter (name == dir, space-separated allowed-tools).
 2. Include clear triggers, anti-rationalization rules, and concrete examples.
 3. Validate with `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .` and skill evals.
+
+User Narration: Explain Phase 9 (Author & Test New SKILL.md) findings cleanly, recommend relevant follow-up commands, and state Next -> Validate frontmatter, evals (`evals/run_evals.py`), and manifest (`--build-manifest`).
 """

@@ -10,4 +10,6 @@ Steps:
 2. Enforce safety constraints first: flag/remove unverifiable claims; never rename the product, invent placeholder data, or swap one trend (glassmorphism/neon/bento) for another.
 3. Run the 9 ordered passes: (1) Spacing (4px grid), (2) Color (1 neutral ramp, 3 text roles, 1 sparing accent; no glows/hue-to-hue gradients), (3) Icons (unified line icons, no UI emojis), (4) Copy (direct labels, no hype/exclamation marks), (5) Typography (400/500/600, sentence case, tabular-nums), (6) Layout (single primary action, real proportions), (7) Details (nested radii, keycaps, minimal stat cards), (8) Visuals (strip blobs/orbs, show real UI), (9) Motion (no loops or transition-all).
 4. Re-run build/lint/UI verification after edits to confirm zero regressions.
+
+User Narration: Explain Phase 6–7 (9-Pass UI Redline + RTL) findings cleanly, recommend relevant follow-up commands, and state Next -> Re-verify browser layout/accessibility (`/allrounder-p6` / `/allrounder-a11y`), then Phase 8 (`/allrounder-p8`).
 """

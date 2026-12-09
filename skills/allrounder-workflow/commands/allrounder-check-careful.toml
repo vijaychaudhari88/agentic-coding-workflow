@@ -9,4 +9,6 @@ Steps:
 1. Inspect pending commands for destructive flags (rm -rf, reset --hard, force-push, DB drops).
 2. Confirm paths stay within workspace or $TMPDIR.
 3. Ask explicit user confirmation before any irreversible action.
+
+User Narration: Explain Phase 8 (Destructive-Command Safety Guard) findings cleanly, recommend relevant follow-up commands, and state Next -> Proceed safely with verified commands or run Phase 8 (`/allrounder-p8`) / Phase 9 (`/allrounder-p9`).
 """

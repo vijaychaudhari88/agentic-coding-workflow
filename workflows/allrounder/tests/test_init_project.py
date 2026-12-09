@@ -167,6 +167,7 @@ class InitProjectTests(unittest.TestCase):
             data = json.loads(settings.read_text(encoding="utf-8"))
             self.assertEqual(data["env"]["FOO"], "bar")
             self.assertIn("check_careful.py", json.dumps(data["hooks"]["PreToolUse"]))
+            self.assertIn("check_freeze.py", json.dumps(data["hooks"]["PreToolUse"]))
             self.assertIn("session_start_map.py", json.dumps(data["hooks"]["SessionStart"]))
 
             res2 = self.mod.init_project(proj, with_hooks=True)

@@ -11,3 +11,7 @@ Split a large feature spec into concrete, ordered tasks with clear file ownershi
 1. Break `SPEC.md` into small, dependency-ordered tasks (no circular dependencies).
 2. Assign disjoint file write scopes and a clear verification check to every task.
 3. Record the active task list in `CONTEXT_LEDGER.md` (`Pending Tasks`).
+
+### User Narration & Next Step
+- **Step:** Phase 4 (Acyclic Task Graph) — summarize what this command checked/produced.
+- **`Next ->`** Optional worktrees (`/allrounder-using-git-worktrees`), then `/clear` and Phase 5 (`/allrounder-p5`).

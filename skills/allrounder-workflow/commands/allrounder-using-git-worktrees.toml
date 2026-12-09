@@ -9,4 +9,6 @@ Steps:
 1. Verify .gitignore and superproject boundaries protect the worktree directory.
 2. Create the worktree (`git worktree add <path> -b <branch>`).
 3. Run baseline tests inside the worktree before making edits.
+
+User Narration: Explain Phase 4 (Worktree Isolation) findings cleanly, recommend relevant follow-up commands, and state Next -> Start test-first execution inside the isolated worktree via Phase 5 (`/allrounder-p5`).
 """

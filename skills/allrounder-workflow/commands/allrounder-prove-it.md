@@ -22,3 +22,7 @@ Prevent "almost works" code and tautological tests by verifying critical blocks 
    - Check for stale or missing verifications before release with `python3 skills/allrounder-workflow/bin/allrounder.py verify-ledger --root .`.
 4. **Evidence-Bundle Sign-Off:**
    - Do not sign off until diff + test output + runtime/ledger verification are all observed.
+
+### User Narration & Next Step
+- **Step:** Phase 5 / 9 (Planted-Bug & Ledger Proof) — summarize what this command checked/produced.
+- **`Next ->`** Proceed to Phase 6 (`/allrounder-p6`) runtime checks and Phase 8 (`/allrounder-p8`) gates.

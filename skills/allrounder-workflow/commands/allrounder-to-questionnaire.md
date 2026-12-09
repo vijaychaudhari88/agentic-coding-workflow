@@ -11,3 +11,7 @@ Instead of writing a wall of text when requirements are unclear, ask crisp multi
 1. Identify the 2–4 decisions that actually block design or implementation.
 2. Phrase each as a concise multiple-choice question with a `(Recommended)` option first (using `ask_question` when interactive).
 3. Record the user's answers directly into `SPEC.md` or `CONTEXT_LEDGER.md`.
+
+### User Narration & Next Step
+- **Step:** Phase 3 (Structured Questionnaire) — summarize what this command checked/produced.
+- **`Next ->`** Feed user answers into `/allrounder-to-spec` to lock `SPEC.md`.

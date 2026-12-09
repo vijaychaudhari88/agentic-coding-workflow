@@ -11,3 +11,7 @@ Eliminate "trust me, it works" claims by providing an auditable trail of every c
 1. List every file read/modified (`path:line`) and every command executed *after* the final edit.
 2. Record exact exit codes, test counts (passed/failed/skipped), and any caveats (e.g., mocked or filtered runs).
 3. Never extrapolate or claim checks that were not actually run in the current state.
+
+### User Narration & Next Step
+- **Step:** Phase 9 (HEAD-Bound Proof Trail) — summarize what this command checked/produced.
+- **`Next ->`** Include receipt in final summary (`/allrounder-p9`) and commit/push when ready.

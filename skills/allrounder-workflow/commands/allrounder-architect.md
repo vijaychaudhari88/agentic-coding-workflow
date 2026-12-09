@@ -16,3 +16,7 @@ Prevent locking in a messy architecture by thinking through module shapes *befor
    - Callers need to know **the least** about internal details.
 4. If workarounds keep repeating during coding, stop patching and redesign the shape.
 5. For large or contested designs, run `/allrounder-arena` instead of sketching alone.
+
+### User Narration & Next Step
+- **Step:** Phase 4 (2-Shape Architecture Selection) — summarize what this command checked/produced.
+- **`Next ->`** Break down tasks via `/allrounder-to-tickets` and proceed to Phase 5 (`/allrounder-p5`).

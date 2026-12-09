@@ -9,4 +9,6 @@ Steps:
 1. State the core goal and key constraints/contradictions.
 2. Generate >=3 distinct approaches (inventive_catalyst / TRIZ contradiction resolution).
 3. Compare trade-offs and recommend the simplest viable option.
+
+User Narration: Explain Phase 3 (Structured Ideation) findings cleanly, recommend relevant follow-up commands, and state Next -> Lock chosen ideas into `SPEC.md` via `/allrounder-to-spec` or `/allrounder-p3`.
 """

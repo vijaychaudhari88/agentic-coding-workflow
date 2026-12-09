@@ -11,3 +11,7 @@ Make illegal states unrepresentable by designing clean types, entities, and boun
 1. Identify the core domain entities, value objects, and state invariants.
 2. Encode constraints in types/schemas/enums so invalid combinations fail fast at compile or parse time.
 3. Keep domain logic decoupled from I/O, UI, or framework glue.
+
+### User Narration & Next Step
+- **Step:** Phase 4 (Domain Types & Boundaries) — summarize what this command checked/produced.
+- **`Next ->`** Break down ordered tasks (`/allrounder-to-tickets`) and proceed to Phase 5 (`/allrounder-p5`).

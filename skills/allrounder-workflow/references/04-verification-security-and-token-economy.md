@@ -10,7 +10,7 @@ An agent is optimized to make visible success signals go green. Without structur
 
 | Layer | Control | What It Stops | Concrete Workspace Mechanism |
 |---|---|---|---|
-| **1 · Floor Gate** | Zero-stub, syntax & diff floor outside LLM control | `TODO`/`FIXME` stubs, broken syntax, `@ts-ignore`, `.skip`, deleted test assertions | `../../scripts/stub-audit.py`, [`bin/allrounder.py`](../bin/allrounder.py) `check-gate`, `floor-guard` regex audit |
+| **1 · Floor Gate** | Zero-stub, syntax & diff floor outside LLM control | `TODO`/`FIXME` stubs, broken syntax, `@ts-ignore`, `.skip`, deleted test assertions | `../../skills/allrounder-workflow/bin/allrounder.py`, [`bin/allrounder.py`](../bin/allrounder.py) `check-gate`, `floor-guard` regex audit |
 | **2 · Held-Out Oracle** | Grading assertions kept outside the editable workspace | Special-casing (`if x == "fixture_3"`), fixture tampering | External CI held-out suites + independent evaluator inputs (`Lane 2/3`) |
 | **3 · Mutation Check** | Fault injection on changed business logic | Tautological or assert-free tests passing 100% | Stryker / `mutmut` / deliberate branch inversion on critical changes |
 | **4 · Real-Target Runtime** | Actual browser/device/sandbox/eval run | Passing mocked unit suites while real app/API/script fails | Profile A–H runtime adapters ([`03-target-profiles.md`](03-target-profiles.md)) |
@@ -47,6 +47,6 @@ Cutting tokens per single response blindly creates the **Local Metric Trap** (om
 - **Routing Law (`The routing unit must be at least as large as the cache unit`):** Never alternate frontier and cheap models turn-by-turn inside one conversation (`Bito` benchmark showed cache rewrites more than doubled from `197k` → `435k` and quality fell `6.2` points for just `9%` savings). Keep the Orchestrator **pinned to one model**, and dispatch cheap/local/fast models (e.g., via local `OmniRoute` gateways) **only as isolated subagents or across clean phase boundaries (`/clear`)**.
 
 ### C · Clean Orchestrator / Dirty Subagent & Bounded Logs
-- Isolate broad `temp_repos/` searches, multi-file log triage, bulk visual screenshot audits (`>150k` TTFT cliff prevention), and fresh-context code reviews into dedicated subagents returning `<15`-line structured `path:line` summaries + artifact files.
-- Condense CLI noise with `rtk` (~`40%` verified real mixed-workload savings) and `../../scripts/bounded-exec.sh` (`25` head + `60` tail lines + full raw stream in `"${TMPDIR:-/tmp}"` — safe on Android/Termux where `/tmp` is non-writable).
+- Isolate broad large/reference dirs searches, multi-file log triage, bulk visual screenshot audits (`>150k` TTFT cliff prevention), and fresh-context code reviews into dedicated subagents returning `<15`-line structured `path:line` summaries + artifact files.
+- Condense CLI noise with `rtk` (~`40%` verified real mixed-workload savings) and `../../skills/allrounder-setup/scripts/hooks/check_careful.py` (`25` head + `60` tail lines + full raw stream in `"${TMPDIR:-/tmp}"` — safe on Android/Termux where `/tmp` is non-writable).
 - Compact intentionally at **`50%–60%`** context utilization (before RoPE middle-context decay degrades recall) using the 6-invariant `CONTEXT_LEDGER.md`.

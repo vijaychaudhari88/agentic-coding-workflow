@@ -202,7 +202,8 @@ def export_plugin_repo(source_root: Path, dest_dir: Path, target_repo: str = "vi
     dest_dir.mkdir(parents=True, exist_ok=True)
 
     _copy_entry(source_root / "skills", dest_dir / "skills")
-    _copy_entry(source_root / "workflows" / "allrounder", dest_dir / "workflows" / "allrounder")
+    for sub in ("bin", "tests"):
+        _copy_entry(source_root / "workflows" / "allrounder" / sub, dest_dir / "workflows" / "allrounder" / sub)
     for item in MANIFEST_ITEMS:
         src = source_root / item
         if src.exists():

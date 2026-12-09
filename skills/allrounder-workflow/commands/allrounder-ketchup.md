@@ -11,3 +11,7 @@ Get back up to speed in seconds after a break, `/compact`, or context switch wit
 1. Read `CONTEXT_LEDGER.md` first (active files, modules, errors, pending tasks).
 2. Inspect recent git status/log (`git status -sb` and `git log -n 10 --oneline`) to see what changed most recently.
 3. Summarize the current state, any open blockers, and the exact next recommended step in plain English.
+
+### User Narration & Next Step
+- **Step:** Phase 2 (Context Catch-Up) — summarize what this command checked/produced.
+- **`Next ->`** Run `/allrounder-p2` (lock Lane/Profile) or `/allrounder-p5` (start coding).

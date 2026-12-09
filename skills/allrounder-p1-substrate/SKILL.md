@@ -13,7 +13,7 @@ Run this modular skill at the start of any task or unfamiliar repo (`egm-bootstr
 ## Checklist
 1. **Doctor / Scaffold:** Run `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .` (or installed `allrounder-workflow/bin/allrounder.py`; use `scaffold --dest <dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` for new projects). Check `ECOSYSTEM_TOOLS.md` if present and activate detected skills/MCPs/CLI tools—**strictly using all detected token-saving CLI/MCP/skills** (`rtk`, `graphify`, `qmd`, `agy-fast_fast`, `jcodemunch`).
 2. **Prefix-Cache Discipline:** Keep `AGENTS.md` / `CLAUDE.md` static and strictly `< 200` lines; store mutable state only in `CONTEXT_LEDGER.md` (6 sections).
-3. **Ignore Boundaries:** Verify `.gitignore`, `.ignore`, and `.agentignore` exclude `temp_repos/`, `**/graphify-out/`, raw `graph.json`, `node_modules/`, lockfiles, binaries, and secrets.
+3. **Ignore Boundaries:** Verify `.gitignore`, `.ignore`, and `.agentignore` exclude large/reference dirs, `**/graphify-out/`, raw `graph.json`, `node_modules/`, lockfiles, binaries, and secrets.
 4. **Non-Interactive & Subagent Hygiene:** Enforce `PAGER=cat`, `TQDM_DISABLE=1`, temp files in `$TMPDIR` (never `/tmp`), and skip heavy `SessionStart` bootstrap in child subagents via `session.parentID`.
 5. **ICM Layout & Restructure Mode:** Organize greenfield or messy repos using the 3 ICM primitives—**Sequences** (numbered stages), **Shelves** (uniformly-shaped files), and **Catalogs** (compact `INDEX.md`/`README.md` maps). For unstructured repos/vaults, run `/allrounder-restructure` (audit → classify → dry-run migration map → confirm → `git mv`).
 

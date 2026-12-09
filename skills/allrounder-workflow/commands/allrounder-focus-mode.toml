@@ -16,4 +16,6 @@ Output Contract (10 rules):
 10. No preamble, no recap, no closers.
 
 Keep factual accuracy, clickable file links, and observed verification counts intact.
+
+User Narration: Explain Output Style Mode (Action-First <=5 Items) findings cleanly, recommend relevant follow-up commands, and state Next -> Continue your active workflow step (`/allrounder`, `/allrounder-p1`..`/allrounder-p9`) using Focus Mode formatting.
 """

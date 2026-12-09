@@ -19,7 +19,7 @@ Before reading lots of files or writing code, make sure your workspace is health
    - Confirm `AGENTS.md` (and `CLAUDE.md` if present) stays **static** during the session and **under `200` lines** (so the AI prompt cache is not invalidated).
    - Confirm `CONTEXT_LEDGER.md` exists with its **6 required sections** (`Modified Files`, `Active Modules`, `Active Errors`, `Architectural Invariants`, `Pending Tasks`, `Operational Constraints`).
 3. **Verify ignore boundaries & safe environment:**
-   - Confirm `.gitignore`, `.ignore`, and `.agentignore` exclude cloned reference repos (`temp_repos/`), raw graph dumps (`**/graphify-out/`), `node_modules/`, lockfiles, and secrets.
+   - Confirm `.gitignore`, `.ignore`, and `.agentignore` exclude dependency/vendor trees, raw graph dumps (`**/graphify-out/`), `node_modules/`, lockfiles, and secrets.
    - Confirm commands run non-interactively (`PAGER=cat`, no interactive editors like `vim`/`less`, temp files go to `$TMPDIR`, never `/tmp`).
    - If spawning child subagents, ensure heavy `SessionStart` bootstrap hooks are skipped via `session.parentID` so subagents stay fast.
 

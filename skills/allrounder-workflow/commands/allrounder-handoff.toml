@@ -9,4 +9,6 @@ Steps:
 1. Update all 6 sections of CONTEXT_LEDGER.md with observed file changes and check results.
 2. State any blockers and the exact next step.
 3. Recommend /compact or /clear once anchored.
+
+User Narration: Explain Phase 4 / 9 (Clean Context Handoff) findings cleanly, recommend relevant follow-up commands, and state Next -> Start a fresh session (`/clear`) and resume from `CONTEXT_LEDGER.md` via `/allrounder-p5` or `/allrounder`.
 """

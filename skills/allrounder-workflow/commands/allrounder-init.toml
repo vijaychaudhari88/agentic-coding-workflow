@@ -11,8 +11,8 @@ Before writing files (unless choices were already given), use your interactive q
 4. Execution mode: Create missing files & safely merge Allrounder block into existing AGENTS.md/CLAUDE.md/GEMINI.md/ignore files (Recommended), or Dry-run preview first.
 
 Step 2 — Run Initializer with Flags:
-Run `python3 skills/allrounder-setup/scripts/init-project.py --project-dir . [--profile <p>] [--with-spec] [--target <t> --mode <symlink|copy>] [--dry-run]`
+Run `python3 skills/allrounder-setup/scripts/init-project.py --project-dir . [--profile <p>] [--with-spec] [--with-hooks] [--target <t> --mode <symlink|copy>] [--dry-run]`
 
 Step 3 — Verify & Report:
-Run `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .` and report Created, Updated, Unchanged files, and any warnings.
+Run `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .` and report ECOSYSTEM_TOOLS.md findings (strict token-savers), Created, Updated, Unchanged files, and Next -> start working with /allrounder, /allrounder-p1, or /allrounder-restructure.
 """

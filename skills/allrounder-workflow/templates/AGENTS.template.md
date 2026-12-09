@@ -7,7 +7,7 @@ Project summary in 1–2 sentences (stack, runtime, primary target profile).
 - **Typecheck / Lint:** `<command>`
 - **Unit / Integration Tests:** `<command>`
 - **Real-Target Verification (Layer 4):** `<playwright / gradle+adb / xcodebuild / dry-run / eval>`
-- **Pre-Completion Gate:** `python3 workflows/allrounder/bin/allrounder.py check-gate --root .`
+- **Pre-Completion Gate:** `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .`
 
 ## Boundaries & Security Invariants
 - **Always:** Locate via structural maps/search first; read targeted line ranges (`<=200` lines/call); write failing assertions before implementation on non-trivial changes; keep mutable task state in `CONTEXT_LEDGER.md` (not this file).

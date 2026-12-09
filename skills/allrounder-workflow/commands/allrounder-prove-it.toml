@@ -11,4 +11,6 @@ Steps:
 3. Sync/verify file hashes in verify/ledger.tsv via:
    python3 skills/allrounder-workflow/bin/allrounder.py verify-ledger --root . [--sync]
 4. Refuse sign-off until diff + test output + runtime/ledger evidence are all observed.
+
+User Narration: Explain Phase 5 / 9 (Planted-Bug & Ledger Proof) findings cleanly, recommend relevant follow-up commands, and state Next -> Proceed to Phase 6 (`/allrounder-p6`) runtime checks and Phase 8 (`/allrounder-p8`) gates.
 """

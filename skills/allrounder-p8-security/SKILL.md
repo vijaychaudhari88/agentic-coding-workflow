@@ -24,7 +24,7 @@ Use this modular skill before finalizing or committing any task (`check-careful`
 3. **Defensive AppSec Audit & 7-Question Validation Gate (`/allrounder-appsec`):**
    - For changes touching auth, endpoints, parsers, file/URL handling, CI/CD workflows, or cloud IAM, load [references/appsec-audit-checklist.md](references/appsec-audit-checklist.md).
    - Validate every candidate finding through the **7-Question Validation Gate** (exact `file:line`, untrusted reachability, missing mitigation, boundary crossed, realistic preconditions, concrete impact, in-scope) and scrub PII/tokens from evidence before saving receipts.
-4. **Ignore Boundaries:** Confirm `temp_repos/`, `**/graphify-out/`, raw `graph.json`, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
+4. **Ignore Boundaries:** Confirm large/reference dirs, `**/graphify-out/`, raw `graph.json`, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
 
 ## Exit Gate
 `check-gate` and any repo check script if present pass with zero errors. Proceed to `allrounder-p9-release`.

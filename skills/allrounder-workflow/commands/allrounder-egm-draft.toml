@@ -9,4 +9,6 @@ Steps:
 1. Draft using SPEC.template.md.
 2. Tag unconfirmed facts [⚠️ UNVERIFIED] and user-accepted assumptions [⏳ ACK].
 3. Review with the user before coding.
+
+User Narration: Explain Phase 3 (Spec / Design Draft) findings cleanly, recommend relevant follow-up commands, and state Next -> Review `[⚠️ UNVERIFIED]` assumptions and get approval (`/allrounder-plan-review`), then `/allrounder-p4`.
 """

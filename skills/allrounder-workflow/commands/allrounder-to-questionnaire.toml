@@ -9,4 +9,6 @@ Steps:
 1. Extract the 2-4 decisions that actually block progress.
 2. Ask concise multiple-choice questions with a recommended option first.
 3. Save the answers into SPEC.md or CONTEXT_LEDGER.md.
+
+User Narration: Explain Phase 3 (Structured Questionnaire) findings cleanly, recommend relevant follow-up commands, and state Next -> Feed user answers into `/allrounder-to-spec` to lock `SPEC.md`.
 """

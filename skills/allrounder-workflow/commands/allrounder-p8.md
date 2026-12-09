@@ -19,7 +19,7 @@ Run deterministic automated safety gates before anything can be considered done 
    - **AI/Skill safety:** Check `SKILL.md` frontmatter/links (`skill_lint`) and scan tool/doc inputs for prompt injections or unsafe external egress (`skill_scanner` / egress firewall).
    - **Dangerous commands & dependencies:** Respect `check-careful` (no destructive `rm -rf` / force-push without explicit approval) and supply-chain release-age cooldown checks for new dependencies.
 3. **Verify ignore boundaries:**
-   - Confirm `temp_repos/`, `**/graphify-out/`, raw `graph.json` dumps, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
+   - Confirm large/reference dirs, `**/graphify-out/`, raw `graph.json` dumps, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
 
 ### Exit Gate (When Is Phase 8 Done?)
 `allrounder.py check-gate --root . --strict-ledger` (plus any repo check script if present) prints `PASSED` with zero errors. Proceed to Phase 9 (`/allrounder-p9`).

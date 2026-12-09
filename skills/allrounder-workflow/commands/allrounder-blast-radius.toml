@@ -9,4 +9,6 @@ Steps:
 1. Locate all callers, importers, tests, and configs referencing the target via rg / graphify query / AST maps.
 2. List direct/indirect dependents and contract boundaries.
 3. Define the exact test and migration scope before editing.
+
+User Narration: Explain Phase 2 (Impact & Caller Mapping) findings cleanly, recommend relevant follow-up commands, and state Next -> Proceed to `/allrounder-p3` (Lanes 2–3 spec) or `/allrounder-p5` (Lanes 0–1 execute).
 """

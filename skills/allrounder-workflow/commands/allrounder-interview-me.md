@@ -11,3 +11,7 @@ Clarify ambiguous requirements quickly without overwhelming the user—ask one s
 1. Formulate a concrete hypothesis about what the user needs.
 2. Ask **1 focused question** (or a single short `ask_question` call) to confirm or refine the highest-risk assumption.
 3. Stop cleanly if running non-interactively, or lock the confirmed answer into `SPEC.md`.
+
+### User Narration & Next Step
+- **Step:** Phase 3 (Bounded Clarification Q&A) — summarize what this command checked/produced.
+- **`Next ->`** Convert answers into `SPEC.md` via `/allrounder-to-spec`, then `/allrounder-p4`.
