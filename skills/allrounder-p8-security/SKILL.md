@@ -13,8 +13,8 @@ Use this modular skill before finalizing or committing any task (`check-careful`
 ## Checklist
 1. **Deterministic Gates:**
    ```bash
-   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
-   repo check script if present
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --lane <N> --strict-ledger
+   # (Or omit --lane for stateless CI/hygiene checks; add --check-diff if preparing a commit.)
    ```
    *(And `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --check-diff` if preparing a commit.)*
 2. **Security, Privacy & Supply-Chain Controls:**

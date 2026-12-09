@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "repository": "https://github.com/vijaychaudhari88/agentic-coding-workflow",
   "raw_base_url": "https://raw.githubusercontent.com/vijaychaudhari88/agentic-coding-workflow/main",
-  "file_count": 155,
+  "file_count": 156,
   "files": {
     "skills/allrounder-p1-substrate/SKILL.md": {
       "sha256": "cd5ff93c52f9bd20967bd19f9033f3e26ffcf4227944ec99f5244184c20ed06f",
@@ -26,16 +26,16 @@
       "size": 1932
     },
     "skills/allrounder-p5-execute/SKILL.md": {
-      "sha256": "6b14e0079730f2a1d18b6d9b4c94e359adbe7df611dc9a15ca31abc6aa117af0",
-      "size": 2083
+      "sha256": "e35c3459832bed68721c64b7b7703b7e57b856a4b2301ff6fdcd0e153528681d",
+      "size": 2283
     },
     "skills/allrounder-p6-verify/SKILL.md": {
-      "sha256": "303989baf523a0892234f8d653050fddd91ebd353fe741dff3eb070602feb19d",
-      "size": 2186
+      "sha256": "5ac2fb2229485fc9affdb3a26e2aa3fefa7d4e38b36b8e1f2fcbf8a87bfd68ef",
+      "size": 2565
     },
     "skills/allrounder-p7-review/SKILL.md": {
-      "sha256": "91a71a8d27d975932bac64f1ff0a3d4ee7a7ce7f91599ba7055b20237a15d5c7",
-      "size": 2182
+      "sha256": "333f8b8f50e379dff9945e484be13deb2e18e67c1915413941db41851f003be1",
+      "size": 2511
     },
     "skills/allrounder-p7-review/references/rtl-checklist.md": {
       "sha256": "da392540eaca35da5baca7a22074a86868a1b5ce99267d9cf015b57e819651a5",
@@ -46,16 +46,16 @@
       "size": 2468
     },
     "skills/allrounder-p8-security/SKILL.md": {
-      "sha256": "997ac93fb8d8bdc4d03602785633c1c9e56bfab50e16b038d2736ac59c1c9c74",
-      "size": 2373
+      "sha256": "0fa92e4bd7932839053523f7290764de8ce3b1cedca8c7d6b7f868d49fa8dede",
+      "size": 2447
     },
     "skills/allrounder-p8-security/references/appsec-audit-checklist.md": {
       "sha256": "518b787c4baa31003636da605ac7dac71decb96b82191c6e4c75310e31a95c25",
       "size": 3972
     },
     "skills/allrounder-p9-release/SKILL.md": {
-      "sha256": "a8d9e4d8f11aa166934b8dac13013a5e72888c5b5ccc8c4179775c105709ad48",
-      "size": 1762
+      "sha256": "a761fb9a7ad533f25aabcf955ebb4fbb5d2074943930fbd0ba6ecc95e9f26a2d",
+      "size": 1934
     },
     "skills/allrounder-setup/SKILL.md": {
       "sha256": "e92e9cc78ec1e9708d0e08ccdbb31ef820e2989fcdad6008d260eaea9ed84b27",
@@ -90,8 +90,8 @@
       "size": 7349
     },
     "skills/allrounder-workflow/bin/allrounder.py": {
-      "sha256": "79d4fbb9b8d4fdb1566668173dbb4c11a12b3d26c3bf17e7f0960c0c27fa92f7",
-      "size": 44361
+      "sha256": "ce82832763e15653fc611e5b9b737a3b1788e42cbf0ba2c7f866ace5fd6e11a8",
+      "size": 61036
     },
     "skills/allrounder-workflow/bin/upstream_watch.py": {
       "sha256": "eb47da60c349ab1e70a7c61db4e4ffc112ab39ff4aee17e6177b263953a275db",
@@ -430,12 +430,12 @@
       "size": 788
     },
     "skills/allrounder-workflow/commands/allrounder-prove-it.md": {
-      "sha256": "a0b409ec14087e84041cf4d554fcf68ad4fdbb0752c48985d6d4513e225732b7",
-      "size": 2091
+      "sha256": "8390fca7ceb868465ba75b3436eb0278e6d5e78b8971ff0c5e83945260c4ce51",
+      "size": 2390
     },
     "skills/allrounder-workflow/commands/allrounder-prove-it.toml": {
-      "sha256": "9f0ab52ece123906b3f8eb1c4dd272bf1e35a1683fe964f6ed5faebf1309bd92",
-      "size": 1274
+      "sha256": "1f6fc8ffa6258aef833bcd9698223353b22e7f9b872d5b84d642799b476d4c1f",
+      "size": 1492
     },
     "skills/allrounder-workflow/commands/allrounder-restructure.md": {
       "sha256": "1cc73780f5ff1cb02393556c8983137177c6e637054c2de41a68a4e06709c2c3",
@@ -462,12 +462,12 @@
       "size": 1215
     },
     "skills/allrounder-workflow/commands/allrounder-show-me-your-work.md": {
-      "sha256": "16226597085f12a409e7b9435ee5bfc225d512054d48a631829b1b92f8a97c08",
-      "size": 967
+      "sha256": "978830f1f90d9203a8223b88b96a7ee1a04e6aa8bc4e30d599932a2f512770c9",
+      "size": 1118
     },
     "skills/allrounder-workflow/commands/allrounder-show-me-your-work.toml": {
-      "sha256": "f0d2519f877d1aea0d785c7cb9f0b3f24906bf1376689f33958f398cdf85474d",
-      "size": 831
+      "sha256": "904f46fd0f41851c52900fa40e176f51ebe642d6beae14241c18f53d534d38de",
+      "size": 969
     },
     "skills/allrounder-workflow/commands/allrounder-statechart.md": {
       "sha256": "6af44623dea60b2b48d631394e9b01ecf3d4dd4872eacdb24fee530c8d058024",
@@ -593,6 +593,10 @@
       "sha256": "78bb64e991de7a03cc857cb02e683240ba18db7b6bebda746ebabb2a90544f25",
       "size": 15836
     },
+    "skills/allrounder-workflow/references/verification-gate.md": {
+      "sha256": "814e5619771f59c0343307af3824efbbd140c605ab41ea1ac14891160f0028e8",
+      "size": 3851
+    },
     "skills/allrounder-workflow/scripts/md_section.py": {
       "sha256": "1da7794ec4e55ca91fbdbb400eaca36c3e8dbb4a17e8bb4ebb2c68409e981754",
       "size": 1592
@@ -618,8 +622,8 @@
       "size": 1243
     },
     "skills/allrounder-workflow/upstream-sources.json": {
-      "sha256": "bb896dc21adfa6af81adf3ae9ac5a44c72389819af7ad01d1041e4a72becd4c0",
-      "size": 36227
+      "sha256": "a43cd741be184dcd391667e3d755ee0f88b52396a52ab91bd4e71d65dd24205e",
+      "size": 36375
     },
     "skills/token-economy/SKILL.md": {
       "sha256": "0325569da8801ecc8c0da7a6b25ab889ef6af6a1d9b6b9f32aba7b306a3dd9a9",

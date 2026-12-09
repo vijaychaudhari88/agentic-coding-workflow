@@ -112,6 +112,7 @@
             "skills/allrounder-setup/scripts/install-allrounder.py",
             "skills/allrounder-p4-architect/SKILL.md",
             "skills/allrounder-p6-verify/SKILL.md",
+            "skills/allrounder-workflow/references/verification-gate.md",
             "skills/allrounder-workflow/commands/allrounder-using-git-worktrees.md",
             "skills/allrounder-workflow/commands/allrounder-systematic-debugging.md",
             "skills/allrounder-workflow/commands/allrounder-writing-skills.md"
@@ -183,6 +184,7 @@
             "skills/allrounder-workflow/commands/allrounder-arena.md",
             "skills/allrounder-workflow/commands/allrounder-interrogate.md",
             "skills/allrounder-workflow/commands/allrounder-unslop.md",
+            "skills/allrounder-workflow/references/verification-gate.md",
             "skills/allrounder-workflow/commands/allrounder-statechart.md"
           ]
         }

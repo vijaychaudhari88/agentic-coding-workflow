@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import fcntl
 import hashlib
 import json
 import os
@@ -17,7 +18,9 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -593,11 +596,20 @@ def _audit_skill_pack_integrity(root: Path) -> list[str]:
     return errors
 
 
-def run_check_gate(root: Path, strict_ledger: bool = False, check_diff: bool = False) -> dict[str, Any]:
+def run_check_gate(
+    root: Path,
+    strict_ledger: bool = False,
+    check_diff: bool = False,
+    lane: int | None = None,
+    require_receipt: bool = False,
+) -> dict[str, Any]:
     """Run deterministic pre-completion hygiene, syntax, zero-stub, secret, and floor checks."""
     root = root.resolve()
     errors: list[str] = []
     warnings: list[str] = []
+    failure_codes: list[str] = []
+    receipt_status = "skipped"
+    remediation_cmd: str | None = None
     checked_files = 0
 
     agents = root / "AGENTS.md"
@@ -615,6 +627,13 @@ def run_check_gate(root: Path, strict_ledger: bool = False, check_diff: bool = F
         ledger_tsv = root / "verify" / "ledger.tsv"
         if not ledger_tsv.is_file():
             warnings.append("verify/ledger.tsv not found (--strict-ledger checked CONTEXT_LEDGER.md only)")
+        else:
+            vl = run_verify_ledger(root, ledger_rel="verify/ledger.tsv", sync=False)
+            if not vl["passed"]:
+                failure_codes.append("LEDGER_STALE")
+                for item in vl["entries"]:
+                    if item["status"] != "verified":
+                        errors.append(f"verify/ledger.tsv: {item['id']} ({item['file']}) is {item['status']}")
 
     ledger = root / "CONTEXT_LEDGER.md"
     if ledger.exists():
@@ -684,12 +703,326 @@ def run_check_gate(root: Path, strict_ledger: bool = False, check_diff: bool = F
 
     errors.extend(_audit_skill_pack_integrity(root))
 
+    if lane is not None or require_receipt:
+        fp = _compute_workspace_fingerprint(root)
+        need_receipt = bool(require_receipt or (lane is not None and lane >= 1))
+        if lane == 0:
+            touched, changed_lines = _lane0_diff_stats(root, fp)
+            if len(touched) >= 3 or changed_lines > 100:
+                failure_codes.append("LANE0_OVERFLOW")
+                errors.append(
+                    f"LANE0_OVERFLOW: {len(touched)} file(s), {changed_lines} line(s) exceed Lane 0 (<=2 files, <=100 lines)"
+                )
+                remediation_cmd = f"python3 {__file__} prove-run --root . --lane 1 -- <test-cmd>"
+            if any(Path(p).suffix not in DOC_ONLY_EXTS for p in touched):
+                need_receipt = True
+
+        if need_receipt:
+            rpath = _resolve_receipt_path(root)
+            if not rpath.is_file():
+                receipt_status = "missing"
+                failure_codes.append("RECEIPT_MISSING")
+                errors.append(f"RECEIPT_MISSING: no proof receipt at {rpath}")
+                remediation_cmd = f"python3 {__file__} prove-run --root . --lane {lane if lane is not None else 1} -- <test-cmd>"
+            else:
+                try:
+                    rdata = json.loads(rpath.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    rdata = {}
+                rfp = rdata.get("fingerprint", {})
+                clean_tree_match = (
+                    fp["vcs"] == "git"
+                    and not fp["dirty"]
+                    and rfp.get("tree_sha") == fp["tree_sha"]
+                    and fp["tree_sha"] != "UNBORN_TREE"
+                )
+                if rfp.get("tree_digest") != fp["tree_digest"] and not clean_tree_match:
+                    receipt_status = "stale"
+                    failure_codes.append("RECEIPT_STALE")
+                    errors.append("RECEIPT_STALE: workspace changed after last prove-run")
+                    remediation_cmd = f"python3 {__file__} prove-run --root . --lane {lane if lane is not None else 1} -- <test-cmd>"
+                else:
+                    checks = rdata.get("checks", [])
+                    if not checks or any(c.get("exit_code") != 0 for c in checks):
+                        receipt_status = "nonzero_exit"
+                        failure_codes.append("RECEIPT_NONZERO_EXIT")
+                        errors.append("RECEIPT_NONZERO_EXIT: recorded check(s) did not all exit 0")
+                        remediation_cmd = f"python3 {__file__} prove-run --root . --lane {lane if lane is not None else 1} -- <test-cmd>"
+                    elif all(_is_proxy_only_command(c.get("command", "")) for c in checks):
+                        receipt_status = "proxy_only"
+                        failure_codes.append("RECEIPT_PROXY_ONLY")
+                        errors.append("RECEIPT_PROXY_ONLY: receipt contains only self-referential or noop/inline commands")
+                        remediation_cmd = f"python3 {__file__} prove-run --root . --lane {lane if lane is not None else 1} -- <test-cmd>"
+                    else:
+                        receipt_status = "valid"
+
     return {
         "root": str(root),
         "passed": len(errors) == 0,
         "checked_files": checked_files,
         "errors": errors,
         "warnings": warnings,
+        "lane": lane,
+        "receipt_status": receipt_status,
+        "failure_codes": failure_codes,
+        "remediation_cmd": remediation_cmd,
+    }
+
+
+DOC_ONLY_EXTS = {".md", ".txt", ".rst"}
+
+
+def _resolve_receipt_path(root: Path) -> Path:
+    """Resolve worktree-isolated receipt path inside .git or $TMPDIR fallback."""
+    root_res = root.resolve()
+    gd = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root_res, capture_output=True, text=True)
+    if gd.returncode == 0 and gd.stdout.strip():
+        git_dir = Path(gd.stdout.strip())
+        if not git_dir.is_absolute():
+            git_dir = (root_res / git_dir).resolve()
+        return git_dir / "allrounder" / "proof-receipt.json"
+    tmp_base = Path(os.environ.get("TMPDIR", "/tmp")) / "allrounder-proofs"
+    repo_hash = hashlib.sha256(str(root_res).encode("utf-8")).hexdigest()[:16]
+    return tmp_base / f"{repo_hash}.json"
+
+
+def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
+    """Compute composite workspace snapshot (head_sha, tree_sha, tree_digest)."""
+    root_res = root.resolve()
+    inside = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root_res, capture_output=True, text=True)
+    if inside.returncode == 0 and inside.stdout.strip() == "true":
+        hd = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root_res, capture_output=True, text=True)
+        head_sha = hd.stdout.strip() if hd.returncode == 0 and hd.stdout.strip() else "UNBORN_HEAD"
+        tr = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=root_res, capture_output=True, text=True)
+        tree_sha = tr.stdout.strip() if tr.returncode == 0 and tr.stdout.strip() else "UNBORN_TREE"
+
+        st = subprocess.run(["git", "status", "--porcelain=v1", "-z"], cwd=root_res, capture_output=True, text=True)
+        entries = [e for e in st.stdout.split("\0") if e and not e[3:].strip().startswith(".allrounder-freeze")]
+        hasher = hashlib.sha256()
+        hasher.update(head_sha.encode("utf-8"))
+        hasher.update(b"\0")
+        hasher.update("\0".join(sorted(entries)).encode("utf-8"))
+
+        changed_paths: set[str] = set()
+        if head_sha != "UNBORN_HEAD":
+            df = subprocess.run(["git", "diff", "--name-only", "HEAD"], cwd=root_res, capture_output=True, text=True)
+            changed_paths.update(p for p in df.stdout.splitlines() if p)
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard"], cwd=root_res, capture_output=True, text=True
+        )
+        changed_paths.update(p for p in untracked.stdout.splitlines() if p)
+
+        for rel in sorted(changed_paths):
+            if rel == ".allrounder-freeze" or any(part in SKIP_DIRS for part in Path(rel).parts):
+                continue
+            fp = root_res / rel
+            hasher.update(b"\0")
+            hasher.update(rel.encode("utf-8"))
+            if fp.is_file():
+                try:
+                    hasher.update(fp.read_bytes())
+                except OSError:
+                    pass
+        return {
+            "vcs": "git",
+            "head_sha": head_sha,
+            "tree_sha": tree_sha,
+            "tree_digest": hasher.hexdigest(),
+            "dirty": len(entries) > 0,
+        }
+
+    hasher = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(root_res, topdown=True):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            if name == ".allrounder-freeze":
+                continue
+            fp = Path(dirpath) / name
+            rel = fp.relative_to(root_res).as_posix()
+            hasher.update(b"\0")
+            hasher.update(rel.encode("utf-8"))
+            try:
+                st_size = fp.stat().st_size
+                if st_size <= 2 * 1024 * 1024:
+                    hasher.update(fp.read_bytes())
+                else:
+                    hasher.update(str(st_size).encode("utf-8"))
+            except OSError:
+                pass
+    return {
+        "vcs": "none",
+        "head_sha": "NO_GIT",
+        "tree_sha": "NO_GIT",
+        "tree_digest": hasher.hexdigest(),
+        "dirty": False,
+    }
+
+
+def _redact_text(text: str) -> str:
+    """Scrub secret tokens, auth headers, URL credentials, and .env secrets."""
+    out = SECRET_REGEX.sub("[REDACTED]", text)
+    out = re.sub(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._+/=-]{8,}", r"\1 [REDACTED]", out)
+    out = re.sub(r"([a-zA-Z][a-zA-Z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@", r"\1[REDACTED]@", out)
+    out = re.sub(r"(?i)([?&](?:token|key|secret|password|auth)=)[^&\s]+", r"\1[REDACTED]", out)
+    out = re.sub(r"(?im)^([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)[A-Z0-9_]*)=.+$", r"\1=[REDACTED]", out)
+    return out
+
+
+def _is_proxy_only_command(cmd_str: str) -> bool:
+    """Return True if a command is a trivial no-op, inline one-liner, or self-referential check-gate."""
+    s = cmd_str.strip()
+    if not s:
+        return True
+    if "allrounder.py" in s and "check-gate" in s:
+        return True
+    if s in {"true", ":"} or s.startswith(("echo ", "python3 -c", "python -c", "node -e")):
+        return True
+    return False
+
+
+def _lane0_diff_stats(root_res: Path, fp: dict[str, Any]) -> tuple[set[str], int]:
+    """Return (touched_files, changed_lines) for Lane 0 scope enforcement."""
+    touched: set[str] = set()
+    total_lines = 0
+    if fp["vcs"] == "git" and fp["head_sha"] != "UNBORN_HEAD":
+        num = subprocess.run(["git", "diff", "--numstat", "HEAD"], cwd=root_res, capture_output=True, text=True)
+        for line in num.stdout.splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 3:
+                added, deleted, path = parts[0], parts[1], parts[2]
+                if path == ".allrounder-freeze":
+                    continue
+                touched.add(path)
+                if added.isdigit():
+                    total_lines += int(added)
+                if deleted.isdigit():
+                    total_lines += int(deleted)
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard"], cwd=root_res, capture_output=True, text=True
+        )
+        for rel in untracked.stdout.splitlines():
+            if not rel or rel == ".allrounder-freeze" or any(part in SKIP_DIRS for part in Path(rel).parts):
+                continue
+            touched.add(rel)
+            try:
+                total_lines += len((root_res / rel).read_text(encoding="utf-8", errors="replace").splitlines())
+            except OSError:
+                pass
+        return touched, total_lines
+
+    for dirpath, dirnames, filenames in os.walk(root_res, topdown=True):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            if name == ".allrounder-freeze":
+                continue
+            p = Path(dirpath) / name
+            touched.add(p.relative_to(root_res).as_posix())
+            try:
+                total_lines += len(p.read_text(encoding="utf-8", errors="replace").splitlines())
+            except OSError:
+                pass
+    return touched, total_lines
+
+
+def run_prove_run(
+    root: Path,
+    cmd: list[str],
+    cwd_rel: str = ".",
+    lane: int | None = None,
+    timeout: int = 300,
+) -> dict[str, Any]:
+    """Execute a verification command directly and record its exit code in proof-receipt.json."""
+    root_res = root.resolve()
+    target_cwd = (root_res / cwd_rel).resolve()
+    try:
+        target_cwd.relative_to(root_res)
+    except ValueError as exc:
+        raise ValueError(f"--cwd must stay inside --root: {cwd_rel}") from exc
+
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    if not cmd:
+        raise ValueError("prove-run requires a command after --")
+
+    try:
+        proc = subprocess.run(cmd, cwd=target_cwd, shell=False, capture_output=True, text=True, timeout=timeout)
+        rc = proc.returncode
+        combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+    except subprocess.TimeoutExpired as exc:
+        rc = 124
+        out_s = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        err_s = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        combined = f"{out_s}\n{err_s}\n[TIMEOUT after {timeout}s]"
+
+    redacted = _redact_text(combined)
+    log_dir = Path(os.environ.get("TMPDIR", "/tmp")) / "allrounder-proofs" / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(log_dir.parent, 0o700)
+        os.chmod(log_dir, 0o700)
+    except OSError:
+        pass
+    log_file = log_dir / f"{time.time_ns()}-{os.getpid()}.log"
+    log_file.write_text(redacted, encoding="utf-8")
+    try:
+        os.chmod(log_file, 0o600)
+    except OSError:
+        pass
+    existing_logs = sorted(log_dir.glob("*.log"), key=lambda p: p.stat().st_mtime)
+    for old_log in existing_logs[:-50]:
+        old_log.unlink(missing_ok=True)
+
+    fp = _compute_workspace_fingerprint(root_res)
+    receipt_path = _resolve_receipt_path(root_res)
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = receipt_path.with_suffix(".lock")
+    cmd_str = " ".join(cmd)
+    entry = {
+        "command": cmd_str,
+        "cwd": cwd_rel,
+        "exit_code": rc,
+        "recorded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+
+    with open(lock_path, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        try:
+            data: dict[str, Any] = {}
+            if receipt_path.is_file():
+                try:
+                    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    data = {}
+            same_fp = data.get("fingerprint", {}).get("tree_digest") == fp["tree_digest"]
+            checks: list[dict[str, Any]] = list(data.get("checks", [])) if same_fp else []
+            checks = [c for c in checks if not (c.get("command") == cmd_str and c.get("cwd") == cwd_rel)]
+            checks.append(entry)
+            checks = checks[-20:]
+            payload = {
+                "schema_version": "1.0.0",
+                "lane": lane if lane is not None else data.get("lane"),
+                "fingerprint": fp,
+                "checks": checks,
+            }
+            encoded = json.dumps(payload, indent=2)
+            while len(encoded.encode("utf-8")) > 4096 and len(checks) > 1:
+                checks.pop(0)
+                payload["checks"] = checks
+                encoded = json.dumps(payload, indent=2)
+            tmp_rec = receipt_path.with_suffix(".tmp")
+            tmp_rec.write_text(encoded + "\n", encoding="utf-8")
+            os.replace(tmp_rec, receipt_path)
+        finally:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+
+    return {
+        "command": cmd_str,
+        "cwd": cwd_rel,
+        "exit_code": rc,
+        "receipt_path": str(receipt_path),
+        "log_path": str(log_file),
+        "fingerprint": fp,
+        "output_lines": redacted.splitlines(),
     }
 
 
@@ -728,7 +1061,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--root", type=Path, default=Path("."), help="Workspace root")
     p_gate.add_argument("--strict-ledger", action="store_true", help="Fail if CONTEXT_LEDGER.md is absent")
     p_gate.add_argument("--check-diff", action="store_true", help="Fail if uncommitted git diff skips/deletes test asserts")
+    p_gate.add_argument("--lane", type=int, choices=[0, 1, 2, 3], help="Enforce lane-proportional proof receipt")
+    p_gate.add_argument("--require-receipt", action="store_true", help="Require fresh prove-run receipt")
     p_gate.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_pr = sub.add_parser("prove-run", help="Execute a verification command directly and record a hash-bound proof receipt")
+    p_pr.add_argument("--root", type=Path, default=Path("."), help="Workspace root")
+    p_pr.add_argument("--cwd", default=".", help="Relative working directory inside --root")
+    p_pr.add_argument("--lane", type=int, choices=[0, 1, 2, 3], help="Optional lane tag")
+    p_pr.add_argument("--timeout", type=int, default=300, help="Command timeout in seconds")
+    p_pr.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_pr.add_argument("command", nargs=argparse.REMAINDER, help="Command to run after --")
 
     p_vl = sub.add_parser("verify-ledger", help="Check or sync hash-anchored verify/ledger.tsv entries")
     p_vl.add_argument("--root", type=Path, default=Path("."), help="Workspace root")
@@ -880,7 +1223,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "check-gate":
-        out = run_check_gate(args.root, strict_ledger=args.strict_ledger, check_diff=args.check_diff)
+        out = run_check_gate(
+            args.root,
+            strict_ledger=args.strict_ledger,
+            check_diff=args.check_diff,
+            lane=args.lane,
+            require_receipt=args.require_receipt,
+        )
         if args.json:
             print(json.dumps(out, indent=2))
         else:
@@ -890,7 +1239,24 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  WARN:  {w}")
             for e in out["errors"]:
                 print(f"  ERROR: {e}", file=sys.stderr)
+            if out.get("remediation_cmd"):
+                print(f"  FIX:   {out['remediation_cmd']}", file=sys.stderr)
         return 0 if out["passed"] else 1
+
+    if args.cmd == "prove-run":
+        out = run_prove_run(args.root, args.command, cwd_rel=args.cwd, lane=args.lane, timeout=args.timeout)
+        if args.json:
+            print(json.dumps(out, indent=2))
+        else:
+            lines = out["output_lines"]
+            if len(lines) > 85:
+                shown = lines[:25] + [f"... ({len(lines) - 85} lines omitted; full log: {out['log_path']}) ..."] + lines[-60:]
+            else:
+                shown = lines
+            for ln in shown:
+                print(ln)
+            print(f"[prove-run] exit={out['exit_code']} receipt={out['receipt_path']}")
+        return int(out["exit_code"])
 
     if args.cmd == "verify-ledger":
         out = run_verify_ledger(args.root, ledger_rel=args.ledger, sync=args.sync)

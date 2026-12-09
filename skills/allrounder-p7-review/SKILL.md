@@ -15,7 +15,7 @@ Use this modular skill for **Lanes `1–3`** (`check-freeze`, `egm-review-loop`,
 2. **Unmerged Review Axes:**
    - **Spec Compliance:** Does it fulfill `SPEC.md` / user requirements (`comprehension` test)?
    - **Engineering Standards:** Fan out specialist auditors (`structural`, `style`, `design_critic`, `security-auditor`, `accessibility-auditor`, `web-performance-auditor`). For UI changes, run the 9-pass redline audit in [ui-redline-passes.md](./references/ui-redline-passes.md) (and [rtl-checklist.md](./references/rtl-checklist.md) when RTL is supported).
-3. **Evidence-Only Findings & Cleanup:** Report only `path:line` or repro-proven issues (`interrogate`) and prune AI bloat (`unslop` / `comment-sicko`).
+3. **Evidence-Only Findings, Receipt Audit & Cleanup:** Report only `path:line` or repro-proven issues (`interrogate`), audit `proof-receipt.json` commands against `SPEC.md` acceptance criteria to catch semantic proxies (`eslint`/`tsc`/mocks) and reject rationalizations ([verification-gate.md](../allrounder-workflow/references/verification-gate.md)), and prune AI bloat (`unslop` / `comment-sicko`). Any edit in `P7` invalidates the `P6` receipt and requires a fresh `prove-run`.
 4. **Bounded Fix Loop (`<=5` rounds):** Target 2 consecutive clean rounds (`egm-review-loop`); trigger circuit breaker at 5 rounds with `"Rulings I made"` escalation and update `Spec Delta` / `egm-drift-report`.
 
 ## Exit Gate

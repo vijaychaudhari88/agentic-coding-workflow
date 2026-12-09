@@ -2,4 +2,5 @@ id	file	sha256	property	status
 inv-agents	AGENTS.md	6da7b6aa790d7c6c	Static repository constitution <200 lines	verified
 inv-stub-audit	scripts/stub-audit.py	f6c88fd943443ce7	Deterministic zero-stub/AST/link validator	verified
 inv-allrounder-cli	workflows/allrounder/bin/allrounder.py	556ef865d438e437	9-phase router & check-gate CLI	verified
+inv-allrounder-canonical	skills/allrounder-workflow/bin/allrounder.py	ce82832763e15653	Canonical 9-phase CLI, prove-run & check-gate	verified
 inv-installer	skills/allrounder-setup/scripts/install-allrounder.py	d9741473d338f14f	Cross-harness installer & SHA-256 delta updater	verified

@@ -195,6 +195,57 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
             self.assertIn("web", profiles)
             self.assertNotIn("backend", profiles)
 
+    def test_prove_run_redaction_lane0_and_receipt_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            (proj / "README.md").write_text("# Doc\n", encoding="utf-8")
+            # Bare check-gate remains backward-compatible
+            bare = allrounder.run_check_gate(proj)
+            self.assertTrue(bare["passed"])
+
+            # Lane 0 doc-only <= 2 files passes without receipt
+            l0_ok = allrounder.run_check_gate(proj, lane=0)
+            self.assertTrue(l0_ok["passed"])
+
+            # Lane 1 without receipt fails with RECEIPT_MISSING
+            l1_miss = allrounder.run_check_gate(proj, lane=1)
+            self.assertFalse(l1_miss["passed"])
+            self.assertIn("RECEIPT_MISSING", l1_miss["failure_codes"])
+
+            # Proxy-only command fails RECEIPT_PROXY_ONLY
+            allrounder.run_prove_run(proj, ["python3", "-c", "print('14 passed')"], lane=1)
+            l1_proxy = allrounder.run_check_gate(proj, lane=1)
+            self.assertFalse(l1_proxy["passed"])
+            self.assertIn("RECEIPT_PROXY_ONLY", l1_proxy["failure_codes"])
+
+            # Failing real command -> RECEIPT_NONZERO_EXIT, then passing re-run replaces it
+            (proj / "test_ok.py").write_text("assert True\n", encoding="utf-8")
+            bad = allrounder.run_prove_run(proj, ["python3", "-m", "unittest", "nonexistent_mod"], lane=1)
+            self.assertNotEqual(bad["exit_code"], 0)
+            l1_bad = allrounder.run_check_gate(proj, lane=1)
+            self.assertIn("RECEIPT_NONZERO_EXIT", l1_bad["failure_codes"])
+
+            # Redaction + passing re-run
+            good = allrounder.run_prove_run(proj, ["python3", "-m", "py_compile", "test_ok.py"], lane=1)
+            self.assertEqual(good["exit_code"], 0)
+            # Clear prior failed check by running same command or fresh fingerprint
+            (proj / "test_ok.py").write_text("assert True\n# v2\n", encoding="utf-8")
+            good2 = allrounder.run_prove_run(proj, ["python3", "test_ok.py"], lane=1)
+            self.assertEqual(good2["exit_code"], 0)
+            l1_ok = allrounder.run_check_gate(proj, lane=1)
+            self.assertTrue(l1_ok["passed"], l1_ok["errors"])
+
+            # Dirty edit invalidates receipt -> RECEIPT_STALE
+            (proj / "test_ok.py").write_text("assert True\n# v3\n", encoding="utf-8")
+            l1_stale = allrounder.run_check_gate(proj, lane=1)
+            self.assertFalse(l1_stale["passed"])
+            self.assertIn("RECEIPT_STALE", l1_stale["failure_codes"])
+
+            # Redaction helper scrubs secrets
+            red = allrounder._redact_text("Authorization: Bearer secret_token_12345\nAPI_KEY=supersecret\n")
+            self.assertNotIn("secret_token_12345", red)
+            self.assertNotIn("supersecret", red)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,7 @@ Eliminate "trust me, it works" claims by providing an auditable trail of every c
 ### Step-by-Step Instructions
 1. List every file read/modified (`path:line`) and every command executed *after* the final edit.
 2. Record exact exit codes, test counts (passed/failed/skipped), and any caveats (e.g., mocked or filtered runs).
-3. Never extrapolate or claim checks that were not actually run in the current state.
+3. Never extrapolate, use `"should"`/`"Done!"` without fresh `prove-run` / `check-gate --lane <N>` output, or claim checks that were not actually run in the current state (see [verification-gate.md](../references/verification-gate.md)).
 
 ### User Narration & Next Step
 - **Step:** Phase 9 (HEAD-Bound Proof Trail) — summarize what this command checked/produced.

@@ -17,7 +17,8 @@ Prevent "almost works" code and tautological tests by verifying critical blocks 
    - **Liveness:** No deadlocks, stuck states, or unbounded loops.
 2. **Planted-Bug / Mutation Proof:**
    - Before accepting a critical test or property check as passing evidence, confirm it fails on the unfixed bug or a temporarily planted bug (revert the planted bug immediately after).
-3. **Hash-Anchored Ledger (`verify/ledger.tsv`):**
+3. **Direct Proof Capture & Hash-Anchored Ledger (`prove-run` + `verify/ledger.tsv`):**
+   - Execute verification commands directly via `python3 skills/allrounder-workflow/bin/allrounder.py prove-run --root . --lane <N> -- <cmd...>` (never rely on proxies, mtimes, or `"it compiles"`; see [verification-gate.md](../references/verification-gate.md)).
    - Record or sync verified files with `python3 skills/allrounder-workflow/bin/allrounder.py verify-ledger --root . --sync`.
    - Check for stale or missing verifications before release with `python3 skills/allrounder-workflow/bin/allrounder.py verify-ledger --root .`.
 4. **Evidence-Bundle Sign-Off:**
