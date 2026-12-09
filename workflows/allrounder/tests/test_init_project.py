@@ -199,6 +199,38 @@ class InitProjectTests(unittest.TestCase):
             self.assertGreater(len(ledger_text), 100)
             self.assertGreater(len(spec_text), 100)
             self.assertIn("## 1. Problem & Success Outcome", spec_text)
+            self.assertIn(".agent/skills/allrounder-workflow/bin/allrounder.py", (proj / "AGENTS.md").read_text(encoding="utf-8"))
+            self.assertTrue((proj / "CLAUDE.md").is_file())
+            self.assertIn("node_modules/", (proj / ".gitignore").read_text(encoding="utf-8"))
+            self.assertIn("dist/", (proj / ".gitignore").read_text(encoding="utf-8"))
+
+    def test_hooks_session_map_and_yaml_scalar_ecosystem(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            skill_dir = proj / ".agent" / "skills" / "browser-deep-research"
+            skill_dir.mkdir(parents=True)
+            (skill_dir / "SKILL.md").write_text(
+                "---\nname: browser-deep-research\ndescription: >-\n  Run keyless, token-bounded deep web research.\n---\n",
+                encoding="utf-8",
+            )
+            self.mod.init_project(proj, with_hooks=True, home=proj)
+            gdata = json.loads((proj / ".gemini" / "settings.json").read_text(encoding="utf-8"))
+            g_dump = json.dumps(gdata["hooks"]["BeforeTool"])
+            self.assertIn("run_command", g_dump)
+            self.assertIn("edit_file", g_dump)
+            self.assertIn("--root", g_dump)
+
+            eco = (proj / "ECOSYSTEM_TOOLS.md").read_text(encoding="utf-8")
+            self.assertIn("Run keyless, token-bounded deep web research.", eco)
+            self.assertNotIn("STRICT TOKEN-SAVER: Invoke `browser-deep-research`", eco)
+
+            sess_script = REPO_ROOT / "skills" / "allrounder-setup" / "scripts" / "hooks" / "session_start_map.py"
+            sess_spec = importlib.util.spec_from_file_location("session_start_map", sess_script)
+            sess_mod = importlib.util.module_from_spec(sess_spec)
+            assert sess_spec is not None and sess_spec.loader is not None
+            sess_spec.loader.exec_module(sess_mod)
+            banner = sess_mod.build_session_map(proj)
+            self.assertIn("- **Token-Saving CLI Tools:**", banner)
 
 
 if __name__ == "__main__":

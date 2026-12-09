@@ -79,7 +79,27 @@ def target_paths(target: str, scope: str, project_dir: Path) -> tuple[Path, Path
     return mapping[target]
 
 
-def install_item(src: Path, dst: Path, mode: str, dry_run: bool, force: bool) -> str:
+def _adapt_doc_bytes(data: bytes, rel_name: str, skills_rel: str) -> bytes:
+    """Rewrite `skills/allrounder-workflow/` references in copied docs to the target skills dir."""
+    if not skills_rel or skills_rel == "skills" or not rel_name.endswith((".md", ".toml")):
+        return data
+    return data.replace(b"skills/allrounder-workflow/", f"{skills_rel}/allrounder-workflow/".encode("utf-8"))
+
+
+def _adapt_installed_tree(dst: Path, skills_rel: str) -> None:
+    """Adapt copied `.md`/`.toml` files under `dst` to reference the installed skills directory."""
+    if not skills_rel or skills_rel == "skills":
+        return
+    targets = [dst] if dst.is_file() else [p for p in dst.rglob("*") if p.is_file()]
+    for fp in targets:
+        if fp.suffix in {".md", ".toml"}:
+            raw = fp.read_bytes()
+            adapted = _adapt_doc_bytes(raw, fp.name, skills_rel)
+            if adapted != raw:
+                fp.write_bytes(adapted)
+
+
+def install_item(src: Path, dst: Path, mode: str, dry_run: bool, force: bool, skills_rel: str = "skills") -> str:
     """Install a single skill directory or command file via symlink or copy."""
     if dst.exists() or dst.is_symlink():
         if not force:
@@ -96,8 +116,10 @@ def install_item(src: Path, dst: Path, mode: str, dry_run: bool, force: bool) ->
         dst.symlink_to(src, target_is_directory=src.is_dir())
     elif src.is_dir():
         shutil.copytree(src, dst)
+        _adapt_installed_tree(dst, skills_rel)
     else:
         shutil.copy2(src, dst)
+        _adapt_installed_tree(dst, skills_rel)
     return f"INSTALLED ({mode}): {dst}"
 
 
@@ -318,6 +340,10 @@ def run_self_update(
 
     for tgt in targets:
         skills_dest, cmds_dest, cmd_ext = target_paths(tgt, scope, project_dir)
+        try:
+            skills_rel = skills_dest.resolve().relative_to(project_dir.resolve()).as_posix()
+        except ValueError:
+            skills_rel = str(skills_dest)
         sample_link = skills_dest / "allrounder-workflow"
         if sample_link.is_symlink():
             resolved_dir = sample_link.resolve().parents[1]
@@ -355,9 +381,16 @@ def run_self_update(
                 continue
             expected_dests.add(dest.resolve() if dest.exists() else dest)
             expected_sha = meta["sha256"]
-            if dest.is_file() and _sha256_bytes(dest.read_bytes()) == expected_sha:
-                unchanged += 1
-                continue
+            if dest.is_file():
+                local_bytes = dest.read_bytes()
+                norm_bytes = (
+                    local_bytes.replace(f"{skills_rel}/allrounder-workflow/".encode("utf-8"), b"skills/allrounder-workflow/")
+                    if skills_rel != "skills" and dest.suffix in {".md", ".toml"}
+                    else local_bytes
+                )
+                if _sha256_bytes(local_bytes) == expected_sha or _sha256_bytes(norm_bytes) == expected_sha:
+                    unchanged += 1
+                    continue
 
             file_url = f"{raw_base}/{rel_path}"
             if dry_run:
@@ -367,7 +400,7 @@ def run_self_update(
             actual_sha = _sha256_bytes(payload)
             if actual_sha != expected_sha:
                 raise ValueError(f"SHA-256 mismatch for {rel_path}: expected {expected_sha}, got {actual_sha}")
-            pending_writes.append((dest, payload, rel_path))
+            pending_writes.append((dest, _adapt_doc_bytes(payload, rel_path, skills_rel), rel_path))
 
         for dest, payload, rel_path in pending_writes:
             if dest.is_file():
@@ -491,15 +524,19 @@ def main(argv: list[str] | None = None) -> int:
 
     for tgt in selected:
         skills_dest, cmds_dest, cmd_ext = target_paths(tgt, args.scope, args.project_dir.resolve())
+        try:
+            skills_rel = skills_dest.resolve().relative_to(args.project_dir.resolve()).as_posix()
+        except ValueError:
+            skills_rel = str(skills_dest)
         cmds = discover_commands(cmd_ext)
         print(f"=== Target: {tgt} ({args.scope}) ===")
         for s in skills:
             dst = skills_dest / s.name
-            msg = uninstall_item(dst, args.dry_run) if args.uninstall else install_item(s, dst, args.mode, args.dry_run, args.force)
+            msg = uninstall_item(dst, args.dry_run) if args.uninstall else install_item(s, dst, args.mode, args.dry_run, args.force, skills_rel=skills_rel)
             print(f"  {msg}")
         for c in cmds:
             dst = cmds_dest / c.name
-            msg = uninstall_item(dst, args.dry_run) if args.uninstall else install_item(c, dst, args.mode, args.dry_run, args.force)
+            msg = uninstall_item(dst, args.dry_run) if args.uninstall else install_item(c, dst, args.mode, args.dry_run, args.force, skills_rel=skills_rel)
             print(f"  {msg}")
     return 0
 

@@ -95,7 +95,7 @@ def _render_agent_block(profile: str, ecosystem: dict[str, Any] | None = None) -
 
 def _render_ignore_block(kind: str) -> str:
     if kind == ".gitignore":
-        return ".env\n.env.*\n*.local.md\ntemp_repos/\n**/graphify-out/\n_extract/\n"
+        return "node_modules/\n.venv/\n__pycache__/\ndist/\nbuild/\n.env\n.env.*\n*.local.md\ntemp_repos/\n**/graphify-out/\n_extract/\n"
     if kind == ".ignore":
         return "node_modules/\n.venv/\n__pycache__/\ndist/\nbuild/\n*.lock\n*-lock.yaml\npackage-lock.json\nyarn.lock\n*.min.js\n*.min.css\n*.map\n"
     return "node_modules/\n.venv/\n__pycache__/\ndist/\nbuild/\n*.lock\n*.png\n*.jpg\n*.jpeg\n*.webp\n*.pdf\n*.mp4\n.env\n.env.*\n"
@@ -118,6 +118,8 @@ def _wire_hooks_json(
     freeze_cmd: str,
     session_cmd: str,
     dry_run: bool,
+    shell_matcher: str = "Bash",
+    edit_matcher: str = "Edit|Write",
 ) -> str:
     """Safely merge PreTool/BeforeTool and SessionStart hooks into a JSON settings file."""
     existed = settings_path.is_file()
@@ -135,10 +137,10 @@ def _wire_hooks_json(
 
     changed = False
     if not any("check_careful.py" in json.dumps(item) for item in pre_tool):
-        pre_tool.append({"matcher": "Bash", "hooks": [{"type": "command", "command": careful_cmd}]})
+        pre_tool.append({"matcher": shell_matcher, "hooks": [{"type": "command", "command": careful_cmd}]})
         changed = True
     if not any("check_freeze.py" in json.dumps(item) for item in pre_tool):
-        pre_tool.append({"matcher": "Edit|Write", "hooks": [{"type": "command", "command": freeze_cmd}]})
+        pre_tool.append({"matcher": edit_matcher, "hooks": [{"type": "command", "command": freeze_cmd}]})
         changed = True
     if not any("session_start_map.py" in json.dumps(item) for item in sess_start):
         sess_start.append({"hooks": [{"type": "command", "command": session_cmd}]})
@@ -155,15 +157,30 @@ def _wire_hooks_json(
 def _install_project_hooks(dest: Path, dry_run: bool) -> dict[str, str]:
     """Wire runtime hooks into both .claude/settings.json and .gemini/settings.json."""
     hooks_dir = (Path(__file__).resolve().parent / "hooks").resolve()
+    root_arg = str(dest.resolve())
     careful_cmd = f"python3 \"{hooks_dir / 'check_careful.py'}\""
-    freeze_cmd = f"python3 \"{hooks_dir / 'check_freeze.py'}\""
-    session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\""
+    freeze_cmd = f"python3 \"{hooks_dir / 'check_freeze.py'}\" --root \"{root_arg}\""
+    session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\" \"{root_arg}\""
     return {
         ".claude/settings.json": _wire_hooks_json(
-            dest / ".claude" / "settings.json", "PreToolUse", careful_cmd, freeze_cmd, session_cmd, dry_run
+            dest / ".claude" / "settings.json",
+            "PreToolUse",
+            careful_cmd,
+            freeze_cmd,
+            session_cmd,
+            dry_run,
+            shell_matcher="Bash",
+            edit_matcher="Edit|Write",
         ),
         ".gemini/settings.json": _wire_hooks_json(
-            dest / ".gemini" / "settings.json", "BeforeTool", careful_cmd, freeze_cmd, session_cmd, dry_run
+            dest / ".gemini" / "settings.json",
+            "BeforeTool",
+            careful_cmd,
+            freeze_cmd,
+            session_cmd,
+            dry_run,
+            shell_matcher="Bash|run_command|run_shell_command",
+            edit_matcher="Edit|Write|edit_file|write_file",
         ),
     }
 
@@ -284,9 +301,17 @@ def init_project(
 
     # 3. Create or idempotently update agent instruction files
     agent_block = _render_agent_block(chosen_profile, ecosystem=ecosystem)
+    try:
+        skills_rel = SKILLS_ROOT.resolve().relative_to(dest.resolve()).as_posix()
+    except ValueError:
+        skills_rel = "skills" if (dest / "skills" / "allrounder-workflow").is_dir() else ".agent/skills"
+    tpl_vars = {
+        "{{ALLROUNDER_CLI}}": f"{skills_rel}/allrounder-workflow/bin/allrounder.py",
+        "{{ALLROUNDER_DOC}}": f"{skills_rel}/allrounder-workflow/SKILL.md",
+    }
     agents_md = dest / "AGENTS.md"
     if not agents_md.exists():
-        base_agents = _read_template("AGENTS.template.md", {})
+        base_agents = _read_template("AGENTS.template.md", tpl_vars)
         new_agents, _ = _upsert_managed_block(base_agents, agent_block, MD_START, MD_END)
         created.append("AGENTS.md")
         if not dry_run:
@@ -304,8 +329,19 @@ def init_project(
         if len(new_agents.splitlines()) >= 200:
             warnings.append(f"AGENTS.md is {len(new_agents.splitlines())} lines (keep < 200 lines for prefix caching)")
 
-    # Update other non-symlink agent files if they already exist in the project
+    # Create CLAUDE.md if absent (pointer + managed block) and update GEMINI.md if present
+    claude_md = dest / "CLAUDE.md"
+    if not claude_md.exists() and not claude_md.is_symlink():
+        base_claude = _read_template("AGENTS.template.md", tpl_vars)
+        new_claude, _ = _upsert_managed_block(base_claude, agent_block, MD_START, MD_END)
+        created.append("CLAUDE.md")
+        if not dry_run:
+            dest.mkdir(parents=True, exist_ok=True)
+            claude_md.write_text(new_claude, encoding="utf-8")
+
     for alt_name in ("CLAUDE.md", "GEMINI.md"):
+        if alt_name == "CLAUDE.md" and "CLAUDE.md" in created:
+            continue
         alt_path = dest / alt_name
         if alt_path.exists() and not alt_path.is_symlink():
             existing_alt = alt_path.read_text(encoding="utf-8")

@@ -100,7 +100,7 @@ PROFILES: dict[str, dict[str, Any]] = {
     "web": {
         "label": "Web / SaaS / PWA / Browser Extension",
         "build_gate": "typecheck + unit tests + bundle build",
-        "oracle": "Playwright A11y tree + browser_eval_js bounds/contrast + console/network telemetry + permanent .spec tests",
+        "oracle": "Playwright A11y tree or browser_mcp DOM/A11y + browser_eval_js bounds/contrast + console/network telemetry + permanent .spec/.test suites",
         "sandbox": "--isolated browser profile + --allowed-origins + loopback Host/Origin check + hidden-DOM sanitization",
         "keywords": ("web", "react", "next", "nextjs", "vue", "svelte", "html", "css", "dom", "pwa", "saas", "browser", "frontend", "playwright"),
     },
@@ -240,6 +240,18 @@ def detect_repo_profiles(root: Path) -> list[str]:
         add("macos")
     if {"Cargo.toml", "go.mod", "pyproject.toml", "requirements.txt", "setup.py"} & top_names:
         add("backend")
+    for doc_name in ("AGENTS.md", "SPEC.md", "CONTEXT_LEDGER.md"):
+        doc_path = root / doc_name
+        if doc_path.is_file():
+            try:
+                doc_text = doc_path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            m = re.search(r"Target Profile(?:\(s\))?:\*?\*?\s*`?([a-z0-9_, -]+)`?", doc_text, re.IGNORECASE)
+            if m:
+                for token in re.split(r"[\s,]+", m.group(1).strip().lower()):
+                    if token in PROFILES:
+                        add(token)
     if "package.json" in top_names:
         try:
             pkg = json.loads((root / "package.json").read_text(encoding="utf-8", errors="replace"))
@@ -248,7 +260,7 @@ def detect_repo_profiles(root: Path) -> list[str]:
                 add("desktop")
             elif {"next", "react", "vue", "vite", "svelte", "@playwright/test"} & set(deps):
                 add("web")
-            else:
+            elif not found:
                 add("backend")
         except (OSError, json.JSONDecodeError):
             add("web")
@@ -299,7 +311,21 @@ def classify_task(
     )
     complex_keywords = any(
         w in lowered
-        for w in ("cross-platform", "migration", "architecture", "auth", "payment", "multi-component", "greenfield", "pipeline", "redesign")
+        for w in (
+            "cross-platform",
+            "migration",
+            "architecture",
+            "auth",
+            "payment",
+            "multi-component",
+            "greenfield",
+            "pipeline",
+            "redesign",
+            "web app",
+            "mobile app",
+            "desktop app",
+            "tracker",
+        )
     )
     script_or_fix = ("script" in resolved_targets and len(resolved_targets) == 1) or any(
         w in lowered for w in ("typo", "one-line", "1-file", "small fix", "hotfix", "bash script", "utility script")
@@ -576,11 +602,19 @@ def run_check_gate(root: Path, strict_ledger: bool = False, check_diff: bool = F
 
     agents = root / "AGENTS.md"
     if agents.exists():
-        lines = len(agents.read_text(encoding="utf-8", errors="replace").splitlines())
+        agents_text = agents.read_text(encoding="utf-8", errors="replace")
+        lines = len(agents_text.splitlines())
         if lines >= 200:
             errors.append(f"AGENTS.md: {lines} lines (must be < 200)")
+        if "<command>" in agents_text:
+            warnings.append("AGENTS.md: contains unreplaced `<command>` placeholder(s)")
     else:
         warnings.append("AGENTS.md missing (recommended static <200-line constitution)")
+
+    if strict_ledger:
+        ledger_tsv = root / "verify" / "ledger.tsv"
+        if not ledger_tsv.is_file():
+            warnings.append("verify/ledger.tsv not found (--strict-ledger checked CONTEXT_LEDGER.md only)")
 
     ledger = root / "CONTEXT_LEDGER.md"
     if ledger.exists():

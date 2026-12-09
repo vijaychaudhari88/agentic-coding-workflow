@@ -70,28 +70,28 @@
       "size": 1663
     },
     "skills/allrounder-setup/scripts/hooks/session_start_map.py": {
-      "sha256": "0af14861fcd76d5657d60a1dab4963cbf58873029951b295b25094e5e6e5609b",
-      "size": 1990
+      "sha256": "e734b934d03bb2983ae13dfef241cec848388fde60e0af5102106051ee4c126b",
+      "size": 2025
     },
     "skills/allrounder-setup/scripts/init-project.py": {
-      "sha256": "65ca9a1f09628057552c885968935b71b35e3a8e980a729c5960de8210f29a41",
-      "size": 20916
+      "sha256": "a2104179e6606e5b2526591989500893336a8a8c284b47e1702c4372ca63b277",
+      "size": 22373
     },
     "skills/allrounder-setup/scripts/install-allrounder.py": {
-      "sha256": "5ec75b1a2844f51261db8872704b0e0f8e451bfab5b3d1706e2af6daf9f05da3",
-      "size": 22117
+      "sha256": "d9741473d338f14f79260ca450ab9222c7b66385b2a7dd595ab01a50ab9107e4",
+      "size": 24034
     },
     "skills/allrounder-setup/scripts/scan_ecosystem.py": {
-      "sha256": "535a913ce4acb621668f9457a9f35ed4172475c2f4f5d575e4bfc5bacb05acf6",
-      "size": 18478
+      "sha256": "b42e232098c4fa782d7db73ccebae4b4790933e067dcff652fb11aa8e385ed7c",
+      "size": 19210
     },
     "skills/allrounder-workflow/SKILL.md": {
       "sha256": "d671e009e551740281f3bb727f532bc82ccdb80830e139245259956571dbc39f",
       "size": 7349
     },
     "skills/allrounder-workflow/bin/allrounder.py": {
-      "sha256": "feacd230dcef53e9d691d3d5ae4e8b345f6082ce5ca64ea8a3c8b09039f42e97",
-      "size": 43153
+      "sha256": "79d4fbb9b8d4fdb1566668173dbb4c11a12b3d26c3bf17e7f0960c0c27fa92f7",
+      "size": 44361
     },
     "skills/allrounder-workflow/bin/upstream_watch.py": {
       "sha256": "eb47da60c349ab1e70a7c61db4e4ffc112ab39ff4aee17e6177b263953a275db",
@@ -582,8 +582,8 @@
       "size": 11035
     },
     "skills/allrounder-workflow/references/03-target-profiles.md": {
-      "sha256": "b45412add2de847e6cdb9519ac258f9127dbb3f24e264b704c5ba3828c787ccf",
-      "size": 13925
+      "sha256": "93a364f537fd4cc30fd3ea7f4af71b5919f6cf8152e005c436b02cda4cb9cb28",
+      "size": 13970
     },
     "skills/allrounder-workflow/references/04-verification-security-and-token-economy.md": {
       "sha256": "aae2d6042d69463c46354f4883b237c9214a7d7aac512c445cadcaa9d56f8f1d",
@@ -598,8 +598,8 @@
       "size": 1592
     },
     "skills/allrounder-workflow/templates/AGENTS.template.md": {
-      "sha256": "34c54666e69e4158b4963104d3e76803607bdb0e15c239cbff3c5cc2d222e544",
-      "size": 1447
+      "sha256": "c283f0c52606eac8d961d777a7dface99c7f3dcf7641ee8d63af88ecc29acff8",
+      "size": 1409
     },
     "skills/allrounder-workflow/templates/CONTEXT_LEDGER.template.md": {
       "sha256": "48b3895254cae09ea8292aa8e6d13f89b633c2ed9a77afa0244c71430e9c9c7b",

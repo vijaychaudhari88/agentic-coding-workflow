@@ -16,8 +16,12 @@ from typing import Any, Callable
 TOKEN_SKILL_KEYWORDS = (
     "graphify",
     "qmd",
-    "token",
-    "compress",
+    "token-sav",
+    "token sav",
+    "save token",
+    "token-opt",
+    "token econom",
+    "token-compr",
     "jcodemunch",
     "ast",
     "index",
@@ -119,21 +123,37 @@ def _parse_skill_frontmatter(skill_md: Path) -> tuple[str, str]:
         return skill_md.parent.name, ""
     name = skill_md.parent.name
     desc = ""
+    collecting_desc = False
+    desc_parts: list[str] = []
     for line in lines[1:]:
         stripped = line.strip()
         if stripped == "---":
             break
+        if collecting_desc:
+            if line.startswith((" ", "\t")) and stripped:
+                desc_parts.append(stripped)
+                continue
+            collecting_desc = False
+            desc = " ".join(desc_parts)
         if stripped.startswith("name:"):
             name = stripped.split(":", 1)[1].strip().strip("\"'")
         elif stripped.startswith("description:"):
-            desc = stripped.split(":", 1)[1].strip().strip("\"'")
+            val = stripped.split(":", 1)[1].strip()
+            if val in {">", ">-", "|", "|-", ""}:
+                collecting_desc = True
+                desc_parts = []
+            else:
+                desc = val.strip("\"'")
+    if collecting_desc and desc_parts and not desc:
+        desc = " ".join(desc_parts)
     return name, desc
 
 
 def _classify_skill(name: str, description: str) -> dict[str, Any]:
     """Classify an external skill into Allrounder phases and token-saving role."""
     blob = f"{name} {description}".lower()
-    is_token = any(kw in blob for kw in TOKEN_SKILL_KEYWORDS)
+    is_research_only = "deep web research" in blob or "last30days" in name.lower()
+    is_token = (not is_research_only) and any(kw in blob for kw in TOKEN_SKILL_KEYWORDS)
     phases: list[str] = []
     if is_token:
         phases.extend(["P1", "P2", "P5"])

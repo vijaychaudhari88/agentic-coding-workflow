@@ -182,6 +182,19 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
             self.assertIn("missing local_file skills/missing.md", joined)
             self.assertIn("mirror drift: workflows/allrounder/upstream-sources.json != skills/allrounder-workflow/upstream-sources.json", joined)
 
+    def test_greenfield_classify_and_declared_profile_detection(self) -> None:
+        res = allrounder.classify_task("Build a Habit Tracker web app")
+        self.assertEqual(res["lane"], 2)
+        self.assertTrue(res["spec_required"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            (proj / "package.json").write_text('{"name":"demo","version":"1.0.0"}', encoding="utf-8")
+            (proj / "AGENTS.md").write_text("- **Target Profile:** `web`\n", encoding="utf-8")
+            profiles = allrounder.detect_repo_profiles(proj)
+            self.assertIn("web", profiles)
+            self.assertNotIn("backend", profiles)
+
 
 if __name__ == "__main__":
     unittest.main()

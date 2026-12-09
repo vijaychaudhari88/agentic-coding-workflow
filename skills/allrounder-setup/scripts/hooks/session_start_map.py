@@ -42,7 +42,7 @@ def build_session_map(root: Path) -> str:
     eco = root / "ECOSYSTEM_TOOLS.md"
     if eco.is_file():
         for raw in eco.read_text(encoding="utf-8", errors="replace").splitlines():
-            if raw.startswith("- **Detected Token-Saving CLI"):
+            if raw.startswith(("- **Token-Saving CLI Tools:**", "- **Detected Token-Saving CLI")):
                 lines.append(raw)
                 break
     return "\n".join(lines)[:1950]
