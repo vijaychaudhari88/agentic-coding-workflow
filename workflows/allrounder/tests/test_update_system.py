@@ -260,6 +260,13 @@ class TestSelfUpdatePlaneB(unittest.TestCase):
             self.assertTrue((proj / ".claude" / "skills" / "allrounder-workflow" / "bin" / "allrounder.py").is_file())
             self.assertTrue((proj / ".claude" / "skills" / "allrounder-workflow" / "templates" / "SPEC.template.md").is_file())
 
+    def test_default_manifest_url_targets_plugins_repo_and_deduplicates(self) -> None:
+        self.assertIn("vijaychaudhari88/allrounder-workflow-plugins", install_allrounder.DEFAULT_MANIFEST_URL)
+        manifest = install_allrounder.build_release_manifest(repo_root=ROOT, output_path=Path(tempfile.gettempdir()) / "allrounder-test-manifest.json")
+        self.assertIn("skills/allrounder-workflow/bin/allrounder.py", manifest["files"])
+        self.assertNotIn("workflows/allrounder/bin/allrounder.py", manifest["files"])
+        (Path(tempfile.gettempdir()) / "allrounder-test-manifest.json").unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,7 +19,7 @@ SKILL_ROOT = Path(__file__).resolve().parents[2]
 REPO_ROOT = SKILL_ROOT.parent
 COMMANDS_DIR = SKILL_ROOT / "allrounder-workflow" / "commands"
 DEFAULT_MANIFEST_URL = (
-    "https://raw.githubusercontent.com/vijaychaudhari88/agentic-coding-workflow/main/skills/release-manifest.json"
+    "https://raw.githubusercontent.com/vijaychaudhari88/allrounder-workflow-plugins/main/skills/release-manifest.json"
 )
 
 
@@ -180,11 +180,12 @@ def build_release_manifest(repo_root: Path | None = None, output_path: Path | No
     root = (repo_root or REPO_ROOT).resolve()
     plugin_json = root / ".claude-plugin" / "plugin.json"
     version = "2.0.0"
-    repository = "https://github.com/vijaychaudhari88/agentic-coding-workflow"
+    repository = "https://github.com/vijaychaudhari88/allrounder-workflow-plugins"
     if plugin_json.is_file():
         meta = json.loads(plugin_json.read_text(encoding="utf-8"))
         version = str(meta.get("version", version))
-        repository = str(meta.get("repository", repository))
+        if meta.get("repository"):
+            repository = str(meta["repository"])
 
     raw_base = repository.rstrip("/").replace("https://github.com/", "https://raw.githubusercontent.com/") + "/main"
     entries: dict[str, dict[str, Any]] = {}
@@ -204,25 +205,26 @@ def build_release_manifest(repo_root: Path | None = None, output_path: Path | No
                 entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
     skills_dir.mkdir(parents=True, exist_ok=True)
 
-    for bin_name in ("allrounder.py", "upstream_watch.py"):
-        bin_path = root / "workflows" / "allrounder" / "bin" / bin_name
-        if bin_path.is_file():
-            rel = bin_path.relative_to(root).as_posix()
-            raw = bin_path.read_bytes()
+    # Fallback for stripped test layouts where runtime files exist only under workflows/allrounder/
+    has_bundled_bin = (skills_dir / "allrounder-workflow" / "bin" / "allrounder.py").is_file()
+    if not has_bundled_bin:
+        for bin_name in ("allrounder.py", "upstream_watch.py"):
+            bin_path = root / "workflows" / "allrounder" / "bin" / bin_name
+            if bin_path.is_file():
+                rel = bin_path.relative_to(root).as_posix()
+                raw = bin_path.read_bytes()
+                entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
+        tpl_dir = root / "workflows" / "allrounder" / "templates"
+        if tpl_dir.is_dir():
+            for tpl_path in sorted(tpl_dir.glob("*.md")):
+                rel = tpl_path.relative_to(root).as_posix()
+                raw = tpl_path.read_bytes()
+                entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
+        upstream_reg = root / "workflows" / "allrounder" / "upstream-sources.json"
+        if upstream_reg.is_file():
+            rel = upstream_reg.relative_to(root).as_posix()
+            raw = upstream_reg.read_bytes()
             entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
-
-    tpl_dir = root / "workflows" / "allrounder" / "templates"
-    if tpl_dir.is_dir():
-        for tpl_path in sorted(tpl_dir.glob("*.md")):
-            rel = tpl_path.relative_to(root).as_posix()
-            raw = tpl_path.read_bytes()
-            entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
-
-    upstream_reg = root / "workflows" / "allrounder" / "upstream-sources.json"
-    if upstream_reg.is_file():
-        rel = upstream_reg.relative_to(root).as_posix()
-        raw = upstream_reg.read_bytes()
-        entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
 
     manifest = {
         "schema_version": "1.0.0",
@@ -401,6 +403,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--update", action="store_true", help="Delta-update installed plugins from release-manifest.json")
+    parser.add_argument("--check", action="store_true", help="Check if plugin updates are available without writing files")
     parser.add_argument("--manifest-url", default=DEFAULT_MANIFEST_URL, help="Manifest JSON URL or local path")
     parser.add_argument("--prune", action="store_true", help="Remove orphaned files not in release manifest during --update")
     parser.add_argument("--build-manifest", action="store_true", help="Regenerate skills/release-manifest.json")
@@ -419,19 +422,20 @@ def main(argv: list[str] | None = None) -> int:
     resolved_target = detect_harness(args.project_dir.resolve()) if args.target == "auto" else args.target
     selected = targets_list if resolved_target == "all" else [resolved_target]
 
-    if args.update:
+    if args.update or args.check:
+        effective_dry_run = args.dry_run or args.check
         result = run_self_update(
             targets=selected,
             scope=args.scope,
             project_dir=args.project_dir.resolve(),
             manifest_url=args.manifest_url,
-            dry_run=args.dry_run,
+            dry_run=effective_dry_run,
             prune=args.prune,
         )
         if args.json:
             print(json.dumps(result, indent=2))
         else:
-            prefix = "DRY-RUN UPDATE" if args.dry_run else "UPDATED"
+            prefix = "UPDATE CHECK" if args.check else ("DRY-RUN UPDATE" if effective_dry_run else "UPDATED")
             for t in result["targets"]:
                 print(f"=== {prefix} Target: {t['target']} (mode={t['mode']}, v{t['version']}) ===")
                 if "note" in t:

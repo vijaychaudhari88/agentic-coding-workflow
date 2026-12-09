@@ -19,8 +19,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-DEFAULT_REGISTRY_REL = "workflows/allrounder/upstream-sources.json"
-DEFAULT_DIGEST_REL = "workflows/allrounder/UPSTREAM_DIGEST.md"
+DEFAULT_REGISTRY_REL = "skills/allrounder-workflow/upstream-sources.json"
+DEFAULT_DIGEST_REL = "UPSTREAM_DIGEST.md"
 
 
 def _github_headers(etag: str = "") -> dict[str, str]:
@@ -199,6 +199,7 @@ def run_upstream_check(
     registry_path = root_path / registry_rel
     if not registry_path.is_file():
         for cand in (
+            root_path / "workflows" / "allrounder" / "upstream-sources.json",
             root_path / "skills" / "allrounder-workflow" / "upstream-sources.json",
             Path(__file__).resolve().parent.parent / "upstream-sources.json",
         ):
@@ -316,11 +317,15 @@ def run_upstream_check(
 
     if not dry_run:
         digest_path = root_path / digest_rel
-        if not digest_path.parent.is_dir():
-            digest_path = root_path / "UPSTREAM_DIGEST.md"
+        if digest_rel == DEFAULT_DIGEST_REL and (root_path / "workflows" / "allrounder").is_dir():
+            digest_path = root_path / "workflows" / "allrounder" / "UPSTREAM_DIGEST.md"
         digest_path.write_text(format_digest_markdown(report), encoding="utf-8")
         if sync_seen and registry_dirty:
             data["last_full_audit"] = today_iso
-            registry_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            serialized = json.dumps(data, indent=2) + "\n"
+            registry_path.write_text(serialized, encoding="utf-8")
+            sibling = root_path / "workflows" / "allrounder" / "upstream-sources.json"
+            if sibling.is_file() and sibling.resolve() != registry_path.resolve():
+                sibling.write_text(serialized, encoding="utf-8")
 
     return report

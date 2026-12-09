@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "repository": "https://github.com/vijaychaudhari88/agentic-coding-workflow",
   "raw_base_url": "https://raw.githubusercontent.com/vijaychaudhari88/agentic-coding-workflow/main",
-  "file_count": 163,
+  "file_count": 155,
   "files": {
     "skills/allrounder-p1-substrate/SKILL.md": {
       "sha256": "cd5ff93c52f9bd20967bd19f9033f3e26ffcf4227944ec99f5244184c20ed06f",
@@ -58,8 +58,8 @@
       "size": 1762
     },
     "skills/allrounder-setup/SKILL.md": {
-      "sha256": "4b1cde356af5a5c5f06a67e7a06f44d42d827cf71373eb5a6ed135c0a13e60e0",
-      "size": 5570
+      "sha256": "e92e9cc78ec1e9708d0e08ccdbb31ef820e2989fcdad6008d260eaea9ed84b27",
+      "size": 5706
     },
     "skills/allrounder-setup/scripts/hooks/check_careful.py": {
       "sha256": "0087a5d61b26d37d2524b95a69c5e46e2fe3768c17f425b0ee96fd39a09f27f3",
@@ -78,8 +78,8 @@
       "size": 20145
     },
     "skills/allrounder-setup/scripts/install-allrounder.py": {
-      "sha256": "852c8c3227362785dc8ab9eeb319fe2236f97eb05a3019d33098946447915004",
-      "size": 20103
+      "sha256": "425e11a49259d959fda5a03b2f63b6fb9417ddef04f5f5f552bcf803700d8b4c",
+      "size": 20662
     },
     "skills/allrounder-setup/scripts/scan_ecosystem.py": {
       "sha256": "535a913ce4acb621668f9457a9f35ed4172475c2f4f5d575e4bfc5bacb05acf6",
@@ -94,8 +94,8 @@
       "size": 42640
     },
     "skills/allrounder-workflow/bin/upstream_watch.py": {
-      "sha256": "6c1b76a9d701370b5e5d45ffa7bd19afe97805b5a9f0427e69ee410088222eec",
-      "size": 13801
+      "sha256": "eb47da60c349ab1e70a7c61db4e4ffc112ab39ff4aee17e6177b263953a275db",
+      "size": 14219
     },
     "skills/allrounder-workflow/commands/README.md": {
       "sha256": "543705691c6ba624a3abff245d72d1072f3c8542142c4a7d783a8f65054b022f",
@@ -526,12 +526,12 @@
       "size": 815
     },
     "skills/allrounder-workflow/commands/allrounder-update.md": {
-      "sha256": "6102be2817f23e63aee1edf4e44732c8649ba74a19fd228aa73fca8970865cfb",
-      "size": 1687
+      "sha256": "ea62c65ac6c7f6b29a8846514e22bf701e60bac27478576fd952683b4198b191",
+      "size": 1764
     },
     "skills/allrounder-workflow/commands/allrounder-update.toml": {
-      "sha256": "7ec4ae8861334229efa6a3a25ad96b2c3e7600808b4b03d9854c18e8570eda02",
-      "size": 991
+      "sha256": "4c3c42c502bf43a7e91d8eb457605ab7c3a0820a1ab6609e1eb7ffda9411633e",
+      "size": 1176
     },
     "skills/allrounder-workflow/commands/allrounder-using-git-worktrees.md": {
       "sha256": "91269a4776720835e9bca34385231217a9c42e4989d81c55879e94ad13dd21a5",
@@ -624,38 +624,6 @@
     "skills/token-economy/SKILL.md": {
       "sha256": "0325569da8801ecc8c0da7a6b25ab889ef6af6a1d9b6b9f32aba7b306a3dd9a9",
       "size": 3285
-    },
-    "workflows/allrounder/bin/allrounder.py": {
-      "sha256": "556ef865d438e4375e67a7a27c7f3a783ef0adb9a008529201e1121ef19b4a1a",
-      "size": 719
-    },
-    "workflows/allrounder/bin/upstream_watch.py": {
-      "sha256": "694827781e464aeda4212ac401ea99c26320f11bf57d2941fa652e3f15a1603c",
-      "size": 680
-    },
-    "workflows/allrounder/templates/AGENTS.template.md": {
-      "sha256": "68897a406e7cadb89e49de82541c0cbb38530081d13a63bcec5b150e808a176e",
-      "size": 1441
-    },
-    "workflows/allrounder/templates/CONTEXT_LEDGER.template.md": {
-      "sha256": "48b3895254cae09ea8292aa8e6d13f89b633c2ed9a77afa0244c71430e9c9c7b",
-      "size": 991
-    },
-    "workflows/allrounder/templates/SPEC-DELTA.template.md": {
-      "sha256": "7d7af2ed24226c154fbd4afa625b4603975a002c370668eaa22327ceb2afd90d",
-      "size": 831
-    },
-    "workflows/allrounder/templates/SPEC.template.md": {
-      "sha256": "1b5ec642153571a7dfd25a38a52479241c16c94d32b828219b21b461ec1b1d48",
-      "size": 1383
-    },
-    "workflows/allrounder/templates/SUBAGENT_BRIEF.template.md": {
-      "sha256": "5df853d22c334c0182adf48f0aa0c3d2de9b2074e28f541d4cbdf08506c2806b",
-      "size": 1243
-    },
-    "workflows/allrounder/upstream-sources.json": {
-      "sha256": "bb896dc21adfa6af81adf3ae9ac5a44c72389819af7ad01d1041e4a72becd4c0",
-      "size": 36227
     }
   }
 }

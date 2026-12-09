@@ -42,14 +42,15 @@ python3 skills/allrounder-setup/scripts/init-project.py --project-dir <path> [--
 - **Creates or idempotently updates:** `AGENTS.md`, existing non-symlink `CLAUDE.md` / `GEMINI.md`, `.gitignore`, `.ignore`, and `.agentignore` using managed `allrounder-workflow` blocks without deleting existing user rules.
 - **Optional project harness install:** Pass `--target <harness|all>` to also link project-local skills and slash commands.
 
-## 4. Zero-Clone Updates (`/allrounder-update`)
-- **Maintainer Monthly Upstream Watch (Plane A):** Probe `skills/allrounder-workflow/upstream-sources.json` via `git ls-remote` / compare API without cloning; flag **only** upstream changes touching adopted `upstream_paths`:
+## 4. Zero-Clone Plugin Updates (`/allrounder-update`)
+- **Plugin Users (Default — Delta-Update Without Repo Clone):** Check (`--check`) or download only SHA-256-changed skill/command/runtime files from `vijaychaudhari88/allrounder-workflow-plugins`:
+  ```bash
+  python3 skills/allrounder-setup/scripts/install-allrounder.py --check --target auto --prune
+  python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target auto --prune
+  ```
+- **Maintainer Mode (Optional — Zero-Clone Upstream Watch):** Probe `skills/allrounder-workflow/upstream-sources.json` via `git ls-remote` / compare API; flag **only** changes touching adopted mechanisms:
   ```bash
   python3 skills/allrounder-workflow/bin/allrounder.py check-upstream --root . --force
-  ```
-- **User Harness Delta-Update (Plane B):** Download only SHA-256-changed skill/command files from `skills/release-manifest.json` (no repo clone needed):
-  ```bash
-  python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target auto
   ```
 
 ## 5. Post-Install Verification
