@@ -100,8 +100,8 @@ python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target 
 
 ## Included Self-Contained Pack (`skills/` — Zero External Repos Needed)
 All workflow code, templates, references, and attribution live directly inside `skills/`:
-- `skills/allrounder-setup/` — Cross-harness installer (`install-allrounder.py`), ecosystem/token-saver scanner (`scan_ecosystem.py`), interactive project init (`init-project.py`), & runtime hooks (`scripts/hooks/{check_careful.py,check_freeze.py,session_start_map.py}`)
-- `skills/allrounder-workflow/` — Master 9-phase router (`SKILL.md`), bundled CLI (`bin/{allrounder.py,upstream_watch.py}`), starter templates (`templates/`), workflow guides & 40-repo provenance matrix (`references/01..05*.md`), heading reader (`scripts/md_section.py`), `58` `.md`/`.toml` slash commands (`commands/`), & `39`-case eval suite (`evals/run_evals.py`)
+- `skills/allrounder-setup/` — Cross-harness installer (`install-allrounder.py`), ecosystem/token-saver scanner (`scan_ecosystem.py`), interactive project init (`init-project.py`), & runtime hooks (`scripts/hooks/{{check_careful.py,check_freeze.py,session_start_map.py}}`)
+- `skills/allrounder-workflow/` — Master 9-phase router (`SKILL.md`), bundled CLI (`bin/{{allrounder.py,upstream_watch.py}}`), starter templates (`templates/`), workflow guides & 40-repo provenance matrix (`references/01..05*.md`), heading reader (`scripts/md_section.py`), `58` `.md`/`.toml` slash commands (`commands/`), & `39`-case eval suite (`evals/run_evals.py`)
 - `skills/allrounder-p1-substrate` .. `skills/allrounder-p9-release` — Progressive modular phase skills with self-explaining step narration & `Next ->` guidance
 - `skills/token-economy` — Locate-first, bounded-CLI, prefix-cache, & Focus Mode rules
 
