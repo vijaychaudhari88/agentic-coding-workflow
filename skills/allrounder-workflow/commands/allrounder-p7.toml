@@ -14,4 +14,5 @@ Steps:
 4. Record any spec changes in a Spec Delta / drift report.
 
 Exit Gate: Fresh-context review passes both Spec and Standards within <=5 rounds. Proceed to Phase 8.
+User Narration: Explain Step 7 (Spec vs Standards review findings and rounds), recommend /allrounder-check-freeze (write lock), /allrounder-ui-unslop (UI redline + RTL), /allrounder-unslop (bloat removal), and /allrounder-egm-review-loop, and state Next -> Phase 8 (/allrounder-p8).
 """

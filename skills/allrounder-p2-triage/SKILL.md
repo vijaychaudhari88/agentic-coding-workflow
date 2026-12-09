@@ -22,3 +22,6 @@ Run this modular skill after Phase 1 to match workflow depth to task risk and pr
 
 ## Exit Gate
 Lane `0–3`, Target Profile `A–H`, and reuse/impact map locked. (Lanes `0–1` jump to `allrounder-p5-execute`; Lanes `2–3` go to `allrounder-p3-spec`.)
+
+## User Narration & Commands
+Explain the chosen Lane (`0–3`), Target Profile (`A–H`), and reuse findings (`blast-radius`), list useful commands (`/allrounder-ketchup` catch up on changes, `/allrounder-blast-radius` trace callers, `/allrounder-p2` re-triage), and state **`Next ->`** Phase 3 (`/allrounder-p3` for Lanes `2–3`) or Phase 5 (`/allrounder-p5` for Lanes `0–1`).

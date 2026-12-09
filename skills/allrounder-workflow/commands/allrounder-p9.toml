@@ -11,4 +11,5 @@ Steps:
 3. Run a quick /retro (reflect): convert any recurring friction or bugs into permanent lints, tests, hooks, or skill rules.
 
 Exit Gate: Verification receipt recorded, CONTEXT_LEDGER.md updated, and /retro lessons codified.
+User Narration: Explain Step 9 (HEAD-bound receipt + updated ledger), recommend /allrounder-show-me-your-work (proof trail), /allrounder-retro (turn catches into lints/hooks), /allrounder-finishing-a-development-branch (PR wrap-up), and /allrounder-ponytail-debt (shortcut list), and state Next -> ready to commit/PR or start next task.
 """

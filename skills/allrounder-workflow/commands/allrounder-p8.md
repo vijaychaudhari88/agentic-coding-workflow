@@ -11,9 +11,8 @@ Run deterministic automated safety gates before anything can be considered done 
 1. **Run the deterministic workspace & workflow gates:**
    ```bash
    python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
-   ./scripts/check-workspace.sh
    ```
-   *(If preparing a git commit, also verify `python3 scripts/stub-audit.py --staged`.)*
+   *(If running inside this source repo, also run `./scripts/check-workspace.sh` and `python3 scripts/stub-audit.py --staged` when preparing a commit. In external projects, invoke `<skills_dir>/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger`.)*
 2. **Verify security, privacy, and supply-chain controls:**
    - **Secrets & PII:** Confirm no `.env` values, API keys, tokens, or PII exist in code, docs, or staged diffs (`staged-secret-scan`).
    - **Test integrity (`floor-guard`):** Confirm no assertions were deleted or skipped to fake a pass.
@@ -23,4 +22,10 @@ Run deterministic automated safety gates before anything can be considered done 
    - Confirm `temp_repos/`, `**/graphify-out/`, raw `graph.json` dumps, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
 
 ### Exit Gate (When Is Phase 8 Done?)
-Both `allrounder.py check-gate --root . --strict-ledger` and `./scripts/check-workspace.sh` print `PASSED` with zero errors. Proceed to Phase 9 (`/allrounder-p9`).
+`allrounder.py check-gate --root . --strict-ledger` (plus `./scripts/check-workspace.sh` in the source repo) prints `PASSED` with zero errors. Proceed to Phase 9 (`/allrounder-p9`).
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 8/9 (Security & Quality Gate) — report secret/PII/assertion/ignore/gate verification results cleanly.
+- **Useful Slash Commands Here:** `/allrounder-appsec` (defensive AppSec + 7-Question Validation Gate audit), `/allrounder-constraints` (validate Always/Ask-First/Never boundaries).
+- **`Next ->`** Phase 9 (`/allrounder-p9`) to emit the `HEAD`-bound release receipt and update `CONTEXT_LEDGER.md`.

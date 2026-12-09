@@ -22,4 +22,8 @@ Before doing heavy work, automatically pick the right Lane in Phase 2:
 8. **Phase 8 — Security, Privacy, Egress Firewall & Quality Gate:** Run `python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger` and `./scripts/check-workspace.sh`. Verify no secrets/API keys, PII leaks, prompt injections, deleted assertions, or ignored/large directories (`temp_repos/`, `**/graphify-out/`) are staged.
 9. **Phase 9 — Verified Release Receipt & Compound Learning:** Record verification results bound to the exact git `HEAD` commit after the final edit, update `CONTEXT_LEDGER.md` with current state/any remaining work, and convert any recurring mistakes or manual lessons (`/retro`) into permanent automated lints, hooks, or skill checks.
 
-Always explain to the user which Phase and Lane you are in, what just passed, and what happens next.
+Always give the user a concise **4-part update at every step**:
+1. **Current Step & Why:** `Phase <N>/9 (<Name>)` [Lane `<0–3>`, Profile `<A–H>`] + 1-line purpose.
+2. **Useful Slash Commands & Tools Here:** `1–3` `/allrounder-*` commands (and active `ECOSYSTEM_TOOLS.md` tools) with a short explanation of what each is for.
+3. **Result / Exit Gate:** What just ran and passed.
+4. **Next Step (`Next ->`):** Exact next phase/command and whether approval is needed before proceeding.

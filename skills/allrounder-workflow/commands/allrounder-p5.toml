@@ -11,4 +11,5 @@ Steps:
 3. Two-Strike Reset: If 2 consecutive repair attempts fail, stop patching—rethink the root cause or /rewind / /clear. Respect ContinueGate budget/rework limits.
 
 Exit Gate: Targeted tests/repro pass cleanly with zero stubs. Proceed to Phase 6.
+User Narration: Explain Step 5 (test-first proof + minimal surgical diff), recommend /allrounder-systematic-debugging (root-cause trace), /allrounder-prove-it (planted-bug test + verify-ledger), /allrounder-code-simplify (remove bloat), and /allrounder-check-careful (destructive guard), and state Next -> Phase 6 (/allrounder-p6).
 """

@@ -28,3 +28,6 @@ Use this modular skill before finalizing or committing any task (`check-careful`
 
 ## Exit Gate
 `check-gate` and `./scripts/check-workspace.sh` pass with zero errors. Proceed to `allrounder-p9-release`.
+
+## User Narration & Commands
+Report security/secret/ignore/gate status cleanly (with redacted evidence), list useful commands (`/allrounder-appsec` defensive AppSec + 7-Question Gate audit, `/allrounder-constraints` validate boundary rules, `/allrounder-p8` re-run security & workspace gates), and state **`Next ->`** Phase 9 (`/allrounder-p9`).

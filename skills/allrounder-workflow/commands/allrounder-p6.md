@@ -22,4 +22,10 @@ Unit tests alone are not enough—verify the software on the **actual target pla
    - Never delete, skip, or weaken existing test assertions (`floor-guard`) just to make a check turn green.
 
 ### Exit Gate (When Is Phase 6 Done?)
-All Target Profile (`A–H`) runtime checks and held-out/eval metrics pass after the last edit. (Lane `0` skips to Phase 8 `/allrounder-p8`; Lanes `1–3` go to Phase 7 `/allrounder-p7`.)
+All Target Profile (`A–H`) runtime checks and held-out/eval metrics pass after the last edit.
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 6/9 (Platform Runtime Verification) — exact Profile (`A–H`) runtime checks executed and observed pass counts.
+- **Useful Slash Commands Here:** `/allrounder-a11y` (accessibility audit), `/allrounder-webperf` (web performance/Core Web Vitals), `/allrounder-p6` (re-run runtime oracle).
+- **`Next ->`** Phase 7 (`/allrounder-p7` for Lanes `1–3`) or skip to Phase 8 (`/allrounder-p8` for Lane `0`).

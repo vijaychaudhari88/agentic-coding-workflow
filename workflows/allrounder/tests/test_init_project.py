@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -153,6 +154,23 @@ class InitProjectTests(unittest.TestCase):
             agents_doc = (proj / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("ECOSYSTEM_TOOLS.md", agents_doc)
             self.assertIn("graphify, rtk", agents_doc)
+
+    def test_with_hooks_wires_runtime_hooks_idempotently(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            settings = proj / ".claude" / "settings.json"
+            settings.parent.mkdir(parents=True)
+            settings.write_text('{"env":{"FOO":"bar"}}\n', encoding="utf-8")
+
+            res1 = self.mod.init_project(proj, with_hooks=True)
+            self.assertIn(".claude/settings.json", res1["updated"])
+            data = json.loads(settings.read_text(encoding="utf-8"))
+            self.assertEqual(data["env"]["FOO"], "bar")
+            self.assertIn("check_careful.py", json.dumps(data["hooks"]["PreToolUse"]))
+            self.assertIn("session_start_map.py", json.dumps(data["hooks"]["SessionStart"]))
+
+            res2 = self.mod.init_project(proj, with_hooks=True)
+            self.assertIn(".claude/settings.json", res2["unchanged"])
 
 
 if __name__ == "__main__":

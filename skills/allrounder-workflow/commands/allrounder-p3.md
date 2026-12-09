@@ -23,4 +23,10 @@ Prevent building the wrong thing. Before writing production code on complex, amb
    - Create or lock a **`>=20`-case offline evaluation dataset** (`evals/cases/*.json` or equivalent) *before* editing prompts, chunking, or agent logic—so improvements can be measured objectively rather than guessed.
 
 ### Exit Gate (When Is Phase 3 Done?)
-The user has approved `SPEC.md` / `SPEC-<change>.md` (Lane 2) or the `>=20`-case offline eval baseline is locked (Lane 3). Proceed to Phase 4 (`/allrounder-p4`).
+The user has approved `SPEC.md` / `SPEC-<change>.md` (Lane 2) or the `>=20`-case offline eval baseline is locked (Lane 3). End your turn cleanly after saving the spec so user approval happens before planning.
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 3/9 (Spec & Alignment, Lanes `2–3`) — surfaced assumptions, testable `EARS`/`GWT` criteria, and explicit `Non-Goals`.
+- **Useful Slash Commands Here:** `/allrounder-interview-me` (structured requirement Q&A), `/allrounder-to-spec` (convert notes into `SPEC.md`), `/allrounder-plan-review` (4-verb `STRIKE/REPLACE/COMMENT/APPROVE` plan/spec review).
+- **`Next ->`** Wait for user sign-off on `SPEC.md`, then proceed to Phase 4 (`/allrounder-p4`).

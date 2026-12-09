@@ -20,3 +20,6 @@ Run Allrounder's **zero-clone two-plane update system**:
    python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target auto
    ```
    *(After editing skills locally, regenerate the manifest via `--build-manifest`.)*
+
+### User Narration & Next Step
+- Report how many upstream sources changed (`UPDATE_WORTHWHILE` vs `SKIP_UNRELATED`), which plugin files updated via SHA-256 verification, and **`Next ->`** run `/allrounder-p1` or `/allrounder` to verify your workspace with the updated skills.

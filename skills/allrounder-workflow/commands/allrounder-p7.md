@@ -23,3 +23,9 @@ An AI that just wrote code has "tunnel vision" from its own chat history. Spawn 
 
 ### Exit Gate (When Is Phase 7 Done?)
 Fresh-context review passes both **Spec Compliance** and **Engineering Standards** within `<=5` rounds, and any spec drift is documented. Proceed to Phase 8 (`/allrounder-p8`).
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 7/9 (Fresh-Context Review, Lanes `1–3`) — summarize Spec vs Standards findings (`path:line`) and fix rounds used.
+- **Useful Slash Commands Here:** `/allrounder-check-freeze` (write lock during review), `/allrounder-ui-unslop` (9-pass UI + RTL polish audit), `/allrounder-unslop` (prune code bloat), `/allrounder-egm-review-loop` (fresh Goldfish review).
+- **`Next ->`** Phase 8 (`/allrounder-p8`) to run security and workspace gates.

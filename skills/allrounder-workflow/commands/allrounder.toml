@@ -20,5 +20,9 @@ Execute in order:
 8. Phase 8 (Security & Quality Gate): Run `python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger` and `./scripts/check-workspace.sh`, plus secret/PII/injection/egress/supply-chain checks.
 9. Phase 9 (Release Receipt & Learning): Bind final verification to git HEAD, update CONTEXT_LEDGER.md, and turn recurring lessons (/retro) into automated lints or hooks.
 
-Explain clearly to the user which Phase and Lane are active and what each check verified.
+At every step, give the user a concise 4-part update:
+1. Current Step & Why (Phase N/9, active Lane 0-3 and Profile A-H, plus 1-line purpose).
+2. Useful Slash Commands & Tools Here (1-3 /allrounder-* commands and active ECOSYSTEM_TOOLS.md tools with a short explanation of what each is for).
+3. Result / Exit Gate (what ran and passed).
+4. Next Step (Next -> exact next phase/command and whether approval is needed before continuing).
 """

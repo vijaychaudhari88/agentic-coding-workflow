@@ -12,4 +12,5 @@ Steps:
 4. Update CONTEXT_LEDGER.md with the active plan, then issue /clear (or /compact at 50-60% context) before coding.
 
 Exit Gate: Acyclic task DAG ready, disjoint write globs/worktrees isolated, ledger updated, and clean context ready for Phase 5.
+User Narration: Explain Step 4 (architecture shape + task split + isolation), recommend /allrounder-architect (sketch 2 shapes), /allrounder-to-tickets (ordered tasks), /allrounder-using-git-worktrees (branch isolation), and /allrounder-handoff (clean reset), and state Next -> /clear and Phase 5 (/allrounder-p5).
 """

@@ -30,9 +30,10 @@ Do **not** ask which harness is running—auto-detect your active harness automa
 ### Step 2 — Run the Initializer Script
 Translate the user's selections into `init-project.py` (never using interactive terminal prompts inside agent shells; pass flags directly):
 ```bash
-python3 skills/allrounder-setup/scripts/init-project.py --project-dir . [--profile <p>] [--with-spec] [--target <t> --mode <symlink|copy>] [--dry-run]
+python3 skills/allrounder-setup/scripts/init-project.py --project-dir . [--profile <p>] [--with-spec] [--with-hooks] [--target <t> --mode <symlink|copy>] [--dry-run]
 ```
 
 ### Step 3 — Report & Verify
-- Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .`.
+- Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or installed `<skills_dir>/allrounder-workflow/bin/allrounder.py` in external repos).
 - Report `ECOSYSTEM_TOOLS.md` findings (strict token-saving CLI/MCP/skills and phase-routed tools/skills) alongside `Created`, `Updated`, and `Unchanged` files, confirming existing user rules in `AGENTS.md` / `CLAUDE.md` / `.gitignore` were preserved.
+- **`Next ->`** Start working with `/allrounder` (end-to-end adaptive pipeline) or `/allrounder-p1` (health check), `/allrounder-restructure` (organize messy directories), or `/allrounder-p2` (task triage).

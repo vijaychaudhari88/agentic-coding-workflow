@@ -46,3 +46,12 @@ Keep the **9 inclusive phases** (`workflows/allrounder/02-core-lifecycle-and-gat
 - **Lightweight Context & Sync (`ponytail`):** Inject a `<=2KB` zero-dependency `SessionStart` symbol/capability map, verify mirrored rule/skill files with `check-rule-copies` byte-equality checks, and track intentional trade-offs using `shortcut: <ceiling>, <trigger>`.
 - **Pre-Tool Guards & Cryptographic Receipts (`gstack`):** Run `check-careful` (destructive-command guard) and `check-freeze` (write-lock during review/verification), and bind completion to SHA-256 `verify-gate` and commit-bound `ship-receipt` artifacts.
 - **Scoped Reads, Binary Guards & Hook Hygiene (`Claude-Code-Game-Studios` + `superpowers`):** Read large docs by single `# Heading` section (`md-section`), block edits to binary/compiled assets, and skip heavy `SessionStart` bootstrap in child subagents via `session.parentID`.
+
+## 6. Self-Explaining Step Narration (Required at Every Step)
+Never leave the user guessing where the workflow is or which command to invoke. At every active phase/step, include a concise **4-part status update** (respecting `/allrounder-focus-mode` brevity when enabled):
+1. **Current Step (`Phase N/9 — <Name>` · Lane `<0–3>` · Profile `<A–H>`):** 1-sentence plain-English explanation of what this step does and why.
+2. **Relevant Slash Commands & Tools (What to Use & For What):** List `1–3` `/allrounder-*` commands (plus any active `ECOSYSTEM_TOOLS.md` tool) relevant to this step with a short description of what each does.
+3. **Result / Exit Gate:** Observed outcome of the step's checks or artifact.
+4. **Next Step (`Next ->`):** State the exact next phase/command in the active Lane and whether user input or approval is required before continuing.
+
+> **Standalone CLI Path Note:** When working in an external repository that does not contain `workflows/allrounder/bin/allrounder.py`, invoke the installed copy under `<skills_dir>/allrounder-workflow/bin/allrounder.py` (and rely on `check-gate --root .` where repo-local `./scripts/check-workspace.sh` is absent).

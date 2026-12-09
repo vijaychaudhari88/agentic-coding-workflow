@@ -17,3 +17,6 @@ Use this modular skill for all coding and bug-fix execution (`tdd`, `systematic-
 
 ## Exit Gate
 Targeted tests/repro pass cleanly with zero stubs and minimal diff scope. Proceed to `allrounder-p6-verify`.
+
+## User Narration & Commands
+Explain test-first progress and minimal diff applied, list useful commands (`/allrounder-systematic-debugging` root-cause trace, `/allrounder-prove-it` planted-bug verification + `verify-ledger`, `/allrounder-code-simplify` prune complexity, `/allrounder-check-careful` destructive-cmd guard), and state **`Next ->`** Phase 6 (`/allrounder-p6`).

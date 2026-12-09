@@ -18,3 +18,6 @@ Use this modular skill for **Lanes `2–3`** (`architect`, `arena`, `domain-mode
 
 ## Exit Gate
 Acyclic DAG ready, disjoint write globs/worktrees isolated, ledger anchored, and clean context prepared for `allrounder-p5-execute`.
+
+## User Narration & Commands
+Explain chosen structural shape, task split, and worktree isolation, list useful commands (`/allrounder-architect` compare 2 shapes, `/allrounder-to-tickets` break down tasks, `/allrounder-using-git-worktrees` isolate branches, `/allrounder-handoff` save clean reset state), and state **`Next ->`** `/clear` (if heavy context) and Phase 5 (`/allrounder-p5`).

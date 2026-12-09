@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -51,6 +52,34 @@ def main() -> int:
         verdict = check_careful.inspect_command(hcase["cmd"])
         if verdict["allowed"] != hcase["expected_allowed"]:
             failures.append(f"hook-{idx} ({hcase['cmd']}): expected allowed={hcase['expected_allowed']}")
+        else:
+            passed += 1
+
+    # Verify phase skills & commands preserve self-explaining Next -> narration and valid CLI flags
+    skills_dir = ROOT / "skills"
+    cmd_dir = skills_dir / "allrounder-workflow" / "commands"
+    for p_skill in sorted(skills_dir.glob("allrounder-p*/SKILL.md")):
+        txt = p_skill.read_text(encoding="utf-8")
+        if "Next ->" not in txt or "scaffold --root" in txt:
+            failures.append(f"narration/cli check failed in {p_skill.relative_to(ROOT).as_posix()}")
+        else:
+            passed += 1
+    for i in range(1, 10):
+        for ext in (".md", ".toml"):
+            cp = cmd_dir / f"allrounder-p{i}{ext}"
+            txt = cp.read_text(encoding="utf-8")
+            if "Next ->" not in txt or "scaffold --root" in txt:
+                failures.append(f"command narration/cli check failed in {cp.relative_to(ROOT).as_posix()}")
+            else:
+                passed += 1
+
+    # Verify standalone allrounder CLI execution against an external empty directory
+    with tempfile.TemporaryDirectory() as ext_tmp:
+        ext = Path(ext_tmp)
+        doc = allrounder.run_doctor(ext)
+        scf = allrounder.run_scaffold(ext, lane=1, target="backend")
+        if not isinstance(doc.get("tools"), dict) or "CONTEXT_LEDGER.md" not in scf.get("created", []):
+            failures.append("standalone doctor/scaffold check on external dir failed")
         else:
             passed += 1
 

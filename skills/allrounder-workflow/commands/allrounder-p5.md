@@ -22,3 +22,9 @@ Prove the bug or missing feature exists *before* changing code, make the smalles
 
 ### Exit Gate (When Is Phase 5 Done?)
 The new/updated test or reproduction passes cleanly, zero `TODO`/`FIXME` stubs were introduced, and all edits stay strictly within scope. Proceed to Phase 6 (`/allrounder-p6`).
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 5/9 (Test-First Execution) — summarize failing test/repro proven first and minimal diff applied.
+- **Useful Slash Commands Here:** `/allrounder-systematic-debugging` (root-cause bug trace), `/allrounder-prove-it` (planted-bug test + `verify-ledger`), `/allrounder-code-simplify` (prune complexity), `/allrounder-check-careful` (destructive shell guard).
+- **`Next ->`** Phase 6 (`/allrounder-p6`) to verify against the real target runtime.

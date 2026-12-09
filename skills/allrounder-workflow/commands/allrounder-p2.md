@@ -26,4 +26,10 @@ Avoid over-engineering simple tasks (and avoid under-planning risky ones). Pick 
    - Map dependencies/impact (`blast-radius`) and mark any unconfirmed guess with `[⚠️ UNVERIFIED]`.
 
 ### Exit Gate (When Is Phase 2 Done?)
-State the chosen **Lane (`0–3`)**, **Target Profile (`A–H`)**, **existing files/patterns to reuse**, and any **`[⚠️ UNVERIFIED]` assumptions**. If Lane `0` or `1`, jump straight to Phase 5 (`/allrounder-p5`); if Lane `2` or `3`, proceed to Phase 3 (`/allrounder-p3`).
+State the chosen **Lane (`0–3`)**, **Target Profile (`A–H`)**, **existing files/patterns to reuse**, and any **`[⚠️ UNVERIFIED]` assumptions**. *(Note: if outside the source repo, run `<skills_dir>/allrounder-workflow/bin/allrounder.py classify`.)*
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 2/9 (Triage & Discovery) — locked Lane (`0–3`), Target Profile (`A–H`), and files to reuse.
+- **Useful Slash Commands Here:** `/allrounder-ketchup` (summarize recent changes), `/allrounder-blast-radius` (map downstream callers before editing), `/allrounder-p2` (re-classify task).
+- **`Next ->`** Phase 3 (`/allrounder-p3`) for Lanes `2–3`, or jump straight to Phase 5 (`/allrounder-p5`) for Lanes `0–1`.

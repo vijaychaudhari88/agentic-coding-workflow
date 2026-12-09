@@ -24,3 +24,6 @@ Use this modular skill to verify changes in the **real target runtime** (`workfl
 
 ## Exit Gate
 Profile `A–H` runtime oracle and eval metrics pass cleanly. (Lane `0` goes to `allrounder-p8-security`; Lanes `1–3` go to `allrounder-p7-review`.)
+
+## User Narration & Commands
+Report the exact Profile (`A–H`) checks run and observed counts, list useful commands (`/allrounder-a11y` web accessibility audit, `/allrounder-webperf` Core Web Vitals/perf audit, `/allrounder-p6` re-run runtime verification), and state **`Next ->`** Phase 7 (`/allrounder-p7` for Lanes `1–3`) or Phase 8 (`/allrounder-p8` for Lane `0`).

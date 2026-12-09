@@ -12,8 +12,9 @@ Before reading lots of files or writing code, make sure your workspace is health
    ```bash
    python3 workflows/allrounder/bin/allrounder.py doctor --root .
    ```
+   *(If running from another project outside this repo, invoke the installed `<skills_dir>/allrounder-workflow/bin/allrounder.py doctor --root .`.)*
    - *What this checks:* Verifies that required workspace governance files, ignore rules, and tools exist.
-   - *If starting a brand-new project:* Run `python3 workflows/allrounder/bin/allrounder.py scaffold --root <project-dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` to generate starter `AGENTS.md`, `CONTEXT_LEDGER.md`, and `SPEC.md` templates.
+   - *If starting a brand-new project:* Run `python3 workflows/allrounder/bin/allrounder.py scaffold --dest <project-dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` to generate starter `AGENTS.md`, `CONTEXT_LEDGER.md`, and `SPEC.md` templates.
 2. **Verify agent instruction & state files:**
    - Confirm `AGENTS.md` (and `CLAUDE.md` if present) stays **static** during the session and **under `200` lines** (so the AI prompt cache is not invalidated).
    - Confirm `CONTEXT_LEDGER.md` exists with its **6 required sections** (`Modified Files`, `Active Modules`, `Active Errors`, `Architectural Invariants`, `Pending Tasks`, `Operational Constraints`).
@@ -24,3 +25,9 @@ Before reading lots of files or writing code, make sure your workspace is health
 
 ### Exit Gate (When Is Phase 1 Done?)
 Report the exact output of `allrounder.py doctor --root .` and confirm all hygiene checks pass before moving to Phase 2 (`/allrounder-p2`).
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 1/9 (Workspace Health Check) — why workspace rules, ignores, and token-savers were verified.
+- **Useful Slash Commands Here:** `/allrounder-init` (initialize project & scan installed tools/token-savers), `/allrounder-restructure` (organize messy folders/vaults into Sequences/Shelves/Catalogs).
+- **`Next ->`** Proceed to Phase 2 (`/allrounder-p2`) to size the task (`Lane 0–3`) and locate files to reuse.

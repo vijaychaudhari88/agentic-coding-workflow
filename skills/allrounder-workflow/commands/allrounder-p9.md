@@ -21,3 +21,9 @@ Close the task cleanly with verifiable proof tied to the exact final code state,
 
 ### Exit Gate (When Is Phase 9 Done?)
 Final verification receipt is tied to current code/commit state, `CONTEXT_LEDGER.md` is up to date, and any `/retro` improvements are codified or tracked.
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 9/9 (Release Receipt & Compound Learning) — present exact `HEAD` commit hash, observed test counts, and updated ledger state.
+- **Useful Slash Commands Here:** `/allrounder-show-me-your-work` (full proof trail), `/allrounder-retro` (convert repeated friction into permanent lints/hooks), `/allrounder-finishing-a-development-branch` (branch/PR cleanup), `/allrounder-ponytail-debt` (audit tracked shortcuts).
+- **`Next ->`** Ready to commit/push/merge (or start your next task with `/allrounder`).

@@ -20,3 +20,6 @@ Use this modular skill for **Lanes `1–3`** (`check-freeze`, `egm-review-loop`,
 
 ## Exit Gate
 Fresh-context review passes both `Spec` and `Standards` within `<=5` rounds. Proceed to `allrounder-p8-security`.
+
+## User Narration & Commands
+Summarize `Spec` vs `Standards` review findings (`path:line`) and fix rounds used, list useful commands (`/allrounder-check-freeze` lock edits during review, `/allrounder-ui-unslop` 9-pass UI + RTL polish audit, `/allrounder-unslop` prune code bloat, `/allrounder-egm-review-loop` fresh-context review cycle), and state **`Next ->`** Phase 8 (`/allrounder-p8`).

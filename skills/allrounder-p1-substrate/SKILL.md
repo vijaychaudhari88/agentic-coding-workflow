@@ -11,7 +11,7 @@ allowed-tools: read_file run_command
 Run this modular skill at the start of any task or unfamiliar repo (`egm-bootstrap`, `diagnosing-superpowers`).
 
 ## Checklist
-1. **Doctor / Scaffold:** Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or `scaffold --root <dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` for new projects). Check `ECOSYSTEM_TOOLS.md` if present and activate detected skills/MCPs/CLI tools—**strictly using all detected token-saving CLI/MCP/skills** (`rtk`, `graphify`, `qmd`, `agy-fast_fast`, `jcodemunch`).
+1. **Doctor / Scaffold:** Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or installed `allrounder-workflow/bin/allrounder.py`; use `scaffold --dest <dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` for new projects). Check `ECOSYSTEM_TOOLS.md` if present and activate detected skills/MCPs/CLI tools—**strictly using all detected token-saving CLI/MCP/skills** (`rtk`, `graphify`, `qmd`, `agy-fast_fast`, `jcodemunch`).
 2. **Prefix-Cache Discipline:** Keep `AGENTS.md` / `CLAUDE.md` static and strictly `< 200` lines; store mutable state only in `CONTEXT_LEDGER.md` (6 sections).
 3. **Ignore Boundaries:** Verify `.gitignore`, `.ignore`, and `.agentignore` exclude `temp_repos/`, `**/graphify-out/`, raw `graph.json`, `node_modules/`, lockfiles, binaries, and secrets.
 4. **Non-Interactive & Subagent Hygiene:** Enforce `PAGER=cat`, `TQDM_DISABLE=1`, temp files in `$TMPDIR` (never `/tmp`), and skip heavy `SessionStart` bootstrap in child subagents via `session.parentID`.
@@ -19,3 +19,6 @@ Run this modular skill at the start of any task or unfamiliar repo (`egm-bootstr
 
 ## Exit Gate
 `allrounder.py doctor` passes cleanly before moving to Phase 2 (`allrounder-p2-triage`).
+
+## User Narration & Commands
+Briefly state workspace health (`AGENTS.md`, ignore rules, active `ECOSYSTEM_TOOLS.md` token-savers), useful commands (`/allrounder-init` setup/scan project, `/allrounder-restructure` tidy messy repos/vaults, `/allrounder-p1` re-run health check), and **`Next ->`** Phase 2 (`allrounder-p2-triage` / `/allrounder-p2`).

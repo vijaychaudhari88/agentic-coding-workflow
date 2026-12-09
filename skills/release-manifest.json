@@ -3,39 +3,39 @@
   "version": "2.0.0",
   "repository": "https://github.com/vijaychaudhari88/agentic-coding-workflow",
   "raw_base_url": "https://raw.githubusercontent.com/vijaychaudhari88/agentic-coding-workflow/main",
-  "file_count": 142,
+  "file_count": 148,
   "files": {
     "skills/allrounder-p1-substrate/SKILL.md": {
-      "sha256": "86d8d9c9f432e21c7d015b4c89fd93b87ba25184920a52e003f1616f6d45c93a",
-      "size": 1965
+      "sha256": "d3f21981e14eec87ed8a69652bc8253b403f185f0d7a153dabfcb9e79dbea812",
+      "size": 2369
     },
     "skills/allrounder-p2-triage/SKILL.md": {
-      "sha256": "33e7378861a7410ce3780fc67fc873a0ff436ab97c8532af7191885d1cdad2de",
-      "size": 1822
+      "sha256": "4204bafdd2edfa32bafb320dd2106621712f09e5e5c23b1578fea49439db9c3d",
+      "size": 2204
     },
     "skills/allrounder-p3-spec/SKILL.md": {
-      "sha256": "befe4557b74da1cb808a0c1f12b1ad1be4e6e039ab9aefbd5555c0c00c782175",
-      "size": 2526
+      "sha256": "70af7c8767bb70a864f20d8e0ec63293d56ad7247fd5463b3be99f811bfb5d83",
+      "size": 2877
     },
     "skills/allrounder-p3-spec/references/spec-driven-gates.md": {
       "sha256": "44c16e01245af09a5c81c3f0a67f0b08094dc692198d35929f11d202bcc51fab",
       "size": 3323
     },
     "skills/allrounder-p4-architect/SKILL.md": {
-      "sha256": "67ad276fb335a725fa23235ddee135037981bede14fa8dd22aefcbf656fe7c3f",
-      "size": 1543
+      "sha256": "0ee0fe77e1a26f45f1e257500ef7f7c33fcef855a09ffbb5ab948e59f082d529",
+      "size": 1932
     },
     "skills/allrounder-p5-execute/SKILL.md": {
-      "sha256": "d27dffdf9c0070cdf3ad5c7973475e180696a1452a8df23d86ef8b329a802222",
-      "size": 1707
+      "sha256": "6b14e0079730f2a1d18b6d9b4c94e359adbe7df611dc9a15ca31abc6aa117af0",
+      "size": 2083
     },
     "skills/allrounder-p6-verify/SKILL.md": {
-      "sha256": "caf6f54b33ef562789f2cdd6ce8c6007d54a7e5fa1d948dc82573138ec948250",
-      "size": 1796
+      "sha256": "e5c6dc2346a8252d825d6cdda1c8a7402baa8d2d89b84a742af02fd66078eb87",
+      "size": 2169
     },
     "skills/allrounder-p7-review/SKILL.md": {
-      "sha256": "423f1fa9603071e824158f95aa377f3948877b176d8a64e971fc74e995240841",
-      "size": 1790
+      "sha256": "91a71a8d27d975932bac64f1ff0a3d4ee7a7ce7f91599ba7055b20237a15d5c7",
+      "size": 2182
     },
     "skills/allrounder-p7-review/references/rtl-checklist.md": {
       "sha256": "da392540eaca35da5baca7a22074a86868a1b5ce99267d9cf015b57e819651a5",
@@ -46,20 +46,20 @@
       "size": 2468
     },
     "skills/allrounder-p8-security/SKILL.md": {
-      "sha256": "9b17d3e42d67fd3801559ba6ded0c0d71a5c7b9032665685eba2a33d55bb876e",
-      "size": 1954
+      "sha256": "125368ee17f4ae2fdb2aa151db418f45708ce9c89ee5dd8060931a753b28908b",
+      "size": 2301
     },
     "skills/allrounder-p8-security/references/appsec-audit-checklist.md": {
       "sha256": "518b787c4baa31003636da605ac7dac71decb96b82191c6e4c75310e31a95c25",
       "size": 3972
     },
     "skills/allrounder-p9-release/SKILL.md": {
-      "sha256": "e1e2cf2fd52e587834063d6856ec48acb4c0e4a15fc1bdebead5c1de98a2517d",
-      "size": 1336
+      "sha256": "a8d9e4d8f11aa166934b8dac13013a5e72888c5b5ccc8c4179775c105709ad48",
+      "size": 1762
     },
     "skills/allrounder-setup/SKILL.md": {
-      "sha256": "14717ef95bc61e91c2cca5257facc7b153ace488e7d4d139bce3645fba81fa14",
-      "size": 4785
+      "sha256": "ecf7f1b47740b48184d1de6a5732cc720d53b22880f762d4fbfe58bd1e198c53",
+      "size": 5529
     },
     "skills/allrounder-setup/scripts/hooks/check_careful.py": {
       "sha256": "0087a5d61b26d37d2524b95a69c5e46e2fe3768c17f425b0ee96fd39a09f27f3",
@@ -70,20 +70,20 @@
       "size": 1990
     },
     "skills/allrounder-setup/scripts/init-project.py": {
-      "sha256": "da77736a880bf534bd0725844b276816f810c11c4cb8310941b1a1f0e248133c",
-      "size": 17818
+      "sha256": "81d0e96243620aec37406be0ca862a33724599655eb2bb7886ccf3135b6c085a",
+      "size": 19858
     },
     "skills/allrounder-setup/scripts/install-allrounder.py": {
-      "sha256": "2bc004f461c755933939f5b1d93238e597200f4479181fb29eceb17caf4cdffd",
-      "size": 19218
+      "sha256": "852c8c3227362785dc8ab9eeb319fe2236f97eb05a3019d33098946447915004",
+      "size": 20103
     },
     "skills/allrounder-setup/scripts/scan_ecosystem.py": {
       "sha256": "535a913ce4acb621668f9457a9f35ed4172475c2f4f5d575e4bfc5bacb05acf6",
       "size": 18478
     },
     "skills/allrounder-workflow/SKILL.md": {
-      "sha256": "a209514cece89244691d6f643f7755d9438b7079ad56006f5c7c6ff5d120f831",
-      "size": 7684
+      "sha256": "85fa3afe89fd70402b161e9ca6157191255005f1d27f7b17ec8f7368803d9e55",
+      "size": 8869
     },
     "skills/allrounder-workflow/commands/README.md": {
       "sha256": "543705691c6ba624a3abff245d72d1072f3c8542142c4a7d783a8f65054b022f",
@@ -290,8 +290,8 @@
       "size": 538
     },
     "skills/allrounder-workflow/commands/allrounder-init.md": {
-      "sha256": "355550cd7906fef0d4f852dc57befc855701fc6751ebdf3fc7accfbe282b26ff",
-      "size": 2879
+      "sha256": "6867c0ff09e5924b974ed7120312e59b087dbe970bc67959c5713d283782a752",
+      "size": 3187
     },
     "skills/allrounder-workflow/commands/allrounder-init.toml": {
       "sha256": "d6733fb71c1b0ef6b76bedf65f655491378491d8ab5150996c36ee2337e1847a",
@@ -330,76 +330,76 @@
       "size": 572
     },
     "skills/allrounder-workflow/commands/allrounder-p1.md": {
-      "sha256": "b57d2f5eb2b699b93bf31037eca566d4987842af636bdd33e0558e727fe345c1",
-      "size": 2106
+      "sha256": "7b818c4083776e89269613423b084f0d4c7b2ce7b18f643b3aae1427f55d5457",
+      "size": 2738
     },
     "skills/allrounder-workflow/commands/allrounder-p1.toml": {
-      "sha256": "68ba4e693845f4cca023662715edcd5001f6a1633df85a75a539bb62cb7493a6",
-      "size": 1092
+      "sha256": "84d2fd518ba2237f17fa7ad51a4d0080aa19f2b32789e37048f1010337155a64",
+      "size": 1376
     },
     "skills/allrounder-workflow/commands/allrounder-p2.md": {
-      "sha256": "42647056bed7a2b2875f757d2d39003255d8b9cd508cac99073546fec920130f",
-      "size": 2429
+      "sha256": "11e902d6909c5196a0d36287a267eb4aada8b9eaa7869320addbf6a06789ede2",
+      "size": 2898
     },
     "skills/allrounder-workflow/commands/allrounder-p2.toml": {
-      "sha256": "9843afa9e207ba8c7417afef9a5bbbfa21d55383edba44c70403db72784bf07a",
-      "size": 1380
+      "sha256": "11112502c612b4a896f7d9714c7d78335af141581097a8f001e2b45758ed4cb3",
+      "size": 1681
     },
     "skills/allrounder-workflow/commands/allrounder-p3.md": {
-      "sha256": "69ee989fd1d52ac7f724b7bb2fa9d44358cc2afa3226d040ecb53cb49ea5f022",
-      "size": 2088
+      "sha256": "188754f6888c90420ef621f9c1fa533545240edf4e28eb534f5c213fe09ac03d",
+      "size": 2658
     },
     "skills/allrounder-workflow/commands/allrounder-p3.toml": {
-      "sha256": "254167194f8dd5e6490decda4b4ef915b6060b48c2ca5c94b7026debd5ae6e7b",
-      "size": 1109
+      "sha256": "1c05fa33505e14f6fb03d3263a759ddf7f3271e599dae9de43783297c51a6c34",
+      "size": 1470
     },
     "skills/allrounder-workflow/commands/allrounder-p4.md": {
-      "sha256": "21b0bc597f75031333bcec2ed087e4243c31bf012580bd31d54b073b52e42498",
-      "size": 2240
+      "sha256": "1d6ac411f33407a0383b123e1f96dafa77bc864d1abfccfbc3de58c4a0e1abe2",
+      "size": 2779
     },
     "skills/allrounder-workflow/commands/allrounder-p4.toml": {
-      "sha256": "dd0910043fe97dcf68b8700e469c289778d6a2b211261c9a3383777b48a644a6",
-      "size": 1239
+      "sha256": "91e299ef8ed4d86c879cc209224cc0098841ba3443196aa903d2ad9a1b44189f",
+      "size": 1554
     },
     "skills/allrounder-workflow/commands/allrounder-p5.md": {
-      "sha256": "d5d4e53ea185ad36a1e39d1a33705ba4c277cc8301bbf3412e498730417ca3a0",
-      "size": 1785
+      "sha256": "2e41c5422de8f094087ccb764477c77b3e93f84928c04da5a28c3c3a628991ab",
+      "size": 2300
     },
     "skills/allrounder-workflow/commands/allrounder-p5.toml": {
-      "sha256": "5e4398cdd88602b0e0668c9eee5fe7e843a33848bae4110659af0b150e98e96e",
-      "size": 981
+      "sha256": "2783d60e45ae9c5b4550ad31f81edb7b946afbf35aa5e193907b9bf0c5c484b5",
+      "size": 1313
     },
     "skills/allrounder-workflow/commands/allrounder-p6.md": {
-      "sha256": "9abae3f1c8a4a1129eed4b27b8d2873bfebda7bf8e0b400001f6822a42118441",
-      "size": 2294
+      "sha256": "d8b84b873c2bc300bb37f4032db56e1f27166534958ff5ccc6a640624225f0d5",
+      "size": 2677
     },
     "skills/allrounder-workflow/commands/allrounder-p6.toml": {
-      "sha256": "c59ea329d1d2399d1528c51181a3d4d5e13117c1f358ab1bd041806d5b1d65d3",
-      "size": 1291
+      "sha256": "89d06beb24b40a855a39f5b938291ba241f87c9e0d97423109518e28b656984c",
+      "size": 1535
     },
     "skills/allrounder-workflow/commands/allrounder-p7.md": {
-      "sha256": "0bd337c0ed04d06bae7071876d48959c3a3c231a59ff305333723b14220f9832",
-      "size": 2093
+      "sha256": "88a0e3d8452541bd2293e14a9eb4b943a8478421539d35a3219b0505140ab631",
+      "size": 2605
     },
     "skills/allrounder-workflow/commands/allrounder-p7.toml": {
-      "sha256": "f683c4faed9229675f7d834e65ee4b3410212bbc107a0967381355f16bb05184",
-      "size": 1156
+      "sha256": "cc2e08caecdf672ff9611c873ab783fb13f6789508e130d708bbce67c5d72c56",
+      "size": 1439
     },
     "skills/allrounder-workflow/commands/allrounder-p8.md": {
-      "sha256": "c029b7007cd2ca2aa044a23271dc044282d98835cee0ee5b7062385f15411640",
-      "size": 1953
+      "sha256": "18b82175ed326896d2bb63e74bbafc4543b66724d24d4a09a48ec4c387005bb7",
+      "size": 2598
     },
     "skills/allrounder-workflow/commands/allrounder-p8.toml": {
-      "sha256": "92ecc4fe06440f2ca826eacc176256415f85b026d2b2bce574fa699976d687b6",
-      "size": 1054
+      "sha256": "f7e821c7b26a5dbcbe68e0aea2884b353522c1b53abd2721f9c412ad61335499",
+      "size": 1354
     },
     "skills/allrounder-workflow/commands/allrounder-p9.md": {
-      "sha256": "7408e9ba6e545ee042aff853a04aaca25b5c04d505b9599ade8a35faa9e058fe",
-      "size": 1898
+      "sha256": "b4e1e40a2a263f1e40a8d154d9e5892dcba378442bd1d773280868c330cd07b5",
+      "size": 2471
     },
     "skills/allrounder-workflow/commands/allrounder-p9.toml": {
-      "sha256": "812ff61b8ab6dddfad0d122a78b53e8f1c1e28172460b9d8e08d26404b32a1ff",
-      "size": 1105
+      "sha256": "a9ee02457f48514c10f3487fbef56fb3e99044d23ee0361b99eb5acb6379b8de",
+      "size": 1442
     },
     "skills/allrounder-workflow/commands/allrounder-plan-review.md": {
       "sha256": "74a9df16dc6f97bb03515d5a52ffc98fd4e72deb47e64ca41d5e7496010ab993",
@@ -442,8 +442,8 @@
       "size": 535
     },
     "skills/allrounder-workflow/commands/allrounder-setup.md": {
-      "sha256": "d271ab2fe03c7dafde6e1497288fadf87976a998e02be1d971afbeb7f9b8c1d1",
-      "size": 1730
+      "sha256": "64ece413ba93038a8d8229134b0cef6a4b34a7f7eae06faf1ff7e856bde9674a",
+      "size": 1850
     },
     "skills/allrounder-workflow/commands/allrounder-setup.toml": {
       "sha256": "c347130a249879ac7684df898eb12974371b79d67325f9d49507b94f1c53763d",
@@ -514,8 +514,8 @@
       "size": 605
     },
     "skills/allrounder-workflow/commands/allrounder-update.md": {
-      "sha256": "7737022e485d09ac1ed4d891e7af33487866a74db2d2562ed669a61cf092cbeb",
-      "size": 1411
+      "sha256": "75bc33d9c4ad86c8265a723dfa3117abfdf1846f476fcfe231ebaa5cd3f67d6a",
+      "size": 1688
     },
     "skills/allrounder-workflow/commands/allrounder-update.toml": {
       "sha256": "a7a02e3c6fffacf2d84b1d6f92fb1147c20dda7c31245dc2d0c66e76dbf5c1e0",
@@ -546,16 +546,16 @@
       "size": 583
     },
     "skills/allrounder-workflow/commands/allrounder.md": {
-      "sha256": "6ce6211c9d288ba8a8945eca669f474faab503cf933cf96609bc173ce1eb4eee",
-      "size": 4993
+      "sha256": "e37560b4ab18178b741fee8f070623d76c8516a49dd59eedf8ac63435bfa7ac6",
+      "size": 5380
     },
     "skills/allrounder-workflow/commands/allrounder.toml": {
-      "sha256": "c23f1e91ca5b29c88957fc0fd98e7c45d22acb162ae580efb6518c52c01f606f",
-      "size": 3202
+      "sha256": "11a47dac12d003fa230c82d6510a4042e9375a862ab79919d672426b7ea0b922",
+      "size": 3547
     },
     "skills/allrounder-workflow/evals/run_evals.py": {
-      "sha256": "6dbf99674001b4cb30740fdae6c64be548aad0dc29810012e8fe7875666893dc",
-      "size": 2459
+      "sha256": "dc9d3394e7624dafae8fe8b623ee5b5af6f429ba1bc157431317fa614fe097ab",
+      "size": 3878
     },
     "skills/allrounder-workflow/evals/trigger-cases.json": {
       "sha256": "90e7339ac5ac0fa49729c413876dbd349988131198c9f9ccbb70f77430b2b294",
@@ -572,6 +572,30 @@
     "workflows/allrounder/bin/upstream_watch.py": {
       "sha256": "062138b3c76372d21aca7bd18119abcaadfb523b323c49e90fa5a6d8e9822002",
       "size": 13377
+    },
+    "workflows/allrounder/templates/AGENTS.template.md": {
+      "sha256": "68897a406e7cadb89e49de82541c0cbb38530081d13a63bcec5b150e808a176e",
+      "size": 1441
+    },
+    "workflows/allrounder/templates/CONTEXT_LEDGER.template.md": {
+      "sha256": "48b3895254cae09ea8292aa8e6d13f89b633c2ed9a77afa0244c71430e9c9c7b",
+      "size": 991
+    },
+    "workflows/allrounder/templates/SPEC-DELTA.template.md": {
+      "sha256": "7d7af2ed24226c154fbd4afa625b4603975a002c370668eaa22327ceb2afd90d",
+      "size": 831
+    },
+    "workflows/allrounder/templates/SPEC.template.md": {
+      "sha256": "1b5ec642153571a7dfd25a38a52479241c16c94d32b828219b21b461ec1b1d48",
+      "size": 1383
+    },
+    "workflows/allrounder/templates/SUBAGENT_BRIEF.template.md": {
+      "sha256": "5df853d22c334c0182adf48f0aa0c3d2de9b2074e28f541d4cbdf08506c2806b",
+      "size": 1243
+    },
+    "workflows/allrounder/upstream-sources.json": {
+      "sha256": "bb896dc21adfa6af81adf3ae9ac5a44c72389819af7ad01d1041e4a72becd4c0",
+      "size": 36227
     }
   }
 }

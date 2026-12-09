@@ -211,6 +211,19 @@ def build_release_manifest(repo_root: Path | None = None, output_path: Path | No
             raw = bin_path.read_bytes()
             entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
 
+    tpl_dir = root / "workflows" / "allrounder" / "templates"
+    if tpl_dir.is_dir():
+        for tpl_path in sorted(tpl_dir.glob("*.md")):
+            rel = tpl_path.relative_to(root).as_posix()
+            raw = tpl_path.read_bytes()
+            entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
+
+    upstream_reg = root / "workflows" / "allrounder" / "upstream-sources.json"
+    if upstream_reg.is_file():
+        rel = upstream_reg.relative_to(root).as_posix()
+        raw = upstream_reg.read_bytes()
+        entries[rel] = {"sha256": _sha256_bytes(raw), "size": len(raw)}
+
     manifest = {
         "schema_version": "1.0.0",
         "version": version,
@@ -252,6 +265,10 @@ def _map_manifest_dest(
         return skills_dest / sub
     if rel_path.startswith("workflows/allrounder/bin/"):
         return skills_dest / "allrounder-workflow" / "bin" / Path(rel_path).name
+    if rel_path.startswith("workflows/allrounder/templates/"):
+        return skills_dest / "allrounder-workflow" / "templates" / Path(rel_path).name
+    if rel_path == "workflows/allrounder/upstream-sources.json":
+        return skills_dest / "allrounder-workflow" / "upstream-sources.json"
     return None
 
 

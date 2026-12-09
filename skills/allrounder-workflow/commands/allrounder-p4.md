@@ -21,3 +21,9 @@ Break large features into clean, ordered pieces before editing files—and if mu
 
 ### Exit Gate (When Is Phase 4 Done?)
 Task DAG is ordered with no cycles, file ownership/worktrees are isolated, `CONTEXT_LEDGER.md` is updated, and `/clear` (or `/compact`) has prepared a clean context for Phase 5 (`/allrounder-p5`).
+
+### User Narration & Next Step
+Tell the user clearly:
+- **Step:** Phase 4/9 (Architecture & Task Split, Lanes `2–3`) — structural design choice, ordered tasks, and isolated file ownership.
+- **Useful Slash Commands Here:** `/allrounder-architect` (compare 2 shapes), `/allrounder-to-tickets` (split spec into ordered tasks), `/allrounder-using-git-worktrees` (isolate parallel branches), `/allrounder-handoff` (save clean reset state).
+- **`Next ->`** Reset context (`/clear` or `/compact`) and proceed to Phase 5 (`/allrounder-p5`).

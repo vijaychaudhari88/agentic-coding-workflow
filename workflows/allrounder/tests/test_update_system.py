@@ -238,6 +238,9 @@ class TestSelfUpdatePlaneB(unittest.TestCase):
             bin_src = remote_root / "workflows" / "allrounder" / "bin" / "allrounder.py"
             bin_src.parent.mkdir(parents=True, exist_ok=True)
             bin_src.write_bytes(b"# standalone cli\n")
+            tpl_src = remote_root / "workflows" / "allrounder" / "templates" / "SPEC.template.md"
+            tpl_src.parent.mkdir(parents=True, exist_ok=True)
+            tpl_src.write_bytes(b"# Spec Template\n")
             manifest = install_allrounder.build_release_manifest(repo_root=remote_root, output_path=remote_root / "manifest.json")
             manifest["raw_base_url"] = "https://example.invalid/raw"
             manifest_bytes = json.dumps(manifest).encode("utf-8")
@@ -248,11 +251,14 @@ class TestSelfUpdatePlaneB(unittest.TestCase):
                 project_dir=proj,
                 manifest_url="https://example.invalid/manifest.json",
                 prune=True,
-                fetch_fn=lambda url: manifest_bytes if url.endswith("manifest.json") else bin_src.read_bytes(),
+                fetch_fn=lambda url: manifest_bytes
+                if url.endswith("manifest.json")
+                else (remote_root / url.removeprefix("https://example.invalid/raw/")).read_bytes(),
             )
             self.assertFalse(stale_cmd.exists())
             self.assertTrue(any(p.endswith("allrounder-obsolete.md") for p in res["targets"][0]["pruned"]))
             self.assertTrue((proj / ".claude" / "skills" / "allrounder-workflow" / "bin" / "allrounder.py").is_file())
+            self.assertTrue((proj / ".claude" / "skills" / "allrounder-workflow" / "templates" / "SPEC.template.md").is_file())
 
 
 if __name__ == "__main__":

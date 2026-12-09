@@ -109,10 +109,46 @@ def _read_template(name: str, replacements: dict[str, str]) -> str:
     return text
 
 
+def _install_project_hooks(dest: Path, dry_run: bool) -> str:
+    """Safely wire check_careful.py and session_start_map.py into .claude/settings.json."""
+    settings_path = dest / ".claude" / "settings.json"
+    hooks_dir = (Path(__file__).resolve().parent / "hooks").resolve()
+    careful_cmd = f"python3 \"{hooks_dir / 'check_careful.py'}\""
+    session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\""
+
+    if settings_path.is_file():
+        try:
+            data = json.loads(settings_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            data = {}
+    else:
+        data = {}
+
+    hooks = data.setdefault("hooks", {})
+    pre_tool = hooks.setdefault("PreToolUse", [])
+    sess_start = hooks.setdefault("SessionStart", [])
+
+    changed = False
+    if not any("check_careful.py" in json.dumps(item) for item in pre_tool):
+        pre_tool.append({"matcher": "Bash", "hooks": [{"type": "command", "command": careful_cmd}]})
+        changed = True
+    if not any("session_start_map.py" in json.dumps(item) for item in sess_start):
+        sess_start.append({"hooks": [{"type": "command", "command": session_cmd}]})
+        changed = True
+
+    if not changed:
+        return "unchanged"
+    if not dry_run:
+        settings_path.parent.mkdir(parents=True, exist_ok=True)
+        settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return "updated" if settings_path.is_file() else "created"
+
+
 def init_project(
     dest: Path,
     profile: str | None = None,
     with_spec: bool = False,
+    with_hooks: bool = False,
     target: str | None = None,
     mode: str = "symlink",
     dry_run: bool = False,
@@ -295,6 +331,15 @@ def init_project(
             for c in cmds:
                 harness_actions.append(inst.install_item(c, cmds_dest / c.name, mode, dry_run, False))
 
+    if with_hooks:
+        hook_status = _install_project_hooks(dest, dry_run=dry_run)
+        if hook_status == "created":
+            created.append(".claude/settings.json")
+        elif hook_status == "updated":
+            updated.append(".claude/settings.json")
+        else:
+            unchanged.append(".claude/settings.json")
+
     return {
         "project_dir": str(dest),
         "profile": chosen_profile,
@@ -382,9 +427,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--project-dir", type=Path, default=Path.cwd())
     parser.add_argument("--profile", choices=["web", "android", "macos", "desktop", "backend", "scripts", "ai", "custom"])
     parser.add_argument("--with-spec", action="store_true", help="Also create SPEC.md if absent")
+    parser.add_argument("--with-hooks", action="store_true", help="Wire check_careful.py and session_start_map.py hooks into .claude/settings.json")
     parser.add_argument(
         "--target",
-        choices=["auto", "antigravity", "claude", "codex", "cursor", "deepseek", "gemini", "opencode", "windsurf", "all"],
+        choices=["auto", "antigravity", "claude", "codex", "cursor", "deepseek", "devin", "gemini", "hermes", "kimi", "opencode", "windsurf", "all"],
         help="Also install/link project-local skills and slash commands ('auto' detects the active harness)",
     )
     parser.add_argument("--mode", choices=["symlink", "copy"], default="symlink")
@@ -405,6 +451,7 @@ def main(argv: list[str] | None = None) -> int:
         dest=args.project_dir,
         profile=args.profile,
         with_spec=args.with_spec,
+        with_hooks=args.with_hooks,
         target=args.target,
         mode=args.mode,
         dry_run=args.dry_run,

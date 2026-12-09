@@ -61,3 +61,13 @@ python3 skills/allrounder-setup/scripts/init-project.py --project-dir <path> [--
    ```bash
    python3 workflows/allrounder/bin/allrounder.py doctor --root .
    ```
+
+## 6. Self-Explaining Guidance to the User
+After setup or init, summarize concisely:
+- **What Ran:** Which harness skills/commands were linked/updated or what project files + `ECOSYSTEM_TOOLS.md` were configured.
+- **Slash Commands & What Each Is For:**
+  - `/allrounder` — Run the full adaptive 9-phase workflow on a task.
+  - `/allrounder-init` — Scan workspace tools/token-savers and initialize project rules & ledger.
+  - `/allrounder-p1` .. `/allrounder-p9` — Run an individual phase step-by-step.
+  - `/allrounder-update` — Zero-clone monthly upstream check and SHA-256 delta update.
+- **Next Step (`Next ->`):** Run `/allrounder-init` (if workspace isn't initialized yet) or `/allrounder-p1` / `/allrounder` on your first task.

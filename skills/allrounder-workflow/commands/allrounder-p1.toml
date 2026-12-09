@@ -6,10 +6,11 @@ Invoke the allrounder-workflow skill at Phase 1: Substrate Readiness & Governanc
 Plain-English Purpose: Make sure the workspace is healthy, safe, and protected against token waste or accidental git leaks before reading code or making edits.
 
 Steps:
-1. Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or `scaffold` if bootstrapping a brand-new project).
+1. Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or installed `<skills_dir>/allrounder-workflow/bin/allrounder.py`; use `scaffold --dest <dir>` when bootstrapping a brand-new project).
 2. Confirm AGENTS.md is static and under 200 lines (preserving prompt cache) and CONTEXT_LEDGER.md has all 6 required state sections.
 3. Confirm .gitignore, .ignore, and .agentignore block temp_repos/, **/graphify-out/, lockfiles, binaries, and secrets.
 4. Confirm non-interactive shell settings (PAGER=cat, $TMPDIR instead of /tmp) and skip heavy SessionStart hooks in child subagents via session.parentID.
 
 Exit Gate: Report the doctor output and confirm all workspace hygiene checks pass before moving to Phase 2.
+User Narration: Explain Step 1 (why health check ran), recommend useful commands (/allrounder-init setup & tool scan, /allrounder-restructure tidy folders), and state Next -> Phase 2 (/allrounder-p2).
 """
