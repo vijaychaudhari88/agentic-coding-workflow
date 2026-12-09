@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -274,6 +275,26 @@ def _map_manifest_dest(
     return None
 
 
+def _default_pull_checkout(checkout_dir: Path) -> str:
+    """Fast-forward a symlinked plugin git checkout."""
+    top = subprocess.run(
+        ["git", "-C", str(checkout_dir), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    repo_dir = Path(top.stdout.strip()) if top.returncode == 0 and top.stdout.strip() else checkout_dir
+    res = subprocess.run(
+        ["git", "-C", str(repo_dir), "pull", "--ff-only"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or f"git pull --ff-only failed in {repo_dir}")
+    return res.stdout.strip() or "Already up to date."
+
+
 def run_self_update(
     *,
     targets: list[str],
@@ -282,7 +303,9 @@ def run_self_update(
     manifest_url: str = DEFAULT_MANIFEST_URL,
     dry_run: bool = False,
     prune: bool = False,
+    pull: bool = False,
     fetch_fn: Callable[[str], bytes] = _default_fetch_bytes,
+    pull_fn: Callable[[Path], str] = _default_pull_checkout,
 ) -> dict[str, Any]:
     """Delta-update installed harness plugins without cloning the full repository."""
     manifest = json.loads(fetch_fn(manifest_url).decode("utf-8"))
@@ -297,15 +320,25 @@ def run_self_update(
         skills_dest, cmds_dest, cmd_ext = target_paths(tgt, scope, project_dir)
         sample_link = skills_dest / "allrounder-workflow"
         if sample_link.is_symlink():
+            resolved_dir = sample_link.resolve().parents[1]
+            mode_label = "symlink"
+            note = f"Symlink install ({sample_link} -> {sample_link.resolve()}); pass --pull to fast-forward git checkout."
+            if pull and not dry_run:
+                pull_out = pull_fn(resolved_dir)
+                mode_label = "symlink+pull"
+                note = f"Pulled linked checkout ({resolved_dir}): {pull_out}"
+            elif pull and dry_run:
+                mode_label = "symlink+pull"
+                note = f"DRY-RUN pull linked checkout: {resolved_dir}"
             per_target.append(
                 {
                     "target": tgt,
-                    "mode": "symlink",
+                    "mode": mode_label,
                     "version": version,
                     "updated": [],
                     "unchanged": 0,
                     "pruned": [],
-                    "note": f"Symlink install ({sample_link} -> {sample_link.resolve()}); update the linked checkout directly.",
+                    "note": note,
                 }
             )
             continue
@@ -404,6 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--update", action="store_true", help="Delta-update installed plugins from release-manifest.json")
     parser.add_argument("--check", action="store_true", help="Check if plugin updates are available without writing files")
+    parser.add_argument("--pull", action="store_true", help="Fast-forward linked git checkouts during --update")
     parser.add_argument("--manifest-url", default=DEFAULT_MANIFEST_URL, help="Manifest JSON URL or local path")
     parser.add_argument("--prune", action="store_true", help="Remove orphaned files not in release manifest during --update")
     parser.add_argument("--build-manifest", action="store_true", help="Regenerate skills/release-manifest.json")
@@ -431,6 +465,7 @@ def main(argv: list[str] | None = None) -> int:
             manifest_url=args.manifest_url,
             dry_run=effective_dry_run,
             prune=args.prune,
+            pull=args.pull,
         )
         if args.json:
             print(json.dumps(result, indent=2))

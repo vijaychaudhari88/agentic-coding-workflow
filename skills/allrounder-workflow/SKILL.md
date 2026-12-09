@@ -49,4 +49,4 @@ Never leave the user guessing where the workflow is or which command to invoke. 
 3. **Result / Exit Gate:** Observed outcome of the step's checks or artifact.
 4. **Next Step (`Next ->`):** State the exact next phase/command in the active Lane and whether user input or approval is required before continuing.
 
-> **Standalone CLI Path Note:** When working in an external repository that does not contain `skills/allrounder-workflow/bin/allrounder.py`, invoke the installed copy under `<skills_dir>/allrounder-workflow/bin/allrounder.py` (and rely on `check-gate --root .` where repo-local `./skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger` is absent).
+> **Standalone CLI Path Note:** When working in an external repository that does not have a local `skills/` directory, invoke the user-scope or plugin-installed binary (`${CLAUDE_PLUGIN_ROOT:-~/.claude}/skills/allrounder-workflow/bin/allrounder.py`, `~/.gemini/skills/...`, or `~/.agent/skills/...`) and rely on `check-gate --root .`.

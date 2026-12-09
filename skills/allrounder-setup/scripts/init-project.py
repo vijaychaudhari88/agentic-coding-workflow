@@ -109,15 +109,17 @@ def _read_template(name: str, replacements: dict[str, str]) -> str:
     return text
 
 
-def _install_project_hooks(dest: Path, dry_run: bool) -> str:
-    """Safely wire check_careful.py, check_freeze.py, and session_start_map.py into .claude/settings.json."""
-    settings_path = dest / ".claude" / "settings.json"
-    hooks_dir = (Path(__file__).resolve().parent / "hooks").resolve()
-    careful_cmd = f"python3 \"{hooks_dir / 'check_careful.py'}\""
-    freeze_cmd = f"python3 \"{hooks_dir / 'check_freeze.py'}\""
-    session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\""
-
-    if settings_path.is_file():
+def _wire_hooks_json(
+    settings_path: Path,
+    pre_event: str,
+    careful_cmd: str,
+    freeze_cmd: str,
+    session_cmd: str,
+    dry_run: bool,
+) -> str:
+    """Safely merge PreTool/BeforeTool and SessionStart hooks into a JSON settings file."""
+    existed = settings_path.is_file()
+    if existed:
         try:
             data = json.loads(settings_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -126,7 +128,7 @@ def _install_project_hooks(dest: Path, dry_run: bool) -> str:
         data = {}
 
     hooks = data.setdefault("hooks", {})
-    pre_tool = hooks.setdefault("PreToolUse", [])
+    pre_tool = hooks.setdefault(pre_event, [])
     sess_start = hooks.setdefault("SessionStart", [])
 
     changed = False
@@ -145,7 +147,23 @@ def _install_project_hooks(dest: Path, dry_run: bool) -> str:
     if not dry_run:
         settings_path.parent.mkdir(parents=True, exist_ok=True)
         settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return "updated" if settings_path.is_file() else "created"
+    return "updated" if existed else "created"
+
+
+def _install_project_hooks(dest: Path, dry_run: bool) -> dict[str, str]:
+    """Wire runtime hooks into both .claude/settings.json and .gemini/settings.json."""
+    hooks_dir = (Path(__file__).resolve().parent / "hooks").resolve()
+    careful_cmd = f"python3 \"{hooks_dir / 'check_careful.py'}\""
+    freeze_cmd = f"python3 \"{hooks_dir / 'check_freeze.py'}\""
+    session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\""
+    return {
+        ".claude/settings.json": _wire_hooks_json(
+            dest / ".claude" / "settings.json", "PreToolUse", careful_cmd, freeze_cmd, session_cmd, dry_run
+        ),
+        ".gemini/settings.json": _wire_hooks_json(
+            dest / ".gemini" / "settings.json", "BeforeTool", careful_cmd, freeze_cmd, session_cmd, dry_run
+        ),
+    }
 
 
 def init_project(
@@ -336,13 +354,13 @@ def init_project(
                 harness_actions.append(inst.install_item(c, cmds_dest / c.name, mode, dry_run, False))
 
     if with_hooks:
-        hook_status = _install_project_hooks(dest, dry_run=dry_run)
-        if hook_status == "created":
-            created.append(".claude/settings.json")
-        elif hook_status == "updated":
-            updated.append(".claude/settings.json")
-        else:
-            unchanged.append(".claude/settings.json")
+        for rel_cfg, hook_status in _install_project_hooks(dest, dry_run=dry_run).items():
+            if hook_status == "created":
+                created.append(rel_cfg)
+            elif hook_status == "updated":
+                updated.append(rel_cfg)
+            else:
+                unchanged.append(rel_cfg)
 
     return {
         "project_dir": str(dest),

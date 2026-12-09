@@ -171,6 +171,8 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
                 '{"sources":[{"id":99,"adopted":[{"local_files":["skills/missing.md"]}]}]}',
                 encoding="utf-8",
             )
+            skill_wf = root / "skills" / "allrounder-workflow"
+            (skill_wf / "upstream-sources.json").write_text('{"sources":[]}', encoding="utf-8")
             gate = allrounder.run_check_gate(root)
             self.assertFalse(gate["passed"])
             joined = "\n".join(gate["errors"])
@@ -178,6 +180,7 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
             self.assertIn("missing /allrounder-demo", joined)
             self.assertIn("missing entry for skills/allrounder-workflow/commands/allrounder-demo.md", joined)
             self.assertIn("missing local_file skills/missing.md", joined)
+            self.assertIn("mirror drift: workflows/allrounder/upstream-sources.json != skills/allrounder-workflow/upstream-sources.json", joined)
 
 
 if __name__ == "__main__":

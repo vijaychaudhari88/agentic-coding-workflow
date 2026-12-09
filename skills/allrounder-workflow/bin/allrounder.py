@@ -555,6 +555,15 @@ def _audit_skill_pack_integrity(root: Path) -> list[str]:
                 ver = str(json.loads(mp.read_text(encoding="utf-8")).get("version", ""))
                 if expected_ver and ver != expected_ver:
                     errors.append(f"{mp.relative_to(root).as_posix()}: version '{ver}' != '{expected_ver}'")
+
+    mirror_pairs = (
+        ("workflows/allrounder/upstream-sources.json", "skills/allrounder-workflow/upstream-sources.json"),
+        ("workflows/allrounder/05-33-repo-inclusive-matrix.md", "skills/allrounder-workflow/references/05-source-provenance.md"),
+    )
+    for left_rel, right_rel in mirror_pairs:
+        lp, rp = root / left_rel, root / right_rel
+        if lp.is_file() and rp.is_file() and lp.read_bytes() != rp.read_bytes():
+            errors.append(f"mirror drift: {left_rel} != {right_rel}")
     return errors
 
 

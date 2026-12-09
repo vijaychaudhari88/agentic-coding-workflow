@@ -12,8 +12,8 @@ Check for changed files against [`vijaychaudhari88/allrounder-workflow-plugins`]
 # Preview changes without modifying disk
 python3 skills/allrounder-setup/scripts/install-allrounder.py --check --target auto --prune
 
-# Apply SHA-256 verified delta update
-python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target auto --prune
+# Apply SHA-256 verified delta update (copy installs) or --pull (symlink checkouts)
+python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target auto --prune --pull
 ```
 
 ## 2. For Plugin Maintainers · Zero-Clone Upstream Watch (Optional)

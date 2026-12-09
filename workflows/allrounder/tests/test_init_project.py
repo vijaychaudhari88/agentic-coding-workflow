@@ -164,14 +164,18 @@ class InitProjectTests(unittest.TestCase):
 
             res1 = self.mod.init_project(proj, with_hooks=True)
             self.assertIn(".claude/settings.json", res1["updated"])
+            self.assertIn(".gemini/settings.json", res1["created"])
             data = json.loads(settings.read_text(encoding="utf-8"))
             self.assertEqual(data["env"]["FOO"], "bar")
             self.assertIn("check_careful.py", json.dumps(data["hooks"]["PreToolUse"]))
             self.assertIn("check_freeze.py", json.dumps(data["hooks"]["PreToolUse"]))
             self.assertIn("session_start_map.py", json.dumps(data["hooks"]["SessionStart"]))
+            gdata = json.loads((proj / ".gemini" / "settings.json").read_text(encoding="utf-8"))
+            self.assertIn("check_careful.py", json.dumps(gdata["hooks"]["BeforeTool"]))
 
             res2 = self.mod.init_project(proj, with_hooks=True)
             self.assertIn(".claude/settings.json", res2["unchanged"])
+            self.assertIn(".gemini/settings.json", res2["unchanged"])
 
 
 if __name__ == "__main__":

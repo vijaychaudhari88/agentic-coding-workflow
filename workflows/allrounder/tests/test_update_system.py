@@ -267,6 +267,31 @@ class TestSelfUpdatePlaneB(unittest.TestCase):
         self.assertNotIn("workflows/allrounder/bin/allrounder.py", manifest["files"])
         (Path(tempfile.gettempdir()) / "allrounder-test-manifest.json").unlink(missing_ok=True)
 
+    def test_symlink_update_supports_pull_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "project"
+            checkout = root / "checkout"
+            wf_dir = checkout / "skills" / "allrounder-workflow"
+            wf_dir.mkdir(parents=True)
+            link_dest = proj / ".claude" / "skills" / "allrounder-workflow"
+            link_dest.parent.mkdir(parents=True)
+            link_dest.symlink_to(wf_dir, target_is_directory=True)
+
+            manifest_bytes = json.dumps({"version": "2.0.0", "raw_base_url": "", "files": {}}).encode("utf-8")
+            pulled_dirs: list[Path] = []
+            res = install_allrounder.run_self_update(
+                targets=["claude"],
+                scope="project",
+                project_dir=proj,
+                manifest_url="https://example.invalid/manifest.json",
+                pull=True,
+                fetch_fn=lambda _: manifest_bytes,
+                pull_fn=lambda p: (pulled_dirs.append(p) or "Already up to date."),
+            )
+            self.assertEqual(res["targets"][0]["mode"], "symlink+pull")
+            self.assertEqual(pulled_dirs, [checkout.resolve()])
+
 
 if __name__ == "__main__":
     unittest.main()
