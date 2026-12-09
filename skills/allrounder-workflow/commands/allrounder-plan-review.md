@@ -18,5 +18,5 @@ When reviewing a plan, spec, or diff, classify every revision note into one of f
 2. **Surface Round-Over-Round Plan Diff:** On revision rounds (`R >= 2`), show only what changed since the previous draft (`git diff` or delta summary) so reviewers do not re-read unchanged sections.
 3. **Apply & Re-Verify:** Apply accepted `STRIKE` and `REPLACE` edits cleanly, resolve open `COMMENT` items, then verify:
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```

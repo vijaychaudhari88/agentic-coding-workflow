@@ -10,4 +10,4 @@ Don't just promise "I'll remember next time"—turn lessons learned into automat
 ### Step-by-Step Instructions
 1. Review any bugs, rework, or review findings from the current task.
 2. Identify which ones could be caught automatically (via a linter rule, unit test, pre-commit hook, or `SKILL.md` check).
-3. Implement the smallest deterministic check (or document a `shortcut:` entry) and verify `./scripts/check-workspace.sh` passes.
+3. Implement the smallest deterministic check (or document a `shortcut:` entry) and verify `repo check script if present` passes.

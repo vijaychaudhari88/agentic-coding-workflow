@@ -6,7 +6,7 @@ Invoke the allrounder-workflow skill using diagnosing-superpowers (from obra/sup
 Plain-English Purpose: Debug skill discovery, frontmatter, symlink, or hook execution failures.
 
 Steps:
-1. Validate SKILL.md frontmatter and links (`python3 scripts/stub-audit.py --all --check-links`).
+1. Validate SKILL.md frontmatter and links (`python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .`).
 2. Check hook permissions/paths (.githooks/, .git/hooks/) and plugin manifests.
 3. Report the exact root cause and fix cleanly.
 """

@@ -4,10 +4,10 @@ prompt = """
 Run Allrounder's zero-clone two-plane update system:
 
 1. Plane A (Check upstream changes matching adopted mechanisms only):
-   python3 workflows/allrounder/bin/allrounder.py check-upstream --root . --force
+   python3 skills/allrounder-workflow/bin/allrounder.py check-upstream --root . --force
    Inspect workflows/allrounder/UPSTREAM_DIGEST.md. Only repos with changes touching adopted upstream_paths are flagged.
-   After applying and verifying any updates with ./scripts/check-workspace.sh, sync seen hashes:
-   python3 workflows/allrounder/bin/allrounder.py check-upstream --root . --force --sync-seen
+   After applying and verifying any updates with repo check script if present, sync seen hashes:
+   python3 skills/allrounder-workflow/bin/allrounder.py check-upstream --root . --force --sync-seen
 
 2. Plane B (Delta-update installed harness plugins without cloning the repo):
    python3 skills/allrounder-setup/scripts/install-allrounder.py --update --target auto

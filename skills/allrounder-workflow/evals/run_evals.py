@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BIN_DIR = ROOT / "workflows" / "allrounder" / "bin"
+BIN_DIR = ROOT / "skills" / "allrounder-workflow" / "bin"
 HOOKS_DIR = ROOT / "skills" / "allrounder-setup" / "scripts" / "hooks"
 CASES_PATH = Path(__file__).resolve().parent / "trigger-cases.json"
 
@@ -82,6 +82,22 @@ def main() -> int:
             failures.append("standalone doctor/scaffold check on external dir failed")
         else:
             passed += 1
+
+    # Verify no Markdown links inside skills/ point outside skills/ (100% self-contained)
+    import re
+    outside_refs: list[str] = []
+    for md in sorted(skills_dir.rglob("*.md")):
+        for m in re.finditer(r"\[[^\]]+\]\(([^)#\s]+)(?:#[^)]*)?\)", md.read_text(encoding="utf-8")):
+            href = m.group(1)
+            if href.startswith(("http://", "https://", "mailto:", "file://")):
+                continue
+            target = (md.parent / href).resolve()
+            if not target.exists() or not str(target).startswith(str(skills_dir.resolve())):
+                outside_refs.append(f"{md.relative_to(ROOT).as_posix()} -> {href}")
+    if outside_refs:
+        failures.append("self-contained link check failed: " + "; ".join(outside_refs[:5]))
+    else:
+        passed += 1
 
     total = passed + len(failures)
     if failures:

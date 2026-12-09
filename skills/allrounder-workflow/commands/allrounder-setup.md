@@ -25,5 +25,5 @@ Install or link the entire **Allrounder Modular Skill Pack** (all 9 phase skills
      ```bash
      python3 skills/allrounder-setup/scripts/install-allrounder.py --target <target> --scope project --project-dir <path>
      ```
-4. **Verify installation:** Run `python3 scripts/stub-audit.py --all --check-links` (in source repo) and `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or installed `<skills_dir>/allrounder-workflow/bin/allrounder.py`). Supports targets `antigravity`, `claude`, `codex`, `cursor`, `deepseek`, `devin`, `gemini`, `hermes`, `kimi`, `opencode`, `windsurf`, `all`.
+4. **Verify installation:** Run `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .` (in source repo) and `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .` (or installed `skills/allrounder-workflow/bin/allrounder.py`). Supports targets `antigravity`, `claude`, `codex`, `cursor`, `deepseek`, `devin`, `gemini`, `hermes`, `kimi`, `opencode`, `windsurf`, `all`.
 5. **`Next ->` Initialize your project directory:** Run `/allrounder-init` (scan installed token-savers & configure project rules/hooks) or `/allrounder` to start your first task.

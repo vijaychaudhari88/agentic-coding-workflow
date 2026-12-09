@@ -8,5 +8,5 @@ Plain-English Purpose: Turn repeated manual prompts or shell steps into a reusab
 Steps:
 1. Capture the repeated steps, inputs, outputs, and edge cases.
 2. Implement as a deterministic script, hook, or focused SKILL.md with zero stubs.
-3. Verify with `./scripts/check-workspace.sh` and tests.
+3. Verify with `repo check script if present` and tests.
 """

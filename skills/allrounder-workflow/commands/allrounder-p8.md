@@ -10,9 +10,9 @@ Run deterministic automated safety gates before anything can be considered done 
 ### Step-by-Step Instructions
 1. **Run the deterministic workspace & workflow gates:**
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```
-   *(If running inside this source repo, also run `./scripts/check-workspace.sh` and `python3 scripts/stub-audit.py --staged` when preparing a commit. In external projects, invoke `<skills_dir>/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger`.)*
+   *(If running inside this source repo, also run any repo check script if present and `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --check-diff` when preparing a commit. In external projects, invoke `skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger`.)*
 2. **Verify security, privacy, and supply-chain controls:**
    - **Secrets & PII:** Confirm no `.env` values, API keys, tokens, or PII exist in code, docs, or staged diffs (`staged-secret-scan`).
    - **Test integrity (`floor-guard`):** Confirm no assertions were deleted or skipped to fake a pass.
@@ -22,7 +22,7 @@ Run deterministic automated safety gates before anything can be considered done 
    - Confirm `temp_repos/`, `**/graphify-out/`, raw `graph.json` dumps, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
 
 ### Exit Gate (When Is Phase 8 Done?)
-`allrounder.py check-gate --root . --strict-ledger` (plus `./scripts/check-workspace.sh` in the source repo) prints `PASSED` with zero errors. Proceed to Phase 9 (`/allrounder-p9`).
+`allrounder.py check-gate --root . --strict-ledger` (plus any repo check script if present) prints `PASSED` with zero errors. Proceed to Phase 9 (`/allrounder-p9`).
 
 ### User Narration & Next Step
 Tell the user clearly:

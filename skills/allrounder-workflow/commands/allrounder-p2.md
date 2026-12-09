@@ -10,7 +10,7 @@ Avoid over-engineering simple tasks (and avoid under-planning risky ones). Pick 
 ### Step-by-Step Instructions
 1. **Classify the task into a Lane (`0–3`) and Target Profile (`A–H`):**
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py classify --task "<describe the user request>"
+   python3 skills/allrounder-workflow/bin/allrounder.py classify --task "<describe the user request>"
    ```
    - **Lanes:**
      - `Lane 0` — Quick fix / single script (`<=100` lines, `<3` files, clear goal). Skips Phases 3, 4, and 7.
@@ -21,12 +21,12 @@ Avoid over-engineering simple tasks (and avoid under-planning risky ones). Pick 
 2. **Check already-rejected ideas (`.out-of-scope/`):**
    - Look for `.out-of-scope/*.md` (if present) so you do not re-propose features or approaches that were already explicitly ruled out.
 3. **Locate before reading (Token-Economy Rule):**
-   - Search structural maps (`mapping-results/`, `graphify query`, or `rg --files`) first.
+   - Search structural maps (`docs/ / README.md`, `graphify query`, or `rg --files`) first.
    - Read only targeted line ranges (`<=200` lines per `read_file` call) or single markdown sections (`md-section`) instead of loading whole files.
    - Map dependencies/impact (`blast-radius`) and mark any unconfirmed guess with `[⚠️ UNVERIFIED]`.
 
 ### Exit Gate (When Is Phase 2 Done?)
-State the chosen **Lane (`0–3`)**, **Target Profile (`A–H`)**, **existing files/patterns to reuse**, and any **`[⚠️ UNVERIFIED]` assumptions**. *(Note: if outside the source repo, run `<skills_dir>/allrounder-workflow/bin/allrounder.py classify`.)*
+State the chosen **Lane (`0–3`)**, **Target Profile (`A–H`)**, **existing files/patterns to reuse**, and any **`[⚠️ UNVERIFIED]` assumptions**. *(Note: if outside the source repo, run `skills/allrounder-workflow/bin/allrounder.py classify`.)*
 
 ### User Narration & Next Step
 Tell the user clearly:

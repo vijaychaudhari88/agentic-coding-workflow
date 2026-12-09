@@ -12,7 +12,7 @@ Prevent building the wrong thing. Before writing production code on complex, amb
    - If requirements are unclear, ask **at most 2 concise rounds** of structured questions (`ask_question` / `to-questionnaire` / `grill-with-docs`).
    - Do not guess silently on major product, security, or architecture choices.
 2. **For Lane 2 (Major / Greenfield / High-Risk Software) — Lock a 1-page `SPEC.md`:**
-   - If no spec exists, write `SPEC.md` (use `workflows/allrounder/templates/SPEC.template.md`).
+   - If no spec exists, write `SPEC.md` (use `skills/allrounder-workflow/templates/SPEC.template.md`).
    - If modifying an existing spec, write a focused delta spec (`SPEC-<change>.md`) instead of overwriting unrelated history.
    - Include:
      - **Testable acceptance criteria** using `When/If <condition>, the system shall <behavior>` (`EARS` / `Given-When-Then`).

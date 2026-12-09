@@ -43,9 +43,9 @@ python3 skills/allrounder-setup/scripts/init-project.py --project-dir <path> [--
 - **Optional project harness install:** Pass `--target <harness|all>` to also link project-local skills and slash commands.
 
 ## 4. Zero-Clone Updates (`/allrounder-update`)
-- **Maintainer Monthly Upstream Watch (Plane A):** Probe `workflows/allrounder/upstream-sources.json` via `git ls-remote` / compare API without cloning; flag **only** upstream changes touching adopted `upstream_paths`:
+- **Maintainer Monthly Upstream Watch (Plane A):** Probe `skills/allrounder-workflow/upstream-sources.json` via `git ls-remote` / compare API without cloning; flag **only** upstream changes touching adopted `upstream_paths`:
   ```bash
-  python3 workflows/allrounder/bin/allrounder.py check-upstream --root . --force
+  python3 skills/allrounder-workflow/bin/allrounder.py check-upstream --root . --force
   ```
 - **User Harness Delta-Update (Plane B):** Download only SHA-256-changed skill/command files from `skills/release-manifest.json` (no repo clone needed):
   ```bash
@@ -55,11 +55,11 @@ python3 skills/allrounder-setup/scripts/init-project.py --project-dir <path> [--
 ## 5. Post-Install Verification
 1. Verify all modular skills and links pass:
    ```bash
-   python3 scripts/stub-audit.py --all --check-links
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .
    ```
 2. Run the workspace doctor check in the target project:
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py doctor --root .
+   python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .
    ```
 
 ## 6. Self-Explaining Guidance to the User

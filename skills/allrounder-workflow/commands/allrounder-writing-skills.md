@@ -10,4 +10,4 @@ Build new agent skills that actually work reliably across agents by testing them
 ### Step-by-Step Instructions
 1. Keep `SKILL.md` concise (`<500` lines), with valid AAIF frontmatter (`name` matching folder, space-separated `allowed-tools`).
 2. Write clear trigger descriptions, explicit anti-rationalization rules, and concrete examples.
-3. Validate with `python3 scripts/stub-audit.py --all --check-links` and `evals/cases/*.json` before shipping.
+3. Validate with `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .` and `evals/cases/*.json` before shipping.

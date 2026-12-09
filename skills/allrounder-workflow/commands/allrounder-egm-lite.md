@@ -10,4 +10,4 @@ Skip heavy spec/worktree ceremony for small, clear changes while still keeping e
 ### Step-by-Step Instructions
 1. Confirm the task qualifies for Lane `0` or `1` (`allrounder.py classify`).
 2. Write/run a targeted test or repro first, apply the smallest clean change, and run runtime checks.
-3. Run `allrounder.py check-gate --root . --strict-ledger` and `./scripts/check-workspace.sh` before finishing.
+3. Run `allrounder.py check-gate --root . --strict-ledger` and any repo check script if present before finishing.

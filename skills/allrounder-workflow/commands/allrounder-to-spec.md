@@ -8,6 +8,6 @@ Invoke the `allrounder-workflow` skill using **`to-spec`** (from `mattpocock/ski
 Turn scattered discussion or rough notes into a clear, testable 1-page specification.
 
 ### Step-by-Step Instructions
-1. Use `workflows/allrounder/templates/SPEC.template.md` (or write a delta `SPEC-<change>.md` if `SPEC.md` already exists).
+1. Use `skills/allrounder-workflow/templates/SPEC.template.md` (or write a delta `SPEC-<change>.md` if `SPEC.md` already exists).
 2. Write concrete `When/If -> The system shall` acceptance criteria, explicit `Non-Goals`, and target verification commands.
 3. Confirm approval with the user before moving to Phase 4/5.

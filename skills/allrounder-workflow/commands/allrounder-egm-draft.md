@@ -8,6 +8,6 @@ Invoke the `allrounder-workflow` skill using **`egm-draft`** (from `elephant-gol
 Write structured design docs or specs that honestly flag what is verified vs. what is still an assumption.
 
 ### Step-by-Step Instructions
-1. Draft the spec/design doc using `workflows/allrounder/templates/SPEC.template.md`.
+1. Draft the spec/design doc using `skills/allrounder-workflow/templates/SPEC.template.md`.
 2. Tag every unconfirmed fact with `[⚠️ UNVERIFIED]` and every user-accepted risk/assumption with `[⏳ ACK]`.
 3. Present the draft for review before moving to implementation.

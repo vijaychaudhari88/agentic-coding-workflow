@@ -10,11 +10,11 @@ Before reading lots of files or writing code, make sure your workspace is health
 ### Step-by-Step Instructions
 1. **Run the workspace doctor check:**
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py doctor --root .
+   python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .
    ```
-   *(If running from another project outside this repo, invoke the installed `<skills_dir>/allrounder-workflow/bin/allrounder.py doctor --root .`.)*
+   *(If running from another project outside this repo, invoke the installed `skills/allrounder-workflow/bin/allrounder.py doctor --root .`.)*
    - *What this checks:* Verifies that required workspace governance files, ignore rules, and tools exist.
-   - *If starting a brand-new project:* Run `python3 workflows/allrounder/bin/allrounder.py scaffold --dest <project-dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` to generate starter `AGENTS.md`, `CONTEXT_LEDGER.md`, and `SPEC.md` templates.
+   - *If starting a brand-new project:* Run `python3 skills/allrounder-workflow/bin/allrounder.py scaffold --dest <project-dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` to generate starter `AGENTS.md`, `CONTEXT_LEDGER.md`, and `SPEC.md` templates.
 2. **Verify agent instruction & state files:**
    - Confirm `AGENTS.md` (and `CLAUDE.md` if present) stays **static** during the session and **under `200` lines** (so the AI prompt cache is not invalidated).
    - Confirm `CONTEXT_LEDGER.md` exists with its **6 required sections** (`Modified Files`, `Active Modules`, `Active Errors`, `Architectural Invariants`, `Pending Tasks`, `Operational Constraints`).

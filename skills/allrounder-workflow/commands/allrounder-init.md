@@ -34,6 +34,6 @@ python3 skills/allrounder-setup/scripts/init-project.py --project-dir . [--profi
 ```
 
 ### Step 3 — Report & Verify
-- Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` (or installed `<skills_dir>/allrounder-workflow/bin/allrounder.py` in external repos).
+- Run `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .` (or installed `skills/allrounder-workflow/bin/allrounder.py` in external repos).
 - Report `ECOSYSTEM_TOOLS.md` findings (strict token-saving CLI/MCP/skills and phase-routed tools/skills) alongside `Created`, `Updated`, and `Unchanged` files, confirming existing user rules in `AGENTS.md` / `CLAUDE.md` / `.gitignore` were preserved.
 - **`Next ->`** Start working with `/allrounder` (end-to-end adaptive pipeline) or `/allrounder-p1` (health check), `/allrounder-restructure` (organize messy directories), or `/allrounder-p2` (task triage).

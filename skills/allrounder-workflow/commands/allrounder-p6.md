@@ -8,7 +8,7 @@ Invoke the `allrounder-workflow` skill at **Phase 6: Multi-Layer Target Verifica
 Unit tests alone are not enough—verify the software on the **actual target platform** it runs on (browser, Android device, macOS/Desktop app, Backend server, CLI script, or AI evaluation harness).
 
 ### Step-by-Step Instructions
-1. **Run the Target Profile (`A–H`) runtime oracle (`workflows/allrounder/03-target-profiles.md`):**
+1. **Run the Target Profile (`A–H`) runtime oracle (`skills/allrounder-workflow/references/03-target-profiles.md`):**
    - **A · Web / SaaS / PWA:** Typecheck + production build + browser accessibility tree (`Playwright` / `browser_mcp`) + console/network error check + permanent `.spec` test.
    - **B · Android:** `./gradlew` lint & unit tests + single-owner `adb` / UI-tree check + `AndroidManifest.xml` permission diff audit.
    - **C · macOS / Apple:** `swift test` / `xcodebuild` (or remote macOS runner when on Linux/Termux) + XCTest + entitlements audit.

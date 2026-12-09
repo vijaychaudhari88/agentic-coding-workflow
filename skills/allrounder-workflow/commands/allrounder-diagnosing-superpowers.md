@@ -8,6 +8,6 @@ Invoke the `allrounder-workflow` skill using **`diagnosing-superpowers`** (from 
 Quickly debug broken skill discovery, invalid frontmatter, symlink issues, or hook execution failures.
 
 ### Step-by-Step Instructions
-1. Check `SKILL.md` frontmatter syntax (`name`, `description`, `allowed-tools`) and file paths (`python3 scripts/stub-audit.py --all --check-links`).
+1. Check `SKILL.md` frontmatter syntax (`name`, `description`, `allowed-tools`) and file paths (`python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .`).
 2. Verify symlinks/permissions on `.githooks/` / `.git/hooks/pre-commit` and plugin manifests (`.antigravity-plugin/`, `.claude-plugin/`, `.gemini/`, etc.).
 3. Report the exact misconfiguration and fix it cleanly.

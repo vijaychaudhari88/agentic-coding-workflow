@@ -11,7 +11,7 @@ allowed-tools: read_file run_command
 Run this modular skill after Phase 1 to match workflow depth to task risk and prevent wasted file reads (`egm-lite`, `blast-radius`, `ketchup`).
 
 ## Checklist
-1. **Classify Lane & Profile:** Run `python3 workflows/allrounder/bin/allrounder.py classify --task "<summary>"`.
+1. **Classify Lane & Profile:** Run `python3 skills/allrounder-workflow/bin/allrounder.py classify --task "<summary>"`.
    - `Lane 0` (`<=100`L, `<3` files, clear) -> `P1, P2, P5, P6, P8, P9`.
    - `Lane 1` (standard feature/bug) -> `P1, P2, P5, P6, P7, P8, P9`.
    - `Lane 2` (major/greenfield/auth/payments/schema/ambiguous) -> `P1–P9`.

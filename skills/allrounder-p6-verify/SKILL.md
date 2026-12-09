@@ -8,7 +8,7 @@ allowed-tools: read_file run_command
 
 # Phase 6: Multi-Layer Target Verification & AI Evals (`L0–L3`)
 
-Use this modular skill to verify changes in the **real target runtime** (`workflows/allrounder/03-target-profiles.md`, `a11y`, `webperf`, `prove-it-works`).
+Use this modular skill to verify changes in the **real target runtime** (`skills/allrounder-workflow/references/03-target-profiles.md`, `a11y`, `webperf`, `prove-it-works`).
 
 ## Checklist
 1. **Run Target Profile (`A–H`) Oracle:**

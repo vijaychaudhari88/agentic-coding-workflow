@@ -6,7 +6,7 @@ Invoke the allrounder-workflow skill using finishing-a-development-branch (from 
 Plain-English Purpose: Wrap up a branch cleanly with verified tests and tidy git/worktree state.
 
 Steps:
-1. Run full tests and `./scripts/check-workspace.sh` after final edits.
+1. Run full tests and any repo check script if present after final edits.
 2. Check `git status` and verify .gitignore shields temp_repos/, **/graphify-out/, and secrets.
 3. Merge/PR/clean up temporary worktrees as approved and update CONTEXT_LEDGER.md.
 """

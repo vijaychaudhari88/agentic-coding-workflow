@@ -13,7 +13,7 @@ Break large features into clean, ordered pieces before editing files—and if mu
    - Break the approved spec into small, verifiable tasks (`to-tickets` / `domain-modeling`) with explicit dependencies (no circular dependencies).
    - Check module boundaries (`boundary-discipline`) and downstream impact (`blast-radius`).
 2. **Assign disjoint file ownership & isolate parallel work:**
-   - Give each parallel worker/subagent **disjoint write globs** (no two workers editing the same file simultaneously) and pass an explicit worker brief (`workflows/allrounder/templates/SUBAGENT_BRIEF.template.md`).
+   - Give each parallel worker/subagent **disjoint write globs** (no two workers editing the same file simultaneously) and pass an explicit worker brief (`skills/allrounder-workflow/templates/SUBAGENT_BRIEF.template.md`).
    - When running parallel branches, create isolated `git worktree` directories and verify `.gitignore` excludes worktree/scratch artifacts.
 3. **Anchor state & reset context before coding:**
    - Record the active plan and invariants in `CONTEXT_LEDGER.md`.

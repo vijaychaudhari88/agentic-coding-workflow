@@ -9,6 +9,6 @@ Steps:
 1. List pack contents: `python3 skills/allrounder-setup/scripts/install-allrounder.py --list`
 2. Preview safely: `python3 skills/allrounder-setup/scripts/install-allrounder.py --target <antigravity|claude|codex|cursor|gemini|opencode|windsurf|all> --dry-run`
 3. Install/link (`--scope user` or `--scope project --project-dir <path>`, `--mode symlink|copy`).
-4. Verify with `python3 scripts/stub-audit.py --all --check-links` and `python3 workflows/allrounder/bin/allrounder.py doctor --root .`.
+4. Verify with `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .` and `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .`.
 5. Next, run `/allrounder-init` (`python3 skills/allrounder-setup/scripts/init-project.py --project-dir .`) to create missing dirs/files and update existing AGENTS.md/CLAUDE.md/ignore files in your project.
 """

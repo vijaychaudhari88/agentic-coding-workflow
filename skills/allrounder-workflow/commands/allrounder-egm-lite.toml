@@ -8,5 +8,5 @@ Plain-English Purpose: Fast, lightweight workflow for small/clear tasks without 
 Steps:
 1. Confirm Lane 0 or 1 via `allrounder.py classify`.
 2. Write/run targeted test/repro, make smallest clean edit, and run runtime verification.
-3. Pass `allrounder.py check-gate --root . --strict-ledger` and `./scripts/check-workspace.sh`.
+3. Pass `allrounder.py check-gate --root . --strict-ledger` and any repo check script if present.
 """

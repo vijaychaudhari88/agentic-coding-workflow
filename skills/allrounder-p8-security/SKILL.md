@@ -1,6 +1,6 @@
 ---
 name: allrounder-p8-security
-description: Phase 8 (Security, Privacy, Egress Firewall & AI-BOM): Run check-gate, check-workspace.sh, secret/PII/injection/egress/floor-guard/skill_scanner checks, and verify ignore shields.
+description: Phase 8 (Security, Privacy, Egress Firewall & AI-BOM): Run check-gate, repo check script if present, secret/PII/injection/egress/floor-guard/skill_scanner checks, and verify ignore shields.
 license: MIT
 compatibility: Platform-independent AAIF Skill (Lanes 0-3)
 allowed-tools: read_file run_command
@@ -13,10 +13,10 @@ Use this modular skill before finalizing or committing any task (`check-careful`
 ## Checklist
 1. **Deterministic Gates:**
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
-   ./scripts/check-workspace.sh
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
+   repo check script if present
    ```
-   *(And `python3 scripts/stub-audit.py --staged` if preparing a commit.)*
+   *(And `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --check-diff` if preparing a commit.)*
 2. **Security, Privacy & Supply-Chain Controls:**
    - Zero leaked secrets, API keys, `.env` values, or PII in code/docs/diffs.
    - Zero deleted/weakened test assertions (`floor-guard`), prompt injections, or unauthorized network egress.
@@ -27,7 +27,7 @@ Use this modular skill before finalizing or committing any task (`check-careful`
 4. **Ignore Boundaries:** Confirm `temp_repos/`, `**/graphify-out/`, raw `graph.json`, and `_extract/` remain excluded by `.gitignore` and `.ignore`.
 
 ## Exit Gate
-`check-gate` and `./scripts/check-workspace.sh` pass with zero errors. Proceed to `allrounder-p9-release`.
+`check-gate` and any repo check script if present pass with zero errors. Proceed to `allrounder-p9-release`.
 
 ## User Narration & Commands
 Report security/secret/ignore/gate status cleanly (with redacted evidence), list useful commands (`/allrounder-appsec` defensive AppSec + 7-Question Gate audit, `/allrounder-constraints` validate boundary rules, `/allrounder-p8` re-run security & workspace gates), and state **`Next ->`** Phase 9 (`/allrounder-p9`).

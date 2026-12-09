@@ -17,5 +17,5 @@ Run a focused, low-noise security code review on `git diff` or the requested fil
 4. **Evidence Hygiene:** Redact any tokens, keys, cookies, or PII before reporting findings.
 5. **Verify Gates:** Run:
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```

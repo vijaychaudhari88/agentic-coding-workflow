@@ -8,5 +8,5 @@ Plain-English Purpose: Convert recurring mistakes or review catches into permane
 Steps:
 1. Review friction, bugs, or review findings from the task.
 2. Turn repeatable catches into deterministic lints, hooks, tests, or skill rules.
-3. Verify `./scripts/check-workspace.sh` passes.
+3. Verify `repo check script if present` passes.
 """

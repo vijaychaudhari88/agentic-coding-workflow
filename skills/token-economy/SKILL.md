@@ -14,13 +14,13 @@ Use this procedure on multi-turn coding or codebase-research tasks to cut total 
 
 ## 2. Locate Before Reading (Strict Token-Saver Priority)
 - If `ECOSYSTEM_TOOLS.md` exists (created by `init-project.py`), **strictly use every detected token-saving CLI/MCP/skill** before fallback tools (`rtk` for noisy shell commands, `graphify`/`jcodemunch` for code graphs/outlines, `qmd` for indexed notes, `agy-fast_fast` for batched searches/outlines/edits/checks, `rg` for targeted line lookup).
-- Query structural maps first (`mapping-results/`, `graphify query`, AST skeletons, or `rg --files` / symbol search).
+- Query structural maps first (`README.md`, `docs/`, `graphify query`, AST skeletons, `./scripts/md_section.py`, or `rg --files` / symbol search).
 - Read only targeted line ranges (`StartLine`/`EndLine`, `<= 200` lines per call) instead of loading entire large files.
 - Delegate multi-file noisy exploration or bulk image/log audits to isolated subagents returning concise `path:line` summaries.
 
 ## 3. Bound Terminal & Tool Output (No Destructive Truncation)
 - Let CLI filters (`rtk`) strip progress bars, ANSI codes, and passing-test noise while keeping failing stack traces.
-- For unfiltered commands, use `./scripts/bounded-exec.sh run` or `test` (head + tail + full raw log in `$TMPDIR`) so root causes are never truncated away.
+- For noisy unfiltered commands, keep output bounded (head + tail summary + full raw log saved in `$TMPDIR`) so root causes are never truncated away.
 - Prefer `git diff --stat` before inspecting targeted hunks.
 
 ## 4. Anchor State & Compact Early
@@ -29,7 +29,7 @@ Use this procedure on multi-turn coding or codebase-research tasks to cut total 
 
 ## 5. Enforce Quality Deterministically
 - Never allow token pressure to produce `TODO`/`FIXME` stubs, omitted imports, or weakened assertions.
-- Run `./scripts/check-workspace.sh` (or `python3 scripts/stub-audit.py`) before declaring a task complete.
+- Run `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger` (and any repo-local workspace check script if present) before declaring a task complete.
 
 ## 6. Opt-In Focus Mode (Human-Facing Output Economy, from `ayghri/i-have-adhd`)
 When the user invokes `/allrounder-focus-mode` (or requests concise/action-first output):

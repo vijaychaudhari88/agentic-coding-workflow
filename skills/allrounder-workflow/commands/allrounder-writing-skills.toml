@@ -8,5 +8,5 @@ Plain-English Purpose: Author and test new SKILL.md files with TDD discipline.
 Steps:
 1. Keep SKILL.md <500 lines with valid AAIF frontmatter (name == dir, space-separated allowed-tools).
 2. Include clear triggers, anti-rationalization rules, and concrete examples.
-3. Validate with `python3 scripts/stub-audit.py --all --check-links` and skill evals.
+3. Validate with `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root .` and skill evals.
 """

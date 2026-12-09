@@ -21,5 +21,5 @@ Use this command when onboarding an unstructured repository, chaotic docs folder
 3. **Propose Migration Map (Dry-Run):** Output a concise table of `Current Path -> Proposed ICM Path (Primitive)` and wait for user confirmation.
 4. **Execute & Verify:** Move files with `git mv` (preserving history), update broken links, and run:
    ```bash
-   python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger
+   python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger
    ```

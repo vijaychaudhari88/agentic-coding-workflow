@@ -4,5 +4,5 @@ Run a focused, read-only defensive AppSec audit (/allrounder-appsec):
 1. Read skills/allrounder-p8-security/references/appsec-audit-checklist.md.
 2. Inspect the target files or git diff (respecting .ignore and token-savers like rtk/agy-fast_fast) against Auth/IDOR/JWT, SSRF/Injection/Path-Traversal, XSS/CSRF/TOCTOU, and CI/CD & Cloud IAM checks.
 3. Filter every candidate finding through the 7-Question Validation Gate (exact file:line, untrusted reachability, missing mitigation, boundary crossed, realistic preconditions, concrete impact, in-scope) so zero speculative false positives are reported.
-4. Redact any PII, secrets, or tokens in evidence, then run `python3 workflows/allrounder/bin/allrounder.py check-gate --root . --strict-ledger`.
+4. Redact any PII, secrets, or tokens in evidence, then run `python3 skills/allrounder-workflow/bin/allrounder.py check-gate --root . --strict-ledger`.
 """

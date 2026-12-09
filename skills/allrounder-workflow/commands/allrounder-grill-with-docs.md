@@ -8,6 +8,6 @@ Invoke the `allrounder-workflow` skill using **`grill-with-docs`** (from `mattpo
 Challenge your own plan by checking it against the project's existing documentation, ADRs, and research before writing code.
 
 ### Step-by-Step Instructions
-1. Locate relevant docs (`docs/`, `mapping-results/`, `research-study/`, `CONTEXT_LEDGER.md`) using ranged reads.
+1. Locate relevant docs (`docs/`, `docs/ / README.md`, `research-study/`, `CONTEXT_LEDGER.md`) using ranged reads.
 2. Walk down the decision tree of the proposed design and verify every assumption against the docs (using subagents for fact-fetching if needed).
 3. Surface contradictions, missing edge cases, or `.out-of-scope/` conflicts and resolve them with the user.

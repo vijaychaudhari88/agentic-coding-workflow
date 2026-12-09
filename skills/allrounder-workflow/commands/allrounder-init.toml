@@ -14,5 +14,5 @@ Step 2 — Run Initializer with Flags:
 Run `python3 skills/allrounder-setup/scripts/init-project.py --project-dir . [--profile <p>] [--with-spec] [--target <t> --mode <symlink|copy>] [--dry-run]`
 
 Step 3 — Verify & Report:
-Run `python3 workflows/allrounder/bin/allrounder.py doctor --root .` and report Created, Updated, Unchanged files, and any warnings.
+Run `python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .` and report Created, Updated, Unchanged files, and any warnings.
 """
