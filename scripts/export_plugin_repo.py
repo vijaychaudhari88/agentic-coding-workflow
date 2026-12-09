@@ -220,6 +220,21 @@ def export_plugin_repo(source_root: Path, dest_dir: Path, target_repo: str = "vi
     ):
         _rewrite_repo_slug(dest_dir / rel_rewrite, target_repo)
 
+    # Point upstream-sources.json local_files inside exported plugin repo to bundled skills/ paths.
+    up_json = dest_dir / "skills" / "allrounder-workflow" / "upstream-sources.json"
+    if up_json.is_file():
+        utext = up_json.read_text(encoding="utf-8")
+        for old_p, new_p in (
+            ("workflows/allrounder/templates/", "skills/allrounder-workflow/templates/"),
+            ("workflows/allrounder/01-triage-and-lanes.md", "skills/allrounder-workflow/references/01-triage-and-lanes.md"),
+            ("workflows/allrounder/02-core-lifecycle-and-gates.md", "skills/allrounder-workflow/references/02-core-lifecycle-and-gates.md"),
+            ("workflows/allrounder/03-target-profiles.md", "skills/allrounder-workflow/references/03-target-profiles.md"),
+            ("workflows/allrounder/04-verification-security-and-token-economy.md", "skills/allrounder-workflow/references/04-verification-security-and-token-economy.md"),
+            ("workflows/allrounder/05-33-repo-inclusive-matrix.md", "skills/allrounder-workflow/references/05-source-provenance.md"),
+        ):
+            utext = utext.replace(old_p, new_p)
+        up_json.write_text(utext, encoding="utf-8")
+
     # Rebuild release-manifest.json inside exported root so SHA-256 + raw_base_url match cleanly.
     inst_path = dest_dir / "skills" / "allrounder-setup" / "scripts" / "install-allrounder.py"
     spec = importlib.util.spec_from_file_location("exported_installer", inst_path)
