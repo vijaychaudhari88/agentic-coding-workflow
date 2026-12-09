@@ -16,9 +16,11 @@ if str(SETUP_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SETUP_SCRIPTS_DIR))
 import scan_ecosystem
 
-SETUP_SCRIPTS_DIR = Path(__file__).resolve().parent
+SKILLS_ROOT = SETUP_SCRIPTS_DIR.parents[1]
 REPO_ROOT = SETUP_SCRIPTS_DIR.parents[2]
-TEMPLATES_DIR = REPO_ROOT / "workflows" / "allrounder" / "templates"
+_SKILL_TEMPLATES_DIR = SKILLS_ROOT / "allrounder-workflow" / "templates"
+_LEGACY_TEMPLATES_DIR = REPO_ROOT / "workflows" / "allrounder" / "templates"
+TEMPLATES_DIR = _SKILL_TEMPLATES_DIR if _SKILL_TEMPLATES_DIR.is_dir() else _LEGACY_TEMPLATES_DIR
 
 MD_START = "<!-- >>> allrounder-workflow >>> -->"
 MD_END = "<!-- <<< allrounder-workflow <<< -->"
@@ -102,7 +104,7 @@ def _render_ignore_block(kind: str) -> str:
 def _read_template(name: str, replacements: dict[str, str]) -> str:
     tpl = TEMPLATES_DIR / name
     if not tpl.is_file():
-        return ""
+        raise FileNotFoundError(f"Missing Allrounder template: {tpl}")
     text = tpl.read_text(encoding="utf-8")
     for k, v in replacements.items():
         text = text.replace(k, v)

@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -176,6 +177,28 @@ class InitProjectTests(unittest.TestCase):
             res2 = self.mod.init_project(proj, with_hooks=True)
             self.assertIn(".claude/settings.json", res2["unchanged"])
             self.assertIn(".gemini/settings.json", res2["unchanged"])
+
+    def test_standalone_installed_plugin_resolves_bundled_templates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            skills_dir = proj / ".agent" / "skills"
+            shutil.copytree(REPO_ROOT / "skills" / "allrounder-setup", skills_dir / "allrounder-setup")
+            shutil.copytree(
+                REPO_ROOT / "skills" / "allrounder-workflow" / "templates",
+                skills_dir / "allrounder-workflow" / "templates",
+            )
+            installed_init = skills_dir / "allrounder-setup" / "scripts" / "init-project.py"
+            spec = importlib.util.spec_from_file_location("installed_init_project", installed_init)
+            installed_mod = importlib.util.module_from_spec(spec)
+            assert spec is not None and spec.loader is not None
+            spec.loader.exec_module(installed_mod)
+
+            installed_mod.init_project(proj, with_spec=True)
+            ledger_text = (proj / "CONTEXT_LEDGER.md").read_text(encoding="utf-8")
+            spec_text = (proj / "SPEC.md").read_text(encoding="utf-8")
+            self.assertGreater(len(ledger_text), 100)
+            self.assertGreater(len(spec_text), 100)
+            self.assertIn("## 1. Problem & Success Outcome", spec_text)
 
 
 if __name__ == "__main__":
