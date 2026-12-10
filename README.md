@@ -15,6 +15,7 @@ An **agentic coding workflow research corpus and engineering workbench** combini
   4. [04 · Research Studies Synthesis](docs/04-research-studies-synthesis.md) — Integrated synthesis of both deep studies (`universal-agentic-sdlc-workflows` & `token-economy-optimization`).
   5. [05 · Anomalies, Gaps & Recommendations](docs/05-anomalies-gaps-and-recommendations.md) — Audited structural quirks, broken legacy links, stale counts, and safe next steps.
   6. [06 · Allrounder AI Agentic Coding Workflow Proposal](docs/06-allrounder-workflow-proposal.md) — Executive summary pointing to the runnable universal workflow suite.
+  7. [07 · Allrounder Workflow Hardening](docs/07-workflow-hardening.md) — Cross-cutting contracts (T1–T9 tasks, CUJs, traceability matrix, verification gates), profile naming consistency (A–H → web/android/macos/desktop/backend/script/ai/game), and Recall app integration validation.
 - **Universal Allrounder Workflow Suite:** [`workflows/allrounder/README.md`](workflows/allrounder/README.md) · [`skills/allrounder-workflow/SKILL.md`](skills/allrounder-workflow/SKILL.md) · [`workflows/allrounder/bin/allrounder.py`](workflows/allrounder/bin/allrounder.py) (`classify`, `doctor`, `scaffold`, `check-gate`).
 - **Agent Control Plane:** Read [`AGENTS.md`](AGENTS.md) (`<200` lines, symlinked from [`CLAUDE.md`](CLAUDE.md)) and [`CONTEXT_LEDGER.md`](CONTEXT_LEDGER.md) first; follow [`skills/token-economy/SKILL.md`](skills/token-economy/SKILL.md) and [`skills/allrounder-workflow/SKILL.md`](skills/allrounder-workflow/SKILL.md).
 - **Deep Research Studies:** [`research-study/README.md`](research-study/README.md)
@@ -60,6 +61,11 @@ python3 scripts/stub-audit.py --staged
 # Run Allrounder task router & completion gate
 python3 workflows/allrounder/bin/allrounder.py classify --task "<describe work>" --root .
 python3 -m unittest discover -s workflows/allrounder/tests -p 'test_*.py'
+
+# Verify Allrounder workflow against Recall app target project
+python3 workflows/allrounder/bin/allrounder.py doctor --root /path/to/recall-app
+python3 workflows/allrounder/bin/allrounder.py prove-run --root /path/to/recall-app -- node node_modules/.bin/vitest run
+python3 workflows/allrounder/bin/allrounder.py check-gate --root /path/to/recall-app --artifact --legacy-ledger
 
 # Query a per-repo AST graph without loading raw graph.json into context
 graphify query "<question>" --graph graphify-results/small/aider/graphify-out/graph.json
