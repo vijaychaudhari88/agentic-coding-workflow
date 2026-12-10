@@ -7,13 +7,15 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 SKILL_ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +24,9 @@ COMMANDS_DIR = SKILL_ROOT / "allrounder-workflow" / "commands"
 DEFAULT_MANIFEST_URL = (
     "https://raw.githubusercontent.com/vijaychaudhari88/allrounder-workflow-plugins/main/skills/release-manifest.json"
 )
+# Pack-relative skill references (`skills/allrounder-*`, `skills/token-economy`) that are not
+# already part of another path such as `~/.gemini/skills/...` or `.opencode/skills/...`.
+_PACK_SKILL_REF = re.compile(rb"(?<![\w.~/-])skills/(?=(?:allrounder-[\w-]+|token-economy)/)")
 
 
 def discover_skills() -> list[Path]:
@@ -80,10 +85,32 @@ def target_paths(target: str, scope: str, project_dir: Path) -> tuple[Path, Path
 
 
 def _adapt_doc_bytes(data: bytes, rel_name: str, skills_rel: str) -> bytes:
-    """Rewrite `skills/allrounder-workflow/` references in copied docs to the target skills dir."""
+    """Rewrite pack-relative `skills/<skill>/` references to the installed skills dir."""
     if not skills_rel or skills_rel == "skills" or not rel_name.endswith((".md", ".toml")):
         return data
-    return data.replace(b"skills/allrounder-workflow/", f"{skills_rel}/allrounder-workflow/".encode("utf-8"))
+    return _PACK_SKILL_REF.sub(skills_rel.encode("utf-8") + b"/", data)
+
+
+def _skills_rel_for_docs(skills_dest: Path, project_dir: Path) -> str:
+    """Return a relative or ~-relative display path for the installed skills directory."""
+    resolved = skills_dest.resolve()
+    try:
+        return resolved.relative_to(project_dir.resolve()).as_posix()
+    except ValueError:
+        pass
+    try:
+        return "~/" + resolved.relative_to(Path.home().resolve()).as_posix()
+    except ValueError:
+        return os.path.relpath(resolved, project_dir.resolve()).replace(os.sep, "/")
+
+
+def _is_within(path: Path, base: Path) -> bool:
+    """True when `path` resolves inside `base` (symlinks included)."""
+    try:
+        path.resolve().relative_to(base.resolve())
+        return True
+    except ValueError:
+        return False
 
 
 def _adapt_installed_tree(dst: Path, skills_rel: str) -> None:
@@ -97,6 +124,19 @@ def _adapt_installed_tree(dst: Path, skills_rel: str) -> None:
             adapted = _adapt_doc_bytes(raw, fp.name, skills_rel)
             if adapted != raw:
                 fp.write_bytes(adapted)
+
+
+def _is_build_artifact(path: Path) -> bool:
+    return "__pycache__" in path.parts or path.suffix == ".pyc"
+
+
+def _link_or_materialize(src: Path, dst: Path, skills_rel: str) -> None:
+    """Materialize adapted docs (`.md`/`.toml`), symlink every other file."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if src.suffix in {".md", ".toml"}:
+        dst.write_bytes(_adapt_doc_bytes(src.read_bytes(), src.name, skills_rel))
+    else:
+        dst.symlink_to(src)
 
 
 def install_item(src: Path, dst: Path, mode: str, dry_run: bool, force: bool, skills_rel: str = "skills") -> str:
@@ -113,9 +153,20 @@ def install_item(src: Path, dst: Path, mode: str, dry_run: bool, force: bool, sk
         return f"DRY-RUN ({mode}): {dst} <- {src}"
     dst.parent.mkdir(parents=True, exist_ok=True)
     if mode == "symlink":
-        dst.symlink_to(src, target_is_directory=src.is_dir())
+        if src.is_dir():
+            dst.mkdir(parents=True, exist_ok=True)
+            for child in sorted(src.rglob("*")):
+                if _is_build_artifact(child):
+                    continue
+                target = dst / child.relative_to(src)
+                if child.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
+                else:
+                    _link_or_materialize(child, target, skills_rel)
+        else:
+            _link_or_materialize(src, dst, skills_rel)
     elif src.is_dir():
-        shutil.copytree(src, dst)
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         _adapt_installed_tree(dst, skills_rel)
     else:
         shutil.copy2(src, dst)
@@ -136,8 +187,8 @@ def uninstall_item(dst: Path, dry_run: bool) -> str:
     return f"REMOVED: {dst}"
 
 
-def detect_harness(project_dir: Path | None = None, env: Mapping[str, str] | None = None) -> str:
-    """Auto-detect active agentic harness from environment variables and config dirs."""
+def detect_harness(project_dir: Path | None = None, env: Mapping[str, str] | None = None) -> str | None:
+    """Auto-detect active agentic harness from environment variables and config dirs (None if unknown)."""
     environ = env if env is not None else os.environ
     env_checks = [
         ("antigravity", ("ANTIGRAVITY_CLI", "ANTIGRAVITY_SESSION", "ANTIGRAVITY_HOST")),
@@ -191,7 +242,7 @@ def detect_harness(project_dir: Path | None = None, env: Mapping[str, str] | Non
     for name, path in home_markers:
         if path.is_dir():
             return name
-    return "antigravity"
+    return None
 
 
 def _sha256_bytes(raw: bytes) -> str:
@@ -263,14 +314,24 @@ def build_release_manifest(repo_root: Path | None = None, output_path: Path | No
 
 
 def _default_fetch_bytes(url: str, timeout: int = 15) -> bytes:
-    if url.startswith("file://"):
-        return Path(url[7:]).read_bytes()
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == "file":
+        return Path(urllib.request.url2pathname(parsed.path)).read_bytes()
+    if parsed.scheme in ("http", "https"):
+        req = urllib.request.Request(url, headers={"User-Agent": "allrounder-updater/1.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read()
     candidate = Path(url)
     if candidate.is_file():
         return candidate.read_bytes()
-    req = urllib.request.Request(url, headers={"User-Agent": "allrounder-updater/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    raise FileNotFoundError(f"Manifest source not found: {url} (expected an http(s) URL or an existing local file)")
+
+
+def _check_manifest_rel(rel_path: str) -> None:
+    """Reject absolute, parent-traversing or platform-ambiguous manifest paths."""
+    pure = PurePosixPath(rel_path)
+    if not rel_path or pure.is_absolute() or ".." in pure.parts or "\\" in rel_path:
+        raise ValueError(f"Unsafe path in release manifest: {rel_path!r}")
 
 
 def _map_manifest_dest(
@@ -280,21 +341,41 @@ def _map_manifest_dest(
     cmd_ext: str,
 ) -> Path | None:
     """Map a release-manifest relative path to an installed harness file path."""
+    _check_manifest_rel(rel_path)
     if rel_path.startswith("skills/allrounder-workflow/commands/"):
         name = Path(rel_path).name
         if name == "README.md" or not name.endswith(cmd_ext):
             return None
-        return cmds_dest / name
+        dest = cmds_dest / name
+    elif rel_path.startswith("skills/"):
+        dest = skills_dest / rel_path[len("skills/"):]
+    elif rel_path.startswith("workflows/allrounder/bin/"):
+        dest = skills_dest / "allrounder-workflow" / "bin" / Path(rel_path).name
+    elif rel_path.startswith("workflows/allrounder/templates/"):
+        dest = skills_dest / "allrounder-workflow" / "templates" / Path(rel_path).name
+    elif rel_path == "workflows/allrounder/upstream-sources.json":
+        dest = skills_dest / "allrounder-workflow" / "upstream-sources.json"
+    else:
+        return None
+    if not (_is_within(dest, skills_dest) or _is_within(dest, cmds_dest)):
+        raise ValueError(f"Manifest path escapes install directories: {rel_path!r} -> {dest}")
+    return dest
+
+
+def _manifest_dest_candidates(
+    rel_path: str,
+    skills_dest: Path,
+    cmds_dest: Path,
+    cmd_ext: str,
+) -> list[Path]:
+    """Return every installed path a manifest entry may occupy (commands are copied twice)."""
+    primary = _map_manifest_dest(rel_path, skills_dest, cmds_dest, cmd_ext)
+    candidates = [primary] if primary is not None else []
     if rel_path.startswith("skills/"):
-        sub = rel_path[len("skills/"):]
-        return skills_dest / sub
-    if rel_path.startswith("workflows/allrounder/bin/"):
-        return skills_dest / "allrounder-workflow" / "bin" / Path(rel_path).name
-    if rel_path.startswith("workflows/allrounder/templates/"):
-        return skills_dest / "allrounder-workflow" / "templates" / Path(rel_path).name
-    if rel_path == "workflows/allrounder/upstream-sources.json":
-        return skills_dest / "allrounder-workflow" / "upstream-sources.json"
-    return None
+        aux = skills_dest / rel_path[len("skills/"):]
+        if aux not in candidates:
+            candidates.append(aux)
+    return candidates
 
 
 def _default_pull_checkout(checkout_dir: Path) -> str:
@@ -340,15 +421,16 @@ def run_self_update(
 
     for tgt in targets:
         skills_dest, cmds_dest, cmd_ext = target_paths(tgt, scope, project_dir)
-        try:
-            skills_rel = skills_dest.resolve().relative_to(project_dir.resolve()).as_posix()
-        except ValueError:
-            skills_rel = str(skills_dest)
+        skills_rel = _skills_rel_for_docs(skills_dest, project_dir)
         sample_link = skills_dest / "allrounder-workflow"
-        if sample_link.is_symlink():
-            resolved_dir = sample_link.resolve().parents[1]
+        code_probe = sample_link / "bin" / "allrounder.py"
+        if sample_link.is_symlink() or code_probe.is_symlink():
+            if sample_link.is_symlink():
+                resolved_dir = sample_link.resolve().parents[1]
+            else:
+                resolved_dir = code_probe.resolve().parents[3]
             mode_label = "symlink"
-            note = f"Symlink install ({sample_link} -> {sample_link.resolve()}); pass --pull to fast-forward git checkout."
+            note = f"Symlink install ({sample_link}); pass --pull to fast-forward git checkout."
             if pull and not dry_run:
                 pull_out = pull_fn(resolved_dir)
                 mode_label = "symlink+pull"
@@ -376,51 +458,62 @@ def run_self_update(
         pending_writes: list[tuple[Path, bytes, str]] = []
 
         for rel_path, meta in remote_files.items():
-            dest = _map_manifest_dest(rel_path, skills_dest, cmds_dest, cmd_ext)
-            if dest is None:
+            dests = _manifest_dest_candidates(rel_path, skills_dest, cmds_dest, cmd_ext)
+            if not dests:
                 continue
-            expected_dests.add(dest.resolve() if dest.exists() else dest)
+            expected_dests.update(p.resolve() for p in dests)
             expected_sha = meta["sha256"]
-            if dest.is_file():
-                local_bytes = dest.read_bytes()
-                norm_bytes = (
-                    local_bytes.replace(f"{skills_rel}/allrounder-workflow/".encode("utf-8"), b"skills/allrounder-workflow/")
-                    if skills_rel != "skills" and dest.suffix in {".md", ".toml"}
-                    else local_bytes
-                )
-                if _sha256_bytes(local_bytes) == expected_sha or _sha256_bytes(norm_bytes) == expected_sha:
-                    unchanged += 1
-                    continue
-
-            file_url = f"{raw_base}/{rel_path}"
-            if dry_run:
+            existing_dests = [p for p in dests if p.is_file()]
+            if existing_dests and all(_sha256_bytes(p.read_bytes()) == expected_sha for p in existing_dests):
+                unchanged += 1
+                continue
+            if dry_run and not existing_dests:
                 updated.append(rel_path)
                 continue
-            payload = fetch_fn(file_url)
+
+            payload = fetch_fn(f"{raw_base}/{rel_path}")
             actual_sha = _sha256_bytes(payload)
             if actual_sha != expected_sha:
                 raise ValueError(f"SHA-256 mismatch for {rel_path}: expected {expected_sha}, got {actual_sha}")
-            pending_writes.append((dest, _adapt_doc_bytes(payload, rel_path, skills_rel), rel_path))
+            adapted = _adapt_doc_bytes(payload, rel_path, skills_rel)
+            stale_dests = [p for p in existing_dests if p.read_bytes() != adapted]
+            if existing_dests and not stale_dests:
+                unchanged += 1
+                continue
+            if dry_run:
+                updated.append(rel_path)
+                continue
+            write_dests = stale_dests or [dests[0]]
+            if dests[0] not in write_dests and not dests[0].is_file():
+                write_dests.insert(0, dests[0])
+            pending_writes.extend((dest, adapted, rel_path) for dest in write_dests)
 
         for dest, payload, rel_path in pending_writes:
+            if not (_is_within(dest, skills_dest) or _is_within(dest, cmds_dest)):
+                raise ValueError(f"Refusing to write outside install directories: {dest}")
             if dest.is_file():
                 bak = backup_root / tgt / rel_path
                 bak.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dest, bak)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(payload)
-            updated.append(rel_path)
+        updated.extend(dict.fromkeys(rel_path for _dest, _payload, rel_path in pending_writes))
 
         if prune:
             if skills_dest.is_dir():
                 for skill_dir in skills_dest.iterdir():
                     if not (skill_dir.is_dir() and (skill_dir.name.startswith("allrounder-") or skill_dir.name == "token-economy")):
                         continue
+                    if skill_dir.is_symlink() or not _is_within(skill_dir, skills_dest):
+                        continue
                     for existing in sorted(skill_dir.rglob("*")):
-                        if existing.is_file() and existing.name != ".allrounder-version" and existing.resolve() not in expected_dests:
-                            pruned.append(str(existing))
-                            if not dry_run:
-                                existing.unlink()
+                        if not existing.is_file() or existing.name == ".allrounder-version" or existing.resolve() in expected_dests:
+                            continue
+                        if not _is_within(existing.parent, skills_dest):
+                            continue
+                        pruned.append(str(existing))
+                        if not dry_run:
+                            existing.unlink()
             if cmds_dest.is_dir():
                 for existing_cmd in sorted(cmds_dest.glob(f"allrounder*{cmd_ext}")):
                     if existing_cmd.is_file() and existing_cmd.resolve() not in expected_dests:
@@ -486,20 +579,33 @@ def main(argv: list[str] | None = None) -> int:
             print(f"BUILT: {SKILL_ROOT / 'release-manifest.json'} ({manifest['file_count']} files, v{manifest['version']})")
         return 0
 
-    resolved_target = detect_harness(args.project_dir.resolve()) if args.target == "auto" else args.target
+    if args.target == "auto":
+        resolved_target = detect_harness(args.project_dir.resolve())
+        if resolved_target is None:
+            print(
+                "ERROR: no agent harness detected; pass --target explicitly (e.g. --target claude).",
+                file=sys.stderr,
+            )
+            return 2
+    else:
+        resolved_target = args.target
     selected = targets_list if resolved_target == "all" else [resolved_target]
 
     if args.update or args.check:
         effective_dry_run = args.dry_run or args.check
-        result = run_self_update(
-            targets=selected,
-            scope=args.scope,
-            project_dir=args.project_dir.resolve(),
-            manifest_url=args.manifest_url,
-            dry_run=effective_dry_run,
-            prune=args.prune,
-            pull=args.pull,
-        )
+        try:
+            result = run_self_update(
+                targets=selected,
+                scope=args.scope,
+                project_dir=args.project_dir.resolve(),
+                manifest_url=args.manifest_url,
+                dry_run=effective_dry_run,
+                prune=args.prune,
+                pull=args.pull,
+            )
+        except ValueError as exc:
+            print(f"ERROR: update failed: {exc}", file=sys.stderr)
+            return 2
         if args.json:
             print(json.dumps(result, indent=2))
         else:
@@ -510,6 +616,9 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {t['note']}")
                 else:
                     print(f"  Updated: {len(t['updated'])} file(s), Unchanged (skipped): {t['unchanged']}, Pruned: {len(t['pruned'])}")
+        if args.check:
+            pending = any(t.get("updated") or t.get("pruned") for t in result["targets"])
+            return 1 if pending else 0
         return 0
 
     skills = discover_skills()
@@ -524,10 +633,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for tgt in selected:
         skills_dest, cmds_dest, cmd_ext = target_paths(tgt, args.scope, args.project_dir.resolve())
-        try:
-            skills_rel = skills_dest.resolve().relative_to(args.project_dir.resolve()).as_posix()
-        except ValueError:
-            skills_rel = str(skills_dest)
+        skills_rel = _skills_rel_for_docs(skills_dest, args.project_dir.resolve())
         cmds = discover_commands(cmd_ext)
         print(f"=== Target: {tgt} ({args.scope}) ===")
         for s in skills:

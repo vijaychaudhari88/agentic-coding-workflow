@@ -49,6 +49,7 @@ def build_session_map(root: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
     root = Path(argv[0]).resolve() if argv else Path.cwd().resolve()
     stdin_raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
     if _is_child_subagent(stdin_raw):

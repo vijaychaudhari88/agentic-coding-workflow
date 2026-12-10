@@ -9,6 +9,7 @@ tools into appropriate Allrounder phases (P1-P9).
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any, Callable
@@ -149,11 +150,16 @@ def _parse_skill_frontmatter(skill_md: Path) -> tuple[str, str]:
     return name, desc
 
 
+def _keyword_hit(blob: str, keyword: str) -> bool:
+    """Match a keyword only at a word start so e.g. 'ast' does not hit 'fast'."""
+    return re.search(rf"(?<![a-z0-9]){re.escape(keyword)}", blob) is not None
+
+
 def _classify_skill(name: str, description: str) -> dict[str, Any]:
     """Classify an external skill into Allrounder phases and token-saving role."""
     blob = f"{name} {description}".lower()
     is_research_only = "deep web research" in blob or "last30days" in name.lower()
-    is_token = (not is_research_only) and any(kw in blob for kw in TOKEN_SKILL_KEYWORDS)
+    is_token = (not is_research_only) and any(_keyword_hit(blob, kw) for kw in TOKEN_SKILL_KEYWORDS)
     phases: list[str] = []
     if is_token:
         phases.extend(["P1", "P2", "P5"])
@@ -272,20 +278,23 @@ def scan_cli_tools(
     return sorted(detected, key=lambda x: (not x["token_saving"], x["name"]))
 
 
-def _extract_mcp_names_from_json(cfg_path: Path) -> list[str]:
-    """Read MCP server keys from a config JSON safely without reading secret values."""
+def _extract_mcp_names_from_json(cfg_path: Path) -> list[str] | None:
+    """Read MCP server keys from a config JSON safely; None when absent or unparsable."""
     if not cfg_path.is_file():
-        return []
+        return None
     try:
         data = json.loads(cfg_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return []
+        return None
     if not isinstance(data, dict):
-        return []
+        return None
     names: list[str] = []
     for key in ("mcpServers", "mcp"):
         block = data.get(key)
         if isinstance(block, dict):
+            nested = block.get("servers")
+            if isinstance(nested, dict):
+                block = nested
             names.extend(str(k) for k in block.keys())
     return names
 
@@ -302,6 +311,7 @@ def scan_mcp_servers(project_dir: Path, *, home: Path | None = None) -> list[dic
         ("user", user_home / ".claude.json"),
         ("user", user_home / ".gemini" / "config" / "mcp_config.json"),
         ("user", user_home / ".gemini" / "antigravity" / "mcp_config.json"),
+        ("user", user_home / ".gemini" / "antigravity-cli" / "mcp_config.json"),
         ("user", user_home / ".config" / "opencode" / "opencode.json"),
     ]
     mcp_dirs = [
@@ -312,13 +322,17 @@ def scan_mcp_servers(project_dir: Path, *, home: Path | None = None) -> list[dic
     found: dict[str, dict[str, Any]] = {}
     discovered: list[tuple[str, str]] = []
     for scope, cfg in json_sources:
-        for srv in _extract_mcp_names_from_json(cfg):
+        for srv in _extract_mcp_names_from_json(cfg) or []:
             discovered.append((scope, srv))
     for scope, d in mcp_dirs:
-        if d.is_dir():
-            for child in sorted(d.iterdir()):
-                if child.is_dir():
-                    discovered.append((scope, child.name))
+        if not d.is_dir():
+            continue
+        configured = _extract_mcp_names_from_json(d.parent / "mcp_config.json")
+        for child in sorted(d.iterdir()):
+            # Fall back to the schema directory only when the config is absent/unparsable;
+            # a valid config listing no servers means nothing is configured.
+            if child.is_dir() and (configured is None or child.name in configured):
+                discovered.append((scope, child.name))
 
     for scope, srv in discovered:
         if srv in found:

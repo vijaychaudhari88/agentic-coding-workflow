@@ -27,6 +27,28 @@ MD_END = "<!-- <<< allrounder-workflow <<< -->"
 HASH_START = "# >>> allrounder-workflow >>>"
 HASH_END = "# <<< allrounder-workflow <<<"
 
+PROFILE_ALIASES = {"scripts": "script"}
+# Mirrors install-allrounder.py's supported harnesses (its --target list / target_paths mapping).
+HARNESS_TARGETS = (
+    "antigravity",
+    "claude",
+    "codex",
+    "cursor",
+    "deepseek",
+    "devin",
+    "gemini",
+    "hermes",
+    "kimi",
+    "opencode",
+    "windsurf",
+)
+HOOK_TARGETS = ("claude", "gemini")
+
+
+def _normalize_profile(profile: str) -> str:
+    """Map accepted profile aliases onto the canonical Allrounder profile ids."""
+    return PROFILE_ALIASES.get(profile, profile)
+
 
 def _load_install_module():
     spec = importlib.util.spec_from_file_location("install_allrounder", SETUP_SCRIPTS_DIR / "install-allrounder.py")
@@ -34,6 +56,19 @@ def _load_install_module():
     assert spec.loader is not None
     spec.loader.exec_module(mod)
     return mod
+
+
+def _load_profiles() -> dict[str, dict[str, Any]]:
+    """Load the canonical PROFILES table from the Allrounder CLI."""
+    bin_path = SKILLS_ROOT / "allrounder-workflow" / "bin" / "allrounder.py"
+    if not bin_path.is_file():
+        return {}
+    spec = importlib.util.spec_from_file_location("allrounder_profiles", bin_path)
+    if spec is None or spec.loader is None:
+        return {}
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.PROFILES
 
 
 def detect_profile(dest: Path) -> str:
@@ -47,28 +82,45 @@ def detect_profile(dest: Path) -> str:
     if (dest / "pyproject.toml").exists() or (dest / "go.mod").exists() or (dest / "Cargo.toml").exists():
         return "backend"
     if list(dest.glob("*.sh")):
-        return "scripts"
+        return "script"
     return "custom"
 
 
 def _upsert_managed_block(existing: str, block: str, start_marker: str, end_marker: str) -> tuple[str, str]:
-    """Insert or replace a managed marker block cleanly. Returns (new_text, status)."""
+    """Insert or replace a managed marker block cleanly. Returns (new_text, status).
+
+    An unclosed start marker or inverted markers are left untouched with status
+    'skipped' so user content is never discarded; an orphan end marker is
+    replaced in place by a complete block, preserving text on both sides.
+    """
     wrapped = f"{start_marker}\n{block.strip()}\n{end_marker}\n"
-    if start_marker in existing and end_marker in existing:
-        before, rest = existing.split(start_marker, 1)
-        _, after = rest.split(end_marker, 1)
-        after_clean = after.lstrip("\r\n")
+    start_idx = existing.find(start_marker)
+    end_idx = existing.find(end_marker)
+
+    def compose(before: str, after: str) -> str:
         updated = before.rstrip("\r\n")
         if updated:
             updated += "\n\n"
         updated += wrapped
+        after_clean = after.lstrip("\r\n")
         if after_clean:
             updated += "\n" + after_clean
-        return updated, ("unchanged" if updated == existing else "updated")
+        return updated
 
-    base = existing.rstrip("\r\n")
-    updated = f"{base}\n\n{wrapped}" if base else wrapped
-    return updated, "updated"
+    if start_idx != -1 and end_idx != -1 and start_idx < end_idx:
+        updated = compose(existing[:start_idx], existing[end_idx + len(end_marker):])
+    elif start_idx != -1 and end_idx != -1:
+        # Inverted markers: leave the file untouched instead of guessing which text is managed.
+        return existing, "skipped"
+    elif start_idx != -1:
+        # Unclosed start marker: the managed region is unknown, so never delete the tail.
+        return existing, "skipped"
+    elif end_idx != -1:
+        # Orphan end marker: replace it in place with a complete block.
+        updated = compose(existing[:end_idx], existing[end_idx + len(end_marker):])
+    else:
+        updated = compose(existing, "")
+    return updated, ("unchanged" if updated == existing else "updated")
 
 
 def _render_agent_block(profile: str, ecosystem: dict[str, Any] | None = None) -> str:
@@ -120,20 +172,32 @@ def _wire_hooks_json(
     dry_run: bool,
     shell_matcher: str = "Bash",
     edit_matcher: str = "Edit|Write",
+    warnings: list[str] | None = None,
 ) -> str:
     """Safely merge PreTool/BeforeTool and SessionStart hooks into a JSON settings file."""
     existed = settings_path.is_file()
+    data: dict[str, Any] = {}
     if existed:
+        raw = settings_path.read_text(encoding="utf-8")
         try:
-            data = json.loads(settings_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            data = {}
-    else:
-        data = {}
+            parsed = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            if warnings is not None:
+                warnings.append(f"Left {settings_path} untouched: invalid JSON ({exc})")
+            return "skipped"
+        if not isinstance(parsed, dict):
+            if warnings is not None:
+                warnings.append(f"Left {settings_path} untouched: expected a JSON object, got {type(parsed).__name__}")
+            return "skipped"
+        data = parsed
 
     hooks = data.setdefault("hooks", {})
-    pre_tool = hooks.setdefault(pre_event, [])
-    sess_start = hooks.setdefault("SessionStart", [])
+    pre_tool = hooks.setdefault(pre_event, []) if isinstance(hooks, dict) else None
+    sess_start = hooks.setdefault("SessionStart", []) if isinstance(hooks, dict) else None
+    if not isinstance(hooks, dict) or not isinstance(pre_tool, list) or not isinstance(sess_start, list):
+        if warnings is not None:
+            warnings.append(f"Left {settings_path} untouched: malformed 'hooks' structure")
+        return "skipped"
 
     changed = False
     if not any("check_careful.py" in json.dumps(item) for item in pre_tool):
@@ -150,19 +214,36 @@ def _wire_hooks_json(
         return "unchanged"
     if not dry_run:
         settings_path.parent.mkdir(parents=True, exist_ok=True)
+        if existed:
+            shutil.copy2(settings_path, settings_path.with_name(settings_path.name + ".bak"))
         settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return "updated" if existed else "created"
 
 
-def _install_project_hooks(dest: Path, dry_run: bool) -> dict[str, str]:
-    """Wire runtime hooks into both .claude/settings.json and .gemini/settings.json."""
+def _install_project_hooks(
+    dest: Path,
+    dry_run: bool,
+    harnesses: list[str] | None = None,
+    warnings: list[str] | None = None,
+) -> dict[str, str]:
+    """Wire runtime hooks into the settings files of hook-capable harnesses."""
     hooks_dir = (Path(__file__).resolve().parent / "hooks").resolve()
     root_arg = str(dest.resolve())
     careful_cmd = f"python3 \"{hooks_dir / 'check_careful.py'}\""
     freeze_cmd = f"python3 \"{hooks_dir / 'check_freeze.py'}\" --root \"{root_arg}\""
     session_cmd = f"python3 \"{hooks_dir / 'session_start_map.py'}\" \"{root_arg}\""
-    return {
-        ".claude/settings.json": _wire_hooks_json(
+    supported = list(HOOK_TARGETS) if harnesses is None else [h for h in harnesses if h in HOOK_TARGETS]
+    if not supported:
+        if warnings is not None:
+            names = ", ".join(harnesses) if harnesses else "the undetected harness"
+            warnings.append(
+                f"--with-hooks: no JSON hook settings for {names}; skipped "
+                f"(hook wiring supports: {', '.join(HOOK_TARGETS)})"
+            )
+        return {}
+    results: dict[str, str] = {}
+    if "claude" in supported:
+        results[".claude/settings.json"] = _wire_hooks_json(
             dest / ".claude" / "settings.json",
             "PreToolUse",
             careful_cmd,
@@ -171,8 +252,10 @@ def _install_project_hooks(dest: Path, dry_run: bool) -> dict[str, str]:
             dry_run,
             shell_matcher="Bash",
             edit_matcher="Edit|Write",
-        ),
-        ".gemini/settings.json": _wire_hooks_json(
+            warnings=warnings,
+        )
+    if "gemini" in supported:
+        results[".gemini/settings.json"] = _wire_hooks_json(
             dest / ".gemini" / "settings.json",
             "BeforeTool",
             careful_cmd,
@@ -181,8 +264,9 @@ def _install_project_hooks(dest: Path, dry_run: bool) -> dict[str, str]:
             dry_run,
             shell_matcher="Bash|run_command|run_shell_command",
             edit_matcher="Edit|Write|edit_file|write_file",
-        ),
-    }
+            warnings=warnings,
+        )
+    return results
 
 
 def init_project(
@@ -199,7 +283,7 @@ def init_project(
 ) -> dict:
     """Create missing directories/files and idempotently update existing agent/ignore files."""
     dest = dest.resolve()
-    chosen_profile = profile or detect_profile(dest)
+    chosen_profile = _normalize_profile(profile) if profile else detect_profile(dest)
     ecosystem = scan_ecosystem.scan_workspace_ecosystem(
         dest,
         home=home,
@@ -272,9 +356,15 @@ def init_project(
     if with_spec:
         spec_path = dest / "SPEC.md"
         if not spec_path.exists():
+            profiles = _load_profiles()
+            profile_meta = profiles.get(chosen_profile) or profiles.get("custom", {})
             spec_body = _read_template(
                 "SPEC.template.md",
-                {"<web | android | macos | desktop | backend | script | ai>": chosen_profile},
+                {
+                    "<web | android | macos | desktop | backend | script | ai>": chosen_profile,
+                    "<syntax / typecheck / check-gate command>": profile_meta.get("build_gate", ""),
+                    "<Playwright A11y / adb test / xcodebuild / IPC / dry-run / 20-case AI eval>": profile_meta.get("oracle", ""),
+                },
             )
             created.append("SPEC.md")
             if not dry_run:
@@ -301,10 +391,25 @@ def init_project(
 
     # 3. Create or idempotently update agent instruction files
     agent_block = _render_agent_block(chosen_profile, ecosystem=ecosystem)
+    inst = _load_install_module() if target else None
+    targets: list[str] = []
+    if inst is not None:
+        resolved_target = inst.detect_harness(dest) if target == "auto" else target
+        if resolved_target is None:
+            warnings.append(
+                "Could not detect an active harness for --target auto; skipping project-local install "
+                f"(pass --target with one of: {', '.join(HARNESS_TARGETS)})"
+            )
+        else:
+            targets = list(HARNESS_TARGETS) if resolved_target == "all" else [resolved_target]
     try:
-        skills_rel = SKILLS_ROOT.resolve().relative_to(dest.resolve()).as_posix()
+        skills_rel = SKILLS_ROOT.resolve().relative_to(dest).as_posix()
     except ValueError:
-        skills_rel = "skills" if (dest / "skills" / "allrounder-workflow").is_dir() else ".agent/skills"
+        skills_rel = ""
+    if targets:
+        skills_rel = inst.target_paths(targets[0], "project", dest)[0].relative_to(dest).as_posix()
+    elif not skills_rel:
+        skills_rel = "skills"
     tpl_vars = {
         "{{ALLROUNDER_CLI}}": f"{skills_rel}/allrounder-workflow/bin/allrounder.py",
         "{{ALLROUNDER_DOC}}": f"{skills_rel}/allrounder-workflow/SKILL.md",
@@ -326,6 +431,8 @@ def init_project(
                 agents_md.write_text(new_agents, encoding="utf-8")
         else:
             unchanged.append("AGENTS.md")
+            if status == "skipped":
+                warnings.append("Left AGENTS.md untouched: malformed Allrounder marker block")
         if len(new_agents.splitlines()) >= 200:
             warnings.append(f"AGENTS.md is {len(new_agents.splitlines())} lines (keep < 200 lines for prefix caching)")
 
@@ -352,6 +459,8 @@ def init_project(
                     alt_path.write_text(new_alt, encoding="utf-8")
             else:
                 unchanged.append(alt_name)
+                if status == "skipped":
+                    warnings.append(f"Left {alt_name} untouched: malformed Allrounder marker block")
 
     # 4. Create or idempotently update ignore files
     for ig_name in (".gitignore", ".ignore", ".agentignore"):
@@ -371,33 +480,39 @@ def init_project(
                     ig_path.write_text(new_ig, encoding="utf-8")
             else:
                 unchanged.append(ig_name)
+                if status == "skipped":
+                    warnings.append(f"Left {ig_name} untouched: malformed Allrounder marker block")
 
     # 5. Optional project-local harness linking (auto-detects active harness when target == 'auto')
     harness_actions: list[str] = []
-    if target:
-        inst = _load_install_module()
-        resolved_target = inst.detect_harness(dest) if target == "auto" else target
-        targets = (
-            ["antigravity", "claude", "codex", "cursor", "deepseek", "gemini", "opencode", "windsurf"]
-            if resolved_target == "all"
-            else [resolved_target]
-        )
+    if inst is not None:
         skills = inst.discover_skills()
         for tgt in targets:
             skills_dest, cmds_dest, cmd_ext = inst.target_paths(tgt, "project", dest)
+            target_skills_rel = skills_dest.relative_to(dest).as_posix()
             cmds = inst.discover_commands(cmd_ext)
             for s in skills:
-                harness_actions.append(inst.install_item(s, skills_dest / s.name, mode, dry_run, False))
+                harness_actions.append(
+                    inst.install_item(s, skills_dest / s.name, mode, dry_run, False, skills_rel=target_skills_rel)
+                )
             for c in cmds:
-                harness_actions.append(inst.install_item(c, cmds_dest / c.name, mode, dry_run, False))
+                harness_actions.append(
+                    inst.install_item(c, cmds_dest / c.name, mode, dry_run, False, skills_rel=target_skills_rel)
+                )
 
     if with_hooks:
-        for rel_cfg, hook_status in _install_project_hooks(dest, dry_run=dry_run).items():
+        hook_files = _install_project_hooks(
+            dest,
+            dry_run=dry_run,
+            harnesses=targets if target else None,
+            warnings=warnings,
+        )
+        for rel_cfg, hook_status in hook_files.items():
             if hook_status == "created":
                 created.append(rel_cfg)
             elif hook_status == "updated":
                 updated.append(rel_cfg)
-            else:
+            elif hook_status == "unchanged":
                 unchanged.append(rel_cfg)
 
     return {
@@ -439,8 +554,9 @@ def prompt_interactive_options(dest: Path, input_fn=input) -> dict:
             ("macOS / Apple (macos)", "macos"),
             ("PC Desktop (desktop)", "desktop"),
             ("Backend / CLI / Libs (backend)", "backend"),
-            ("Scripts / DevOps (scripts)", "scripts"),
+            ("Scripts / DevOps (script)", "script"),
             ("AI / Agent / RAG / MCP (ai)", "ai"),
+            ("Games / Simulation / Engines (game)", "game"),
         ],
         input_fn=input_fn,
     )
@@ -454,14 +570,23 @@ def prompt_interactive_options(dest: Path, input_fn=input) -> dict:
     )
     inst = _load_install_module()
     detected_harness = inst.detect_harness(dest.resolve())
+    harness_options = [
+        ("Environment plugin only — keep project repo clean (Recommended)", (None, "symlink")),
+    ]
+    if detected_harness:
+        harness_options.extend(
+            [
+                (f"Symlink for auto-detected harness: {detected_harness}", (detected_harness, "symlink")),
+                (f"Copy standalone files for auto-detected harness: {detected_harness}", (detected_harness, "copy")),
+            ]
+        )
+    harness_options.append(("Copy standalone files for all supported harnesses", ("all", "copy")))
+    harness_question = "3. Install project-local skills & slash commands inside this repo?"
+    if not detected_harness:
+        harness_question += " (no active harness detected; choose 'all' or keep the environment plugin only)"
     harness_choice = _prompt_choice(
-        "3. Install project-local skills & slash commands inside this repo?",
-        [
-            ("Environment plugin only — keep project repo clean (Recommended)", (None, "symlink")),
-            (f"Symlink for auto-detected harness: {detected_harness}", (detected_harness, "symlink")),
-            (f"Copy standalone files for auto-detected harness: {detected_harness}", (detected_harness, "copy")),
-            ("Copy standalone files for all supported harnesses", ("all", "copy")),
-        ],
+        harness_question,
+        harness_options,
         input_fn=input_fn,
     )
     dry_run = _prompt_choice(
@@ -485,12 +610,16 @@ def prompt_interactive_options(dest: Path, input_fn=input) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Initialize or update a project directory for Allrounder Workflow.")
     parser.add_argument("--project-dir", type=Path, default=Path.cwd())
-    parser.add_argument("--profile", choices=["web", "android", "macos", "desktop", "backend", "scripts", "ai", "custom"])
+    parser.add_argument(
+        "--profile",
+        choices=["web", "android", "macos", "desktop", "backend", "script", "scripts", "ai", "game", "custom"],
+        help="Target profile ('scripts' is accepted as an alias of 'script')",
+    )
     parser.add_argument("--with-spec", action="store_true", help="Also create SPEC.md if absent")
     parser.add_argument("--with-hooks", action="store_true", help="Wire check_careful.py and session_start_map.py hooks into .claude/settings.json")
     parser.add_argument(
         "--target",
-        choices=["auto", "antigravity", "claude", "codex", "cursor", "deepseek", "devin", "gemini", "hermes", "kimi", "opencode", "windsurf", "all"],
+        choices=["auto", *HARNESS_TARGETS, "all"],
         help="Also install/link project-local skills and slash commands ('auto' detects the active harness)",
     )
     parser.add_argument("--mode", choices=["symlink", "copy"], default="symlink")

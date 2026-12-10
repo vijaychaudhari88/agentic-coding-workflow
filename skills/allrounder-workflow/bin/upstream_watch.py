@@ -14,6 +14,7 @@ import fnmatch
 import json
 import os
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -196,6 +197,9 @@ def run_upstream_check(
 ) -> dict[str, Any]:
     """Check upstream repos without cloning, matching only adopted mechanisms."""
     root_path = root.resolve()
+    if not root_path.is_dir():
+        print(f"upstream-watch: workspace root not found: {root}", file=sys.stderr)
+        raise SystemExit(1)
     registry_path = root_path / registry_rel
     if not registry_path.is_file():
         for cand in (
@@ -206,6 +210,12 @@ def run_upstream_check(
             if cand.is_file():
                 registry_path = cand
                 break
+    if not registry_path.is_file():
+        print(
+            f"upstream-watch: upstream registry not found under {root_path} (expected {registry_rel})",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
     data = json.loads(registry_path.read_text(encoding="utf-8"))
     cadence = since_days if since_days is not None else int(data.get("cadence_days", 30))
     now_date = today or dt.date.today()

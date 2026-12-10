@@ -44,6 +44,7 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Built holistic project docs (`docs/`, `README.md`) and universal Allrounder Workflow suite (`workflows/allrounder/`, `skills/allrounder-workflow/`, tested via `unittest`).
 - [x] Added zero-clone two-plane update system (`upstream_watch.py`, `upstream-sources.json`, `release-manifest.json`, `.github/workflows/allrounder-monthly-upstream-check.yml`), ecosystem/token-saver scanner (`scan_ecosystem.py`), and external repo integrations (`#34–#40` + `spec-driven-development` Phase 0/V1–V2 gates).
 - [x] Commit and push verified workspace files to `origin` (`.gitignore` protects `temp_repos/` and `**/graphify-out/`).
+- [x] Audited + fixed Allrounder plugin rounds 1–2 (A1–A11, B1–B9, C1–C15, D1–D4, E1–E6, F1–F3, R1–R15): report in `ALLROUNDER_FIX_REPORT.md`; 96 unit tests OK, `check-workspace.sh` ALL CHECKS PASSED, manifest rebuilt (156 files, v2.0.0). Changes uncommitted.
 
 ## 6. Operational Constraints
 - Zero-stub policy on `scripts/` and `.githooks/` (enforced deterministically by `scripts/stub-audit.py`).

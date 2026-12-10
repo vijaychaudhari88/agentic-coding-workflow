@@ -1,9 +1,11 @@
 import importlib.util
 import json
+import os
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 INIT_SCRIPT = REPO_ROOT / "skills" / "allrounder-setup" / "scripts" / "init-project.py"
@@ -78,6 +80,9 @@ class InitProjectTests(unittest.TestCase):
             self.assertIn(self.mod.HASH_START, gitignore_text)
             self.assertTrue((proj / ".claude" / "skills" / "allrounder-setup" / "SKILL.md").is_file())
             self.assertTrue((proj / ".claude" / "commands" / "allrounder-init.md").is_file())
+            copied_skill = (proj / ".claude" / "skills" / "allrounder-workflow" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn(".claude/skills/allrounder-workflow/bin/allrounder.py", copied_skill)
+            self.assertNotIn("python3 skills/allrounder-workflow/", copied_skill)
 
     def test_dry_run_makes_no_writes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -98,7 +103,10 @@ class InitProjectTests(unittest.TestCase):
             self.assertEqual(inst.detect_harness(proj, env={"OPENCODE": "1"}), "opencode")
 
             answers = iter(["", "", "2", "2"])  # default backend, default SPEC=True, auto-detected harness symlink, dry-run
-            chosen = self.mod.prompt_interactive_options(proj, input_fn=lambda _: next(answers))
+            # Isolate the ambient harness env: the intent here is project-local
+            # marker detection (.claude), not whichever harness runs the tests.
+            with mock.patch.dict(os.environ, {}, clear=True):
+                chosen = self.mod.prompt_interactive_options(proj, input_fn=lambda _: next(answers))
             self.assertEqual(chosen["profile"], "backend")
             self.assertTrue(chosen["with_spec"])
             self.assertEqual(chosen["target"], "claude")
@@ -184,8 +192,8 @@ class InitProjectTests(unittest.TestCase):
             skills_dir = proj / ".agent" / "skills"
             shutil.copytree(REPO_ROOT / "skills" / "allrounder-setup", skills_dir / "allrounder-setup")
             shutil.copytree(
-                REPO_ROOT / "skills" / "allrounder-workflow" / "templates",
-                skills_dir / "allrounder-workflow" / "templates",
+                REPO_ROOT / "skills" / "allrounder-workflow",
+                skills_dir / "allrounder-workflow",
             )
             installed_init = skills_dir / "allrounder-setup" / "scripts" / "init-project.py"
             spec = importlib.util.spec_from_file_location("installed_init_project", installed_init)
@@ -231,6 +239,197 @@ class InitProjectTests(unittest.TestCase):
             sess_spec.loader.exec_module(sess_mod)
             banner = sess_mod.build_session_map(proj)
             self.assertIn("- **Token-Saving CLI Tools:**", banner)
+
+
+    def test_with_hooks_preserves_unparsable_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            settings = proj / ".claude" / "settings.json"
+            settings.parent.mkdir(parents=True)
+            broken = '{"permissions": {"allow": ["Bash"]},}\n'
+            settings.write_text(broken, encoding="utf-8")
+
+            res = self.mod.init_project(proj, with_hooks=True)
+
+            self.assertEqual(settings.read_text(encoding="utf-8"), broken)
+            self.assertFalse((proj / ".claude" / "settings.json.bak").exists())
+            self.assertTrue(any("invalid JSON" in w for w in res["warnings"]))
+            self.assertIn(".gemini/settings.json", res["created"])
+
+    def test_with_hooks_preserves_non_object_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            settings = proj / ".claude" / "settings.json"
+            settings.parent.mkdir(parents=True)
+            original = '["not", "an", "object"]\n'
+            settings.write_text(original, encoding="utf-8")
+
+            res = self.mod.init_project(proj, with_hooks=True)
+
+            self.assertEqual(settings.read_text(encoding="utf-8"), original)
+            self.assertTrue(any("expected a JSON object" in w for w in res["warnings"]))
+
+    def test_with_hooks_backs_up_settings_before_rewrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            settings = proj / ".claude" / "settings.json"
+            settings.parent.mkdir(parents=True)
+            original = '{"env": {"FOO": "bar"}}\n'
+            settings.write_text(original, encoding="utf-8")
+
+            self.mod.init_project(proj, with_hooks=True)
+
+            backup = proj / ".claude" / "settings.json.bak"
+            self.assertTrue(backup.is_file())
+            self.assertEqual(backup.read_text(encoding="utf-8"), original)
+
+    def test_agents_md_uses_target_skills_dir_when_pack_is_external(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            res = self.mod.init_project(proj, target="opencode", mode="symlink")
+
+            agents_text = (proj / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn(".opencode/skills/allrounder-workflow/bin/allrounder.py", agents_text)
+            self.assertIn(".opencode/skills/allrounder-workflow/SKILL.md", agents_text)
+            self.assertNotIn(".agent/skills", agents_text)
+            self.assertFalse((proj / ".agent").exists())
+            self.assertTrue(any(".opencode/skills" in action for action in res["harness_actions"]))
+
+    def test_managed_block_preserves_content_on_malformed_markers(self) -> None:
+        cases = {
+            "only start": f"keep\n{self.mod.MD_START}\nstale\nIMPORTANT USER RULE\n",
+            "inverted": f"keep\n{self.mod.MD_END}\nmiddle\n{self.mod.MD_START}\nstale\nIMPORTANT USER RULE\n",
+        }
+        for label, existing in cases.items():
+            with self.subTest(label):
+                updated, status = self.mod._upsert_managed_block(existing, "BLOCK", self.mod.MD_START, self.mod.MD_END)
+                self.assertEqual(status, "skipped")
+                self.assertEqual(updated, existing)
+                self.assertIn("IMPORTANT USER RULE", updated)
+                again, status2 = self.mod._upsert_managed_block(updated, "BLOCK", self.mod.MD_START, self.mod.MD_END)
+                self.assertEqual(status2, "skipped")
+                self.assertEqual(again, updated)
+
+        existing = f"keep\n{self.mod.MD_END}\ntrailer\n"
+        updated, status = self.mod._upsert_managed_block(existing, "BLOCK", self.mod.MD_START, self.mod.MD_END)
+        self.assertEqual(status, "updated")
+        self.assertEqual(updated.count(self.mod.MD_START), 1)
+        self.assertEqual(updated.count(self.mod.MD_END), 1)
+        self.assertIn("BLOCK", updated)
+        self.assertIn("keep", updated)
+        self.assertIn("trailer", updated)
+        again, status2 = self.mod._upsert_managed_block(updated, "BLOCK", self.mod.MD_START, self.mod.MD_END)
+        self.assertEqual(status2, "unchanged")
+        self.assertEqual(again, updated)
+
+    def test_agents_md_with_malformed_block_is_untouched_and_warned(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            original = f"# Rules\n{self.mod.MD_START}\nstale\nIMPORTANT USER RULE\n"
+            (proj / "AGENTS.md").write_text(original, encoding="utf-8")
+
+            res = self.mod.init_project(proj, profile="custom")
+
+            self.assertEqual((proj / "AGENTS.md").read_text(encoding="utf-8"), original)
+            self.assertIn("AGENTS.md", res["unchanged"])
+            self.assertTrue(any("AGENTS.md" in w and "malformed" in w for w in res["warnings"]))
+
+    def test_with_spec_fills_profile_build_gate_and_oracle(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            self.mod.init_project(proj, profile="backend", with_spec=True)
+
+            spec = (proj / "SPEC.md").read_text(encoding="utf-8")
+            self.assertIn("Strict compiler/typecheck + unit suite + schema compatibility check", spec)
+            self.assertIn("Ephemeral DB/container integration", spec)
+            self.assertNotIn("<syntax / typecheck / check-gate command>", spec)
+            self.assertNotIn("<Playwright A11y / adb test / xcodebuild / IPC / dry-run / 20-case AI eval>", spec)
+
+    def test_scripts_profile_alias_normalizes_to_script(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            (proj / "deploy.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+            self.assertEqual(self.mod.detect_profile(proj), "script")
+            res = self.mod.init_project(proj, profile="scripts")
+            self.assertEqual(res["profile"], "script")
+
+    def test_game_profile_is_supported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            res = self.mod.init_project(proj, profile="game", with_spec=True)
+
+            self.assertEqual(res["profile"], "game")
+            spec = (proj / "SPEC.md").read_text(encoding="utf-8")
+            self.assertIn("Headless engine import", spec)
+            self.assertIn("Headless physics/FSM/input-response driver", spec)
+
+    def test_target_all_covers_every_supported_harness(self) -> None:
+        markers = {
+            "antigravity": ".agent/skills",
+            "claude": ".claude/skills",
+            "codex": ".codex/skills",
+            "cursor": ".cursor/skills",
+            "deepseek": ".deepseek/skills",
+            "devin": ".devin/skills",
+            "gemini": ".gemini/skills",
+            "hermes": ".hermes/skills",
+            "kimi": ".kimi/skills",
+            "opencode": ".opencode/skills",
+            "windsurf": ".windsurf/skills",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            res = self.mod.init_project(Path(tmp), target="all", dry_run=True)
+            joined = "\n".join(res["harness_actions"])
+            for harness, marker in markers.items():
+                self.assertIn(marker, joined, harness)
+
+    def test_with_hooks_skips_unsupported_target_with_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            res = self.mod.init_project(proj, with_hooks=True, target="opencode", dry_run=True)
+
+            self.assertFalse((proj / ".claude").exists())
+            self.assertFalse((proj / ".gemini").exists())
+            self.assertTrue(any("opencode" in w and "hook" in w.lower() for w in res["warnings"]))
+
+    def test_with_hooks_wires_only_the_requested_harness(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            res = self.mod.init_project(proj, with_hooks=True, target="claude", mode="symlink")
+
+            self.assertIn(".claude/settings.json", res["created"])
+            self.assertNotIn(".gemini/settings.json", res["created"])
+            self.assertTrue((proj / ".claude" / "settings.json").is_file())
+            self.assertFalse((proj / ".gemini" / "settings.json").exists())
+
+
+    def test_target_auto_without_detectable_harness_warns_and_skips(self) -> None:
+        fake_inst = mock.Mock()
+        fake_inst.detect_harness.return_value = None
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            with mock.patch.object(self.mod, "_load_install_module", return_value=fake_inst):
+                res = self.mod.init_project(proj, target="auto", with_hooks=True)
+
+            self.assertEqual(res["harness_actions"], [])
+            self.assertTrue(any("Could not detect an active harness" in w for w in res["warnings"]))
+            self.assertTrue(any("undetected harness" in w for w in res["warnings"]))
+            self.assertFalse((proj / ".claude" / "settings.json").exists())
+            self.assertFalse((proj / ".gemini" / "settings.json").exists())
+            self.assertFalse((proj / ".agent").exists())
+
+    def test_interactive_without_detectable_harness_hides_auto_options(self) -> None:
+        fake_inst = mock.Mock()
+        fake_inst.detect_harness.return_value = None
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            answers = iter(["", "", "2", "1"])  # default profile, SPEC default, all-harnesses copy, apply
+            with mock.patch.object(self.mod, "_load_install_module", return_value=fake_inst):
+                chosen = self.mod.prompt_interactive_options(proj, input_fn=lambda _: next(answers))
+
+            self.assertEqual(chosen["target"], "all")
+            self.assertEqual(chosen["mode"], "copy")
+            self.assertFalse(chosen["dry_run"])
 
 
 if __name__ == "__main__":

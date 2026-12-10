@@ -3,13 +3,17 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import importlib.util
+import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 BIN_DIR = ROOT / "workflows" / "allrounder" / "bin"
@@ -291,6 +295,416 @@ class TestSelfUpdatePlaneB(unittest.TestCase):
             )
             self.assertEqual(res["targets"][0]["mode"], "symlink+pull")
             self.assertEqual(pulled_dirs, [checkout.resolve()])
+
+
+class TestInstallerDefects(unittest.TestCase):
+    def _manifest_bytes(self, files: dict[str, bytes], version: str = "2.2.0") -> bytes:
+        manifest = {
+            "schema_version": "1.0.0",
+            "version": version,
+            "raw_base_url": "https://example.invalid/raw",
+            "files": {
+                rel: {"sha256": install_allrounder._sha256_bytes(raw), "size": len(raw)}
+                for rel, raw in files.items()
+            },
+        }
+        return json.dumps(manifest).encode("utf-8")
+
+    def test_a1_prune_keeps_manifest_mapped_command_copies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "project"
+            skills_dest, cmds_dest, _ext = install_allrounder.target_paths("claude", "project", proj)
+            cmd_bytes = b"# update command\n"
+            readme_bytes = b"# commands\n"
+            mapped_in_skills = skills_dest / "allrounder-workflow" / "commands" / "allrounder-update.md"
+            mapped_in_cmds = cmds_dest / "allrounder-update.md"
+            readme = skills_dest / "allrounder-workflow" / "commands" / "README.md"
+            orphan = skills_dest / "allrounder-workflow" / "commands" / "allrounder-obsolete.md"
+            for path, raw in (
+                (mapped_in_skills, cmd_bytes),
+                (mapped_in_cmds, cmd_bytes),
+                (readme, readme_bytes),
+                (orphan, b"stale\n"),
+            ):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            manifest_bytes = self._manifest_bytes(
+                {
+                    "skills/allrounder-workflow/commands/allrounder-update.md": cmd_bytes,
+                    "skills/allrounder-workflow/commands/README.md": readme_bytes,
+                }
+            )
+
+            res = install_allrounder.run_self_update(
+                targets=["claude"],
+                scope="project",
+                project_dir=proj,
+                manifest_url="https://example.invalid/manifest.json",
+                prune=True,
+                fetch_fn=lambda _url: manifest_bytes,
+            )
+
+            self.assertTrue(mapped_in_skills.is_file())
+            self.assertTrue(mapped_in_cmds.is_file())
+            self.assertTrue(readme.is_file())
+            self.assertFalse(orphan.exists())
+            pruned = res["targets"][0]["pruned"]
+            self.assertTrue(any(p.endswith("allrounder-obsolete.md") for p in pruned))
+            self.assertFalse(any(p.endswith("allrounder-update.md") or p.endswith("README.md") for p in pruned))
+
+    def test_a2_rejects_manifest_path_traversal_and_symlink_escape(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "project"
+            manifest_url = "https://example.invalid/manifest.json"
+            for unsafe in ("skills/../../../../escaped.txt", str(root / "absolute.txt")):
+                with self.subTest(unsafe=unsafe):
+                    manifest_bytes = self._manifest_bytes({unsafe: b"evil\n"})
+                    fetched: list[str] = []
+
+                    def fake_fetch(url: str, _manifest: bytes = manifest_bytes) -> bytes:
+                        fetched.append(url)
+                        return _manifest
+
+                    with self.assertRaises(ValueError):
+                        install_allrounder.run_self_update(
+                            targets=["claude"],
+                            scope="project",
+                            project_dir=proj,
+                            manifest_url=manifest_url,
+                            fetch_fn=fake_fetch,
+                        )
+                    self.assertEqual(fetched, [manifest_url])
+                    self.assertFalse((root / "escaped.txt").exists())
+                    self.assertFalse((root / "absolute.txt").exists())
+
+            skills_dest, _cmds_dest, _ext = install_allrounder.target_paths("claude", "project", proj)
+            outside = root / "outside"
+            outside.mkdir()
+            skills_dest.mkdir(parents=True, exist_ok=True)
+            (skills_dest / "allrounder-p1-substrate").symlink_to(outside, target_is_directory=True)
+            manifest_bytes = self._manifest_bytes({"skills/allrounder-p1-substrate/SKILL.md": b"escaped\n"})
+            with self.assertRaises(ValueError):
+                install_allrounder.run_self_update(
+                    targets=["claude"],
+                    scope="project",
+                    project_dir=proj,
+                    manifest_url=manifest_url,
+                    fetch_fn=lambda _url: manifest_bytes,
+                )
+            self.assertFalse((outside / "SKILL.md").exists())
+
+    def test_a3_a4_a6_doc_adaptation_is_idempotent_and_scoped(self) -> None:
+        skills_rel = ".opencode/skills"
+        raw = (
+            b"run skills/allrounder-setup/scripts/install-allrounder.py\n"
+            b"see skills/allrounder-workflow/bin/allrounder.py and skills/token-economy/SKILL.md\n"
+            b"audit skills/allrounder-p8-security/references/appsec.md\n"
+        )
+        once = install_allrounder._adapt_doc_bytes(raw, "SKILL.md", skills_rel)
+        for expected in (
+            b".opencode/skills/allrounder-setup/scripts/install-allrounder.py",
+            b".opencode/skills/allrounder-workflow/bin/allrounder.py",
+            b".opencode/skills/token-economy/SKILL.md",
+            b".opencode/skills/allrounder-p8-security/references/appsec.md",
+        ):
+            self.assertIn(expected, once)
+        twice = install_allrounder._adapt_doc_bytes(once, "SKILL.md", skills_rel)
+        self.assertEqual(twice, once)
+        self.assertNotIn(b".opencode/.opencode", twice)
+
+        untouched = (
+            b"~/.gemini/skills/allrounder-workflow/bin/allrounder.py\n"
+            b"${CLAUDE_PLUGIN_ROOT:-~/.claude}/skills/allrounder-workflow/bin/allrounder.py\n"
+        )
+        self.assertEqual(install_allrounder._adapt_doc_bytes(untouched, "SKILL.md", skills_rel), untouched)
+        self.assertEqual(install_allrounder._adapt_doc_bytes(raw, "SKILL.md", skills_rel), once)
+
+    def test_a5_symlink_install_materializes_adapted_docs_and_links_code(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "src" / "allrounder-demo"
+            (src / "bin").mkdir(parents=True)
+            (src / "__pycache__").mkdir()
+            (src / "SKILL.md").write_bytes(b"See skills/allrounder-workflow/bin/allrounder.py\n")
+            (src / "bin" / "allrounder.py").write_bytes(b"# cli\n")
+            (src / "__pycache__" / "junk.pyc").write_bytes(b"junk")
+            dst = root / "install" / ".opencode" / "skills" / "allrounder-demo"
+
+            msg = install_allrounder.install_item(src, dst, "symlink", False, False, skills_rel=".opencode/skills")
+
+            self.assertIn("INSTALLED (symlink)", msg)
+            self.assertFalse((dst / "SKILL.md").is_symlink())
+            self.assertIn(b".opencode/skills/allrounder-workflow/bin/allrounder.py", (dst / "SKILL.md").read_bytes())
+            self.assertTrue((dst / "bin" / "allrounder.py").is_symlink())
+            self.assertFalse((dst / "__pycache__").exists())
+
+            cmd_src = root / "src" / "allrounder-update.md"
+            cmd_src.write_bytes(b"python3 skills/allrounder-setup/scripts/install-allrounder.py --update\n")
+            cmd_dst = root / "install" / ".opencode" / "commands" / "allrounder-update.md"
+            install_allrounder.install_item(cmd_src, cmd_dst, "symlink", False, False, skills_rel=".opencode/skills")
+            self.assertFalse(cmd_dst.is_symlink())
+            self.assertIn(b".opencode/skills/allrounder-setup/scripts/install-allrounder.py", cmd_dst.read_bytes())
+
+    def test_a5_full_symlink_install_into_tempdir_and_update_detection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "project"
+            proj.mkdir()
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = install_allrounder.main(
+                    ["--target", "claude", "--scope", "project", "--project-dir", str(proj), "--mode", "symlink"]
+                )
+            self.assertEqual(rc, 0)
+            workflow = proj / ".claude" / "skills" / "allrounder-workflow"
+            self.assertTrue((workflow / "bin" / "allrounder.py").is_symlink())
+            self.assertFalse((workflow / "SKILL.md").is_symlink())
+            docs = [p for p in (proj / ".claude" / "skills").rglob("*.md") if p.is_file()]
+            self.assertTrue(docs)
+            self.assertTrue(any(b".claude/skills/" in p.read_bytes() for p in docs))
+            self.assertFalse(any(b".claude/.claude/" in p.read_bytes() for p in docs))
+            cmd_doc = proj / ".claude" / "commands" / "allrounder-update.md"
+            self.assertTrue(cmd_doc.is_file())
+            self.assertFalse(cmd_doc.is_symlink())
+            self.assertIn(b".claude/skills/", cmd_doc.read_bytes())
+
+            res = install_allrounder.run_self_update(
+                targets=["claude"],
+                scope="project",
+                project_dir=proj,
+                manifest_url="https://example.invalid/manifest.json",
+                fetch_fn=lambda _url: b'{"version": "2.0.0", "raw_base_url": "", "files": {}}',
+            )
+            self.assertEqual(res["targets"][0]["mode"], "symlink")
+
+    def test_a7_user_scope_docs_use_home_relative_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            proj = Path(tmp) / "project"
+            home.mkdir()
+            proj.mkdir()
+            skills_dest = home / ".config" / "opencode" / "skills"
+            with mock.patch.dict(os.environ, {"HOME": str(home)}):
+                user_rel = install_allrounder._skills_rel_for_docs(skills_dest, proj)
+            self.assertEqual(user_rel, "~/.config/opencode/skills")
+            self.assertFalse(Path(user_rel).is_absolute())
+            self.assertEqual(
+                install_allrounder._skills_rel_for_docs(proj / ".claude" / "skills", proj),
+                ".claude/skills",
+            )
+
+    def test_a8_no_silent_harness_default(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_home = Path(tmp) / "home"
+            empty_proj = Path(tmp) / "project"
+            empty_home.mkdir()
+            empty_proj.mkdir()
+            with mock.patch.dict(os.environ, {"HOME": str(empty_home)}, clear=True):
+                self.assertIsNone(install_allrounder.detect_harness(empty_proj, env={}))
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr):
+                    rc = install_allrounder.main(
+                        ["--target", "auto", "--scope", "project", "--project-dir", str(empty_proj)]
+                    )
+            self.assertEqual(rc, 2)
+            self.assertIn("pass --target", stderr.getvalue())
+
+    def test_a9_check_exits_nonzero_when_updates_available(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "project"
+            proj.mkdir()
+            payload = b"new skill\n"
+            manifest_path = root / "manifest.json"
+            manifest_path.write_bytes(
+                self._manifest_bytes({"skills/allrounder-p1-substrate/SKILL.md": payload})
+            )
+            argv = [
+                "--check",
+                "--target",
+                "claude",
+                "--scope",
+                "project",
+                "--project-dir",
+                str(proj),
+                "--manifest-url",
+                str(manifest_path),
+                "--json",
+            ]
+
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = install_allrounder.main(argv)
+            self.assertEqual(rc, 1)
+            self.assertEqual(
+                json.loads(out.getvalue())["targets"][0]["updated"],
+                ["skills/allrounder-p1-substrate/SKILL.md"],
+            )
+            self.assertFalse((proj / ".claude" / "skills" / "allrounder-p1-substrate" / "SKILL.md").exists())
+
+            local = proj / ".claude" / "skills" / "allrounder-p1-substrate" / "SKILL.md"
+            local.parent.mkdir(parents=True)
+            local.write_bytes(payload)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = install_allrounder.main(argv)
+            self.assertEqual(rc, 0)
+            self.assertEqual(json.loads(out.getvalue())["targets"][0]["updated"], [])
+
+    def test_a10_missing_local_manifest_path_is_a_clear_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "missing-manifest.json"
+            with self.assertRaises(FileNotFoundError) as ctx:
+                install_allrounder._default_fetch_bytes(str(missing))
+            self.assertIn(str(missing), str(ctx.exception))
+            self.assertNotIn("unknown url type", str(ctx.exception))
+
+    def test_a11_copy_install_excludes_pycache(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src" / "allrounder-demo"
+            (src / "__pycache__").mkdir(parents=True)
+            (src / "SKILL.md").write_bytes(b"# demo\n")
+            (src / "tool.py").write_bytes(b"print(1)\n")
+            (src / "__pycache__" / "tool.cpython-311.pyc").write_bytes(b"pyc")
+            (src / "stale.pyc").write_bytes(b"pyc")
+            dst = Path(tmp) / "dest" / "allrounder-demo"
+
+            install_allrounder.install_item(src, dst, "copy", False, False, skills_rel=".claude/skills")
+
+            self.assertTrue((dst / "SKILL.md").is_file())
+            self.assertTrue((dst / "tool.py").is_file())
+            self.assertFalse((dst / "__pycache__").exists())
+            self.assertFalse((dst / "stale.pyc").exists())
+
+    def test_r1_prune_skips_symlinked_skill_dirs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "project"
+            skills_dest, _cmds_dest, _ext = install_allrounder.target_paths("claude", "project", proj)
+            orphan = skills_dest / "allrounder-workflow" / "stale.txt"
+            orphan.parent.mkdir(parents=True)
+            orphan.write_text("stale\n", encoding="utf-8")
+            shared = root / "shared-checkout"
+            precious = shared / "sub" / "precious.txt"
+            git_config = shared / ".git" / "config"
+            precious.parent.mkdir(parents=True)
+            git_config.parent.mkdir(parents=True)
+            precious.write_text("keep me\n", encoding="utf-8")
+            git_config.write_text("[core]\n", encoding="utf-8")
+            (skills_dest / "allrounder-other").symlink_to(shared, target_is_directory=True)
+
+            manifest_bytes = self._manifest_bytes({})
+            res = install_allrounder.run_self_update(
+                targets=["claude"],
+                scope="project",
+                project_dir=proj,
+                manifest_url="https://example.invalid/manifest.json",
+                prune=True,
+                fetch_fn=lambda _url: manifest_bytes,
+            )
+
+            self.assertFalse(orphan.exists())
+            self.assertTrue(precious.is_file())
+            self.assertTrue(git_config.is_file())
+            pruned = res["targets"][0]["pruned"]
+            self.assertFalse(any("precious.txt" in p or ".git" in p for p in pruned))
+
+    def test_r3_doc_round_trip_converges_when_raw_contains_skills_rel(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "project"
+            skills_dest, _cmds_dest, _ext = install_allrounder.target_paths("opencode", "project", proj)
+            skills_rel = ".opencode/skills"
+            raw = (
+                b"Run skills/allrounder-setup/scripts/install-allrounder.py\n"
+                b"Then inspect .opencode/skills/allrounder-workflow/bin/allrounder.py\n"
+            )
+            adapted = install_allrounder._adapt_doc_bytes(raw, "allrounder-update.md", skills_rel)
+            self.assertNotEqual(adapted, raw)
+            self.assertIn(b".opencode/skills/allrounder-setup", adapted)
+            self.assertIn(b".opencode/skills/allrounder-workflow", adapted)
+            self.assertEqual(install_allrounder._adapt_doc_bytes(adapted, "allrounder-update.md", skills_rel), adapted)
+
+            local = skills_dest / "allrounder-workflow" / "commands" / "allrounder-update.md"
+            local.parent.mkdir(parents=True)
+            local.write_bytes(adapted)
+            rel = "skills/allrounder-workflow/commands/allrounder-update.md"
+            manifest_bytes = self._manifest_bytes({rel: raw})
+
+            for dry_run in (False, False, True):
+                res = install_allrounder.run_self_update(
+                    targets=["opencode"],
+                    scope="project",
+                    project_dir=proj,
+                    manifest_url="https://example.invalid/manifest.json",
+                    dry_run=dry_run,
+                    fetch_fn=lambda url: manifest_bytes if url.endswith("manifest.json") else raw,
+                )
+                self.assertEqual(res["targets"][0]["updated"], [])
+                self.assertEqual(res["targets"][0]["unchanged"], 1)
+                self.assertEqual(local.read_bytes(), adapted)
+
+    def test_r11_update_writes_every_existing_command_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "project"
+            skills_dest, cmds_dest, _ext = install_allrounder.target_paths("claude", "project", proj)
+            rel = "skills/allrounder-workflow/commands/allrounder-update.md"
+            old, new = b"old command\n", b"new command\n"
+            copies = [
+                cmds_dest / "allrounder-update.md",
+                skills_dest / "allrounder-workflow" / "commands" / "allrounder-update.md",
+            ]
+            for path in copies:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(old)
+            manifest_bytes = self._manifest_bytes({rel: new})
+
+            res = install_allrounder.run_self_update(
+                targets=["claude"],
+                scope="project",
+                project_dir=proj,
+                manifest_url="https://example.invalid/manifest.json",
+                fetch_fn=lambda url: manifest_bytes if url.endswith("manifest.json") else new,
+            )
+
+            for path in copies:
+                self.assertEqual(path.read_bytes(), new)
+            self.assertEqual(res["targets"][0]["updated"], [rel])
+
+    def test_update_reports_symlink_escape_as_clean_cli_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "project"
+            proj.mkdir()
+            skills_dest, _cmds_dest, _ext = install_allrounder.target_paths("claude", "project", proj)
+            outside = root / "outside"
+            outside.mkdir()
+            skills_dest.mkdir(parents=True, exist_ok=True)
+            (skills_dest / "allrounder-p1-substrate").symlink_to(outside, target_is_directory=True)
+            manifest_path = root / "manifest.json"
+            manifest_path.write_bytes(
+                self._manifest_bytes({"skills/allrounder-p1-substrate/SKILL.md": b"escaped\n"})
+            )
+
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                rc = install_allrounder.main(
+                    [
+                        "--update",
+                        "--target",
+                        "claude",
+                        "--scope",
+                        "project",
+                        "--project-dir",
+                        str(proj),
+                        "--manifest-url",
+                        str(manifest_path),
+                    ]
+                )
+
+            self.assertEqual(rc, 2)
+            self.assertIn("ERROR: update failed:", stderr.getvalue())
+            self.assertIn("escapes install directories", stderr.getvalue())
+            self.assertNotIn("Traceback", stderr.getvalue())
+            self.assertFalse((outside / "SKILL.md").exists())
 
 
 if __name__ == "__main__":

@@ -12,9 +12,9 @@ Before reading lots of files or writing code, make sure your workspace is health
    ```bash
    python3 skills/allrounder-workflow/bin/allrounder.py doctor --root .
    ```
-   *(If running from an external project without a local `skills/` directory, invoke your installed copy at `${CLAUDE_PLUGIN_ROOT:-~/.claude}/skills/allrounder-workflow/bin/allrounder.py` or `~/.gemini/skills/allrounder-workflow/bin/allrounder.py`.)*
+   *(If running from an external project without a local `skills/` directory, invoke your installed copy at `~/.config/opencode/skills/allrounder-workflow/bin/allrounder.py` or `~/.gemini/skills/allrounder-workflow/bin/allrounder.py`.)*
    - *What this checks:* Verifies that required workspace governance files, ignore rules, and tools exist.
-   - *If starting a brand-new project:* Run `python3 skills/allrounder-workflow/bin/allrounder.py scaffold --dest <project-dir> --profile <web|android|macos|desktop|backend|scripts|ai|custom>` to generate starter `AGENTS.md`, `CONTEXT_LEDGER.md`, and `SPEC.md` templates.
+   - *If starting a brand-new project:* Run `python3 skills/allrounder-workflow/bin/allrounder.py scaffold --dest <project-dir> --target <web|android|macos|desktop|backend|script|ai|custom>` to generate starter `AGENTS.md`, `CONTEXT_LEDGER.md`, `.ignore`, and `.agentignore` (Lane 1 is the default; `--lane 2` also adds `SPEC.md` and `SUBAGENT_BRIEF.md`).
 2. **Verify agent instruction & state files:**
    - Confirm `AGENTS.md` (and `CLAUDE.md` if present) stays **static** during the session and **under `200` lines** (so the AI prompt cache is not invalidated).
    - Confirm `CONTEXT_LEDGER.md` exists with its **6 required sections** (`Modified Files`, `Active Modules`, `Active Errors`, `Architectural Invariants`, `Pending Tasks`, `Operational Constraints`).

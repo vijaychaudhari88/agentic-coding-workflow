@@ -9,13 +9,28 @@ import sys
 from pathlib import Path
 
 
+_FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+
+
 def extract_section(text: str, heading_query: str) -> str | None:
     """Return the matching Markdown heading and its body until next heading of >= level."""
     lines = text.splitlines()
     q = heading_query.strip().lstrip("#").strip().lower()
     start_idx = None
     start_level = 0
+    fence_char = ""
+    fence_len = 0
     for idx, line in enumerate(lines):
+        fence = _FENCE_RE.match(line)
+        if fence:
+            marker = fence.group(1)
+            if not fence_char:
+                fence_char, fence_len = marker[0], len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_len:
+                fence_char = ""
+            continue
+        if fence_char:
+            continue
         m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
         if not m:
             continue

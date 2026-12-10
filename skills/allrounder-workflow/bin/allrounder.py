@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import fcntl
 import hashlib
 import json
 import os
@@ -23,6 +22,11 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+try:
+    import fcntl
+except ImportError:  # Windows desktop hosts have no fcntl
+    fcntl = None  # type: ignore[assignment]
 
 WORKFLOW_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = WORKFLOW_ROOT / "templates"
@@ -406,7 +410,9 @@ def run_doctor(root: Path) -> dict[str, Any]:
         hygiene[ign] = {"status": "PASS" if (root / ign).exists() else "MISSING"}
 
     git_info: dict[str, Any] = {"is_repo": False, "is_worktree": False, "branch": None}
-    if (root / ".git").exists() or subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root, capture_output=True).returncode == 0:
+    if shutil.which("git") and (
+        (root / ".git").exists() or subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root, capture_output=True).returncode == 0
+    ):
         git_info["is_repo"] = True
         br = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=root, capture_output=True, text=True)
         gd = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root, capture_output=True, text=True)
@@ -445,12 +451,18 @@ def run_scaffold(dest: Path, lane: int, target: str, force: bool = False, dry_ru
     profile_id = target.lower() if target.lower() in PROFILES else "custom"
     profile = PROFILES[profile_id]
     lane_meta = LANES[lane]
+    try:
+        skills_rel = WORKFLOW_ROOT.parent.relative_to(dest).as_posix()
+    except ValueError:
+        skills_rel = "skills"
 
     planned: dict[str, str] = {}
     planned["AGENTS.md"] = _render_template(
         "AGENTS.template.md",
         {
             "<playwright / gradle+adb / xcodebuild / dry-run / eval>": profile["oracle"],
+            "{{ALLROUNDER_CLI}}": f"{skills_rel}/allrounder-workflow/bin/allrounder.py",
+            "{{ALLROUNDER_DOC}}": f"{skills_rel}/allrounder-workflow/SKILL.md",
         },
     )
     planned["CONTEXT_LEDGER.md"] = _render_template(
@@ -502,14 +514,27 @@ def run_scaffold(dest: Path, lane: int, target: str, force: bool = False, dry_ru
 
 
 def _audit_diff_floor(root: Path) -> list[str]:
-    """Scan uncommitted git diff hunks for bar-lowering regressions (suppressions, skips, deleted asserts)."""
-    res = subprocess.run(["git", "diff", "--unified=0"], cwd=root, capture_output=True, text=True, check=False)
-    if res.returncode != 0 or not res.stdout:
+    """Scan staged and unstaged git diff hunks for bar-lowering regressions (suppressions, skips, deleted asserts)."""
+    res = subprocess.run(["git", "diff", "HEAD", "--unified=0"], cwd=root, capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        inside = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root, capture_output=True, text=True)
+        head = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], cwd=root, capture_output=True, text=True)
+        if inside.returncode == 0 and inside.stdout.strip() == "true" and head.returncode != 0:
+            cached = subprocess.run(["git", "diff", "--cached", "--unified=0"], cwd=root, capture_output=True, text=True)
+            worktree = subprocess.run(["git", "diff", "--unified=0"], cwd=root, capture_output=True, text=True)
+            if cached.returncode == 0 and worktree.returncode == 0:
+                res = subprocess.CompletedProcess(res.args, 0, cached.stdout + worktree.stdout, "")
+    if res.returncode != 0:
+        detail = res.stderr.strip().splitlines()[0] if res.stderr.strip() else f"exit {res.returncode}"
+        return [f"--check-diff: git diff HEAD failed ({detail})"]
+    if not res.stdout:
         return []
     warnings: list[str] = []
     current_file = "<unknown>"
     for raw_line in res.stdout.splitlines():
-        if raw_line.startswith("+++ b/"):
+        if raw_line.startswith("--- a/"):
+            current_file = raw_line[6:]
+        elif raw_line.startswith("+++ b/"):
             current_file = raw_line[6:]
         elif raw_line.startswith("+") and not raw_line.startswith("+++"):
             added = raw_line[1:]
@@ -525,7 +550,17 @@ def _audit_diff_floor(root: Path) -> list[str]:
 def _audit_skill_pack_integrity(root: Path) -> list[str]:
     """Validate slash-command parity/TOML, release-manifest freshness, and upstream links."""
     errors: list[str] = []
-    cmd_dir = root / "skills" / "allrounder-workflow" / "commands"
+    try:
+        WORKFLOW_ROOT.relative_to(root)
+    except ValueError:
+        skills_root = root / "skills"
+    else:
+        skills_root = WORKFLOW_ROOT.parent
+    pack_root = skills_root.parent
+    workflow_dir = pack_root / "workflows" / "allrounder"
+    source_layout = workflow_dir.is_dir()
+
+    cmd_dir = skills_root / "allrounder-workflow" / "commands"
     if cmd_dir.is_dir():
         mds = {p.stem for p in cmd_dir.glob("*.md") if p.name != "README.md"}
         tomls = {p.stem for p in cmd_dir.glob("*.toml")}
@@ -537,7 +572,7 @@ def _audit_skill_pack_integrity(root: Path) -> list[str]:
             try:
                 tomllib.loads(tp.read_text(encoding="utf-8"))
             except Exception as exc:
-                errors.append(f"{tp.relative_to(root).as_posix()}: invalid TOML ({exc})")
+                errors.append(f"skills/{tp.relative_to(skills_root).as_posix()}: invalid TOML ({exc})")
         readme = cmd_dir / "README.md"
         if readme.is_file():
             rtxt = readme.read_text(encoding="utf-8", errors="replace")
@@ -545,52 +580,76 @@ def _audit_skill_pack_integrity(root: Path) -> list[str]:
                 if f"/{cmd}" not in rtxt:
                     errors.append(f"skills/allrounder-workflow/commands/README.md: missing /{cmd}")
 
-    manifest_path = root / "skills" / "release-manifest.json"
+    manifest_path = skills_root / "release-manifest.json"
     if manifest_path.is_file():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        entries = manifest.get("files", {})
-        skills_dir = root / "skills"
-        if skills_dir.is_dir():
-            for sd in sorted(skills_dir.iterdir()):
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"skills/release-manifest.json: invalid JSON ({exc})")
+            manifest = {}
+        entries = manifest.get("files", {}) if isinstance(manifest, dict) else {}
+        if not isinstance(entries, dict):
+            entries = {}
+        if skills_root.is_dir():
+            for sd in sorted(skills_root.iterdir()):
                 if not (sd.is_dir() and (sd.name.startswith("allrounder-") or sd.name == "token-economy")):
                     continue
                 for fp in sorted(sd.rglob("*")):
                     if not fp.is_file() or "__pycache__" in fp.parts or fp.suffix == ".pyc" or fp.name == ".DS_Store":
                         continue
-                    rel = fp.relative_to(root).as_posix()
-                    if rel not in entries:
+                    rel = f"skills/{fp.relative_to(skills_root).as_posix()}"
+                    entry = entries.get(rel)
+                    if not isinstance(entry, dict):
                         errors.append(f"skills/release-manifest.json: missing entry for {rel} (run --build-manifest)")
-                    else:
+                    elif source_layout:
+                        # Installed .md/.toml files are rewritten by adaptation, so only the source tree can match raw hashes.
                         digest = hashlib.sha256(fp.read_bytes()).hexdigest()
-                        if digest != entries[rel].get("sha256"):
+                        if digest != entry.get("sha256"):
                             errors.append(f"skills/release-manifest.json: stale SHA-256 for {rel} (run --build-manifest)")
 
-    upstream_path = root / "workflows" / "allrounder" / "upstream-sources.json"
+    upstream_path = workflow_dir / "upstream-sources.json"
     if not upstream_path.is_file():
-        upstream_path = root / "skills" / "allrounder-workflow" / "upstream-sources.json"
+        upstream_path = skills_root / "allrounder-workflow" / "upstream-sources.json"
     if upstream_path.is_file():
-        reg = json.loads(upstream_path.read_text(encoding="utf-8"))
-        for src in reg.get("sources", []):
-            for adopted in src.get("adopted", []):
-                for lf in adopted.get("local_files", []):
-                    if not (root / lf).exists():
-                        errors.append(f"workflows/allrounder/upstream-sources.json (#{src.get('id')}): missing local_file {lf}")
+        try:
+            reg = json.loads(upstream_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{upstream_path.name}: invalid JSON ({exc})")
+            reg = {}
+        sources = reg.get("sources", []) if isinstance(reg, dict) else []
+        for src in sources if isinstance(sources, list) else []:
+            if not isinstance(src, dict):
+                continue
+            adopted_list = src.get("adopted", [])
+            for adopted in adopted_list if isinstance(adopted_list, list) else []:
+                if not isinstance(adopted, dict):
+                    continue
+                local_files = adopted.get("local_files", [])
+                for lf in local_files if isinstance(local_files, list) else []:
+                    if not isinstance(lf, str):
+                        continue
+                    if (pack_root / lf).exists():
+                        continue
+                    top = Path(lf).parts[0] if Path(lf).parts else ""
+                    if not source_layout and top != "skills":
+                        continue
+                    errors.append(f"workflows/allrounder/upstream-sources.json (#{src.get('id')}): missing local_file {lf}")
 
-    claude_plugin = root / ".claude-plugin" / "plugin.json"
+    claude_plugin = pack_root / ".claude-plugin" / "plugin.json"
     if claude_plugin.is_file():
         expected_ver = str(json.loads(claude_plugin.read_text(encoding="utf-8")).get("version", ""))
-        for mp in sorted(root.glob(".*-plugin/plugin.json")) + [root / ".plugin" / "plugin.json", root / "gemini-extension.json"]:
+        for mp in sorted(pack_root.glob(".*-plugin/plugin.json")) + [pack_root / ".plugin" / "plugin.json", pack_root / "gemini-extension.json"]:
             if mp.is_file():
                 ver = str(json.loads(mp.read_text(encoding="utf-8")).get("version", ""))
                 if expected_ver and ver != expected_ver:
-                    errors.append(f"{mp.relative_to(root).as_posix()}: version '{ver}' != '{expected_ver}'")
+                    errors.append(f"{mp.relative_to(pack_root).as_posix()}: version '{ver}' != '{expected_ver}'")
 
     mirror_pairs = (
         ("workflows/allrounder/upstream-sources.json", "skills/allrounder-workflow/upstream-sources.json"),
         ("workflows/allrounder/05-33-repo-inclusive-matrix.md", "skills/allrounder-workflow/references/05-source-provenance.md"),
     )
     for left_rel, right_rel in mirror_pairs:
-        lp, rp = root / left_rel, root / right_rel
+        lp, rp = pack_root / left_rel, pack_root / right_rel
         if lp.is_file() and rp.is_file() and lp.read_bytes() != rp.read_bytes():
             errors.append(f"mirror drift: {left_rel} != {right_rel}")
     return errors
@@ -612,6 +671,19 @@ def run_check_gate(
     remediation_cmd: str | None = None
     checked_files = 0
 
+    if not root.is_dir():
+        return {
+            "root": str(root),
+            "passed": False,
+            "checked_files": 0,
+            "errors": [f"ROOT_INVALID: workspace root is not a directory: {root}"],
+            "warnings": [],
+            "lane": lane,
+            "receipt_status": receipt_status,
+            "failure_codes": ["ROOT_INVALID"],
+            "remediation_cmd": None,
+        }
+
     agents = root / "AGENTS.md"
     if agents.exists():
         agents_text = agents.read_text(encoding="utf-8", errors="replace")
@@ -620,6 +692,9 @@ def run_check_gate(
             errors.append(f"AGENTS.md: {lines} lines (must be < 200)")
         if "<command>" in agents_text:
             warnings.append("AGENTS.md: contains unreplaced `<command>` placeholder(s)")
+        unreplaced = sorted(set(re.findall(r"\{\{[^}]+\}\}", agents_text)))
+        if unreplaced:
+            warnings.append(f"AGENTS.md: contains unreplaced template placeholder(s): {', '.join(unreplaced)}")
     else:
         warnings.append("AGENTS.md missing (recommended static <200-line constitution)")
 
@@ -705,10 +780,16 @@ def run_check_gate(
 
     if lane is not None or require_receipt:
         fp = _compute_workspace_fingerprint(root)
+        if fp.get("unreadable"):
+            failure_codes.append("FINGERPRINT_UNREADABLE")
+            for item in fp["unreadable"]:
+                errors.append(f"FINGERPRINT_UNREADABLE: git-reported changed path could not be read: {item}")
         need_receipt = bool(require_receipt or (lane is not None and lane >= 1))
         if lane == 0:
             touched, changed_lines = _lane0_diff_stats(root, fp)
-            if len(touched) >= 3 or changed_lines > 100:
+            if fp["vcs"] != "git":
+                warnings.append("LANE0_OVERFLOW check skipped: no git baseline available in this workspace")
+            elif len(touched) >= 3 or changed_lines > 100:
                 failure_codes.append("LANE0_OVERFLOW")
                 errors.append(
                     f"LANE0_OVERFLOW: {len(touched)} file(s), {changed_lines} line(s) exceed Lane 0 (<=2 files, <=100 lines)"
@@ -729,10 +810,13 @@ def run_check_gate(
                     rdata = json.loads(rpath.read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     rdata = {}
+                if not isinstance(rdata, dict) or not isinstance(rdata.get("fingerprint", {}), dict):
+                    rdata = {}
                 rfp = rdata.get("fingerprint", {})
                 clean_tree_match = (
                     fp["vcs"] == "git"
                     and not fp["dirty"]
+                    and rfp.get("dirty") is False
                     and rfp.get("tree_sha") == fp["tree_sha"]
                     and fp["tree_sha"] != "UNBORN_TREE"
                 )
@@ -772,15 +856,33 @@ def run_check_gate(
 DOC_ONLY_EXTS = {".md", ".txt", ".rst"}
 
 
+def _git_toplevel(root_res: Path) -> Path | None:
+    """Return the git repository root for a workspace path, or None outside git."""
+    if not shutil.which("git"):
+        return None
+    res = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=root_res, capture_output=True, text=True)
+    if res.returncode == 0 and res.stdout.strip():
+        return Path(res.stdout.strip())
+    return None
+
+
+def _hash_file(hasher: Any, fp: Path) -> None:
+    """Stream a file's bytes into the fingerprint hasher in bounded chunks."""
+    with fp.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            hasher.update(chunk)
+
+
 def _resolve_receipt_path(root: Path) -> Path:
     """Resolve worktree-isolated receipt path inside .git or $TMPDIR fallback."""
     root_res = root.resolve()
-    gd = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root_res, capture_output=True, text=True)
-    if gd.returncode == 0 and gd.stdout.strip():
-        git_dir = Path(gd.stdout.strip())
-        if not git_dir.is_absolute():
-            git_dir = (root_res / git_dir).resolve()
-        return git_dir / "allrounder" / "proof-receipt.json"
+    if shutil.which("git"):
+        gd = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root_res, capture_output=True, text=True)
+        if gd.returncode == 0 and gd.stdout.strip():
+            git_dir = Path(gd.stdout.strip())
+            if not git_dir.is_absolute():
+                git_dir = (root_res / git_dir).resolve()
+            return git_dir / "allrounder" / "proof-receipt.json"
     tmp_base = Path(os.environ.get("TMPDIR", "/tmp")) / "allrounder-proofs"
     repo_hash = hashlib.sha256(str(root_res).encode("utf-8")).hexdigest()[:16]
     return tmp_base / f"{repo_hash}.json"
@@ -789,8 +891,13 @@ def _resolve_receipt_path(root: Path) -> Path:
 def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
     """Compute composite workspace snapshot (head_sha, tree_sha, tree_digest)."""
     root_res = root.resolve()
-    inside = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root_res, capture_output=True, text=True)
-    if inside.returncode == 0 and inside.stdout.strip() == "true":
+    inside = (
+        subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root_res, capture_output=True, text=True)
+        if shutil.which("git")
+        else None
+    )
+    if inside is not None and inside.returncode == 0 and inside.stdout.strip() == "true":
+        repo_root = _git_toplevel(root_res) or root_res
         hd = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root_res, capture_output=True, text=True)
         head_sha = hd.stdout.strip() if hd.returncode == 0 and hd.stdout.strip() else "UNBORN_HEAD"
         tr = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=root_res, capture_output=True, text=True)
@@ -808,27 +915,30 @@ def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
             df = subprocess.run(["git", "diff", "--name-only", "HEAD"], cwd=root_res, capture_output=True, text=True)
             changed_paths.update(p for p in df.stdout.splitlines() if p)
         untracked = subprocess.run(
-            ["git", "ls-files", "--others", "--exclude-standard"], cwd=root_res, capture_output=True, text=True
+            ["git", "ls-files", "--full-name", "--others", "--exclude-standard"], cwd=root_res, capture_output=True, text=True
         )
         changed_paths.update(p for p in untracked.stdout.splitlines() if p)
 
+        unreadable: list[str] = []
         for rel in sorted(changed_paths):
             if rel == ".allrounder-freeze" or any(part in SKIP_DIRS for part in Path(rel).parts):
                 continue
-            fp = root_res / rel
+            fp = repo_root / rel
             hasher.update(b"\0")
             hasher.update(rel.encode("utf-8"))
             if fp.is_file():
                 try:
-                    hasher.update(fp.read_bytes())
-                except OSError:
-                    pass
+                    _hash_file(hasher, fp)
+                except OSError as exc:
+                    unreadable.append(f"{rel} ({exc})")
+                    hasher.update(f"UNREADABLE:{exc.errno}".encode("utf-8"))
         return {
             "vcs": "git",
             "head_sha": head_sha,
             "tree_sha": tree_sha,
             "tree_digest": hasher.hexdigest(),
             "dirty": len(entries) > 0,
+            "unreadable": sorted(unreadable),
         }
 
     hasher = hashlib.sha256()
@@ -842,11 +952,7 @@ def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
             hasher.update(b"\0")
             hasher.update(rel.encode("utf-8"))
             try:
-                st_size = fp.stat().st_size
-                if st_size <= 2 * 1024 * 1024:
-                    hasher.update(fp.read_bytes())
-                else:
-                    hasher.update(str(st_size).encode("utf-8"))
+                _hash_file(hasher, fp)
             except OSError:
                 pass
     return {
@@ -873,9 +979,14 @@ def _is_proxy_only_command(cmd_str: str) -> bool:
     s = cmd_str.strip()
     if not s:
         return True
-    if "allrounder.py" in s and "check-gate" in s:
+    if s in {"true", ":"}:
         return True
-    if s in {"true", ":"} or s.startswith(("echo ", "python3 -c", "python -c", "node -e")):
+    tokens = s.split()
+    if any(Path(tok).name == "allrounder.py" for tok in tokens) and "check-gate" in tokens:
+        return True
+    if re.fullmatch(r"echo(?:\s+.*)?", s) and not re.search(r"[|&;<>$`()]", s):
+        return True
+    if re.match(r"^(?:python3?|node)\s+-[ce]\b", s):
         return True
     return False
 
@@ -884,8 +995,10 @@ def _lane0_diff_stats(root_res: Path, fp: dict[str, Any]) -> tuple[set[str], int
     """Return (touched_files, changed_lines) for Lane 0 scope enforcement."""
     touched: set[str] = set()
     total_lines = 0
-    if fp["vcs"] == "git" and fp["head_sha"] != "UNBORN_HEAD":
-        num = subprocess.run(["git", "diff", "--numstat", "HEAD"], cwd=root_res, capture_output=True, text=True)
+    if fp["vcs"] == "git":
+        repo_root = _git_toplevel(root_res) or root_res
+        diff_cmd = ["git", "diff", "--numstat", "HEAD"] if fp["head_sha"] != "UNBORN_HEAD" else ["git", "diff", "--cached", "--numstat"]
+        num = subprocess.run(diff_cmd, cwd=root_res, capture_output=True, text=True)
         for line in num.stdout.splitlines():
             parts = line.split("\t")
             if len(parts) >= 3:
@@ -898,29 +1011,18 @@ def _lane0_diff_stats(root_res: Path, fp: dict[str, Any]) -> tuple[set[str], int
                 if deleted.isdigit():
                     total_lines += int(deleted)
         untracked = subprocess.run(
-            ["git", "ls-files", "--others", "--exclude-standard"], cwd=root_res, capture_output=True, text=True
+            ["git", "ls-files", "--full-name", "--others", "--exclude-standard"], cwd=root_res, capture_output=True, text=True
         )
         for rel in untracked.stdout.splitlines():
             if not rel or rel == ".allrounder-freeze" or any(part in SKIP_DIRS for part in Path(rel).parts):
                 continue
             touched.add(rel)
             try:
-                total_lines += len((root_res / rel).read_text(encoding="utf-8", errors="replace").splitlines())
+                total_lines += len((repo_root / rel).read_text(encoding="utf-8", errors="replace").splitlines())
             except OSError:
                 pass
         return touched, total_lines
 
-    for dirpath, dirnames, filenames in os.walk(root_res, topdown=True):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        for name in sorted(filenames):
-            if name == ".allrounder-freeze":
-                continue
-            p = Path(dirpath) / name
-            touched.add(p.relative_to(root_res).as_posix())
-            try:
-                total_lines += len(p.read_text(encoding="utf-8", errors="replace").splitlines())
-            except OSError:
-                pass
     return touched, total_lines
 
 
@@ -976,7 +1078,7 @@ def run_prove_run(
     receipt_path = _resolve_receipt_path(root_res)
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = receipt_path.with_suffix(".lock")
-    cmd_str = " ".join(cmd)
+    cmd_str = _redact_text(" ".join(cmd))
     entry = {
         "command": cmd_str,
         "cwd": cwd_rel,
@@ -985,7 +1087,8 @@ def run_prove_run(
     }
 
     with open(lock_path, "w", encoding="utf-8") as lf:
-        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        if fcntl is not None:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
         try:
             data: dict[str, Any] = {}
             if receipt_path.is_file():
@@ -993,8 +1096,12 @@ def run_prove_run(
                     data = json.loads(receipt_path.read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     data = {}
-            same_fp = data.get("fingerprint", {}).get("tree_digest") == fp["tree_digest"]
-            checks: list[dict[str, Any]] = list(data.get("checks", [])) if same_fp else []
+                if not isinstance(data, dict):
+                    data = {}
+            prev_fp = data.get("fingerprint")
+            same_fp = isinstance(prev_fp, dict) and prev_fp.get("tree_digest") == fp["tree_digest"]
+            prev_checks = data.get("checks")
+            checks: list[dict[str, Any]] = list(prev_checks) if same_fp and isinstance(prev_checks, list) else []
             checks = [c for c in checks if not (c.get("command") == cmd_str and c.get("cwd") == cwd_rel)]
             checks.append(entry)
             checks = checks[-20:]
@@ -1013,7 +1120,8 @@ def run_prove_run(
             tmp_rec.write_text(encoded + "\n", encoding="utf-8")
             os.replace(tmp_rec, receipt_path)
         finally:
-            fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+            if fcntl is not None:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
 
     return {
         "command": cmd_str,
@@ -1102,40 +1210,51 @@ def run_verify_ledger(root: Path, ledger_rel: str = "verify/ledger.tsv", sync: b
             "entries": [],
             "stale": [],
             "missing": [],
+            "outside": [],
             "warnings": [f"Ledger file not found: {ledger_rel}"],
         }
 
-    lines = [ln for ln in ledger_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    header = "id\tfile\tsha256\tproperty\tstatus"
+    raw_lines = ledger_path.read_text(encoding="utf-8").splitlines()
     entries: list[dict[str, str]] = []
     stale: list[str] = []
     missing: list[str] = []
-    updated_rows = [header]
+    outside: list[str] = []
+    updated_rows: list[str] = []
 
-    for idx, line in enumerate(lines):
-        if idx == 0 and line.lower().startswith("id\tfile\t"):
+    for line in raw_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.lower().startswith("id\tfile\t"):
+            updated_rows.append(line)
             continue
         parts = line.split("\t")
         if len(parts) < 4:
+            updated_rows.append(line)
             continue
         row_id, rel_file, recorded_hash, prop = parts[0], parts[1], parts[2], parts[3]
         target = (root_path / rel_file).resolve()
-        if not target.exists() or not target.is_file():
-            status = "missing"
-            missing.append(row_id)
+        try:
+            target.relative_to(root_path)
+        except ValueError:
+            status = "outside"
+            outside.append(row_id)
             new_hash = recorded_hash
         else:
-            current_hash = hashlib.sha256(target.read_bytes()).hexdigest()[:16]
-            if sync:
-                new_hash = current_hash
-                status = "verified"
-            elif current_hash == recorded_hash:
+            if not target.exists() or not target.is_file():
+                status = "missing"
+                missing.append(row_id)
                 new_hash = recorded_hash
-                status = "verified"
             else:
-                new_hash = recorded_hash
-                status = "stale"
-                stale.append(row_id)
+                current_hash = hashlib.sha256(target.read_bytes()).hexdigest()[:16]
+                if sync:
+                    new_hash = current_hash
+                    status = "verified"
+                elif current_hash == recorded_hash:
+                    new_hash = recorded_hash
+                    status = "verified"
+                else:
+                    new_hash = recorded_hash
+                    status = "stale"
+                    stale.append(row_id)
         entries.append({"id": row_id, "file": rel_file, "sha256": new_hash, "property": prop, "status": status})
         updated_rows.append(f"{row_id}\t{rel_file}\t{new_hash}\t{prop}\t{status}")
 
@@ -1143,11 +1262,12 @@ def run_verify_ledger(root: Path, ledger_rel: str = "verify/ledger.tsv", sync: b
         ledger_path.write_text("\n".join(updated_rows) + "\n", encoding="utf-8")
 
     return {
-        "passed": len(stale) == 0 and len(missing) == 0,
+        "passed": len(stale) == 0 and len(missing) == 0 and len(outside) == 0,
         "ledger": str(ledger_path),
         "entries": entries,
         "stale": stale,
         "missing": missing,
+        "outside": outside,
         "warnings": [],
     }
 
@@ -1244,7 +1364,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if out["passed"] else 1
 
     if args.cmd == "prove-run":
-        out = run_prove_run(args.root, args.command, cwd_rel=args.cwd, lane=args.lane, timeout=args.timeout)
+        try:
+            out = run_prove_run(args.root, args.command, cwd_rel=args.cwd, lane=args.lane, timeout=args.timeout)
+        except FileNotFoundError as exc:
+            print(f"prove-run: executable not found: {exc.filename}", file=sys.stderr)
+            return 2
+        except PermissionError as exc:
+            print(f"prove-run: cannot execute {exc.filename}: permission denied", file=sys.stderr)
+            return 2
+        except ValueError as exc:
+            print(f"prove-run: {exc}", file=sys.stderr)
+            return 2
         if args.json:
             print(json.dumps(out, indent=2))
         else:
