@@ -81,7 +81,7 @@ Covers any AI engineering task: building autonomous coding/chat agents, prompt o
   4. For production/ops/SRE agents, require **Replay (historical outages) → Shadow Diagnosis → Approval-Gated Mitigation** (`04-sdlc-eight-phases.md`).
 
 ## H · Extension Adapters (Games, Embedded, Browser Extensions)
-Use this template whenever a user asks for a domain outside Profiles A–G:
+Use this template whenever a user asks for a domain outside Profiles `web`, `android`, `macos`, `desktop`, `backend`, `script`, `ai`, `game`:
 1. **Games / 3D (`Claude-Code-Game-Studios` pattern):** Protect binary assets (`*.uasset`, `*.umap`) from text-edit tools; run headless engine pre-steps (`godot --headless --import`, Unity editmode/playmode XML, Chromium `--software` WebGL driver checking NaN/FPS/input-response/audio invariants into TSV telemetry).
 2. **Embedded / Firmware / Hardware-in-Loop:** Split pure protocol/DSP logic into host-compiled unit suites (`C/C++/Rust` mocks) + QEMU emulation before flashing physical targets via deterministic CLI programmers.
 3. **Browser / IDE Extensions:** Audit minimal manifest permissions (`host_permissions`, CSP), test across extension sandbox message boundaries, and verify packaging checksums (`manifest_version`, marketplace validators).

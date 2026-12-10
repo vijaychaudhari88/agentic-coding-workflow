@@ -44,8 +44,29 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Built holistic project docs (`docs/`, `README.md`) and universal Allrounder Workflow suite (`workflows/allrounder/`, `skills/allrounder-workflow/`, tested via `unittest`).
 - [x] Added zero-clone two-plane update system (`upstream_watch.py`, `upstream-sources.json`, `release-manifest.json`, `.github/workflows/allrounder-monthly-upstream-check.yml`), ecosystem/token-saver scanner (`scan_ecosystem.py`), and external repo integrations (`#34–#40` + `spec-driven-development` Phase 0/V1–V2 gates).
 - [x] Commit and push verified workspace files to `origin` (`.gitignore` protects `temp_repos/` and `**/graphify-out/`).
-- [x] Audited + fixed Allrounder plugin rounds 1–2 (A1–A11, B1–B9, C1–C15, D1–D4, E1–E6, F1–F3, R1–R15): report in `ALLROUNDER_FIX_REPORT.md`; 96 unit tests OK, `check-workspace.sh` ALL CHECKS PASSED, manifest rebuilt (156 files, v2.0.0). Changes uncommitted.
+- [x] Audited + fixed Allrounder plugin rounds 1–2 (A1–A11, B1–B9, C1–C15, D1–D4, E1–E6, F1–F3, R1–R15): report in `ALLROUNDER_FIX_REPORT.md`; 96 unit tests OK, `check-workspace.sh` ALL CHECKS PASSED, manifest rebuilt (156 files, v2.0.0). Committed & pushed: `agentic-coding-workflow` `d7f095b`; `allrounder-workflow-plugins` `86e1e8a`.
+- [x] EGM review stages 1–9 complete: 8 Blockers (BL-1..BL-8) + 16 Majors (CM-1..CM-16) resolved in `.egm/workflow-issue-fixes/design_draft.md`.
+- [x] Stage 10 (Approval) complete — APPROVED.
+- [x] Implementation across 10 target file groups complete:
+  - Created `docs/07-workflow-hardening.md` from design draft (17.5K)
+  - Fixed profile naming A→web, B→android, C→macos, D→desktop, E→backend, F→script, G→ai, H→game across all workflow docs
+  - Created Recall app target project (React 19 + Vite + TS, Vitest + Testing Library, localStorage)
+  - Fixed all 106 Recall app tests (AddCardForm Enter key, App initialization, StatsBar zero stats)
+  - Verified allrounder workflow against Recall app: doctor, classify, phases, prove-run, check-gate --artifact --legacy-ledger all pass
 
 ## 6. Operational Constraints
 - Zero-stub policy on `scripts/` and `.githooks/` (enforced deterministically by `scripts/stub-audit.py`).
 - No fabricated metrics, citations, or unverified test claims; cite only observed file paths, symbols, and command output.
+
+## 7. Phase Artifact Registry
+| Phase | Artifact Path | Status |
+|-------|---------------|--------|
+| P1 | workflow-run/P1-substrate.md | PASS |
+| P2 | workflow-run/P2-triage.md | PASS |
+| P3 | workflow-run/P3-spec.md | PARTIAL |
+| P4 | workflow-run/P4-plan.md | PASS |
+| P5 | workflow-run/P5-execute.md | PASS |
+| P6 | workflow-run/P6-verify.md | PASS |
+| P7 | workflow-run/P7-review.md | PASS |
+| P8 | workflow-run/P8-security.md | PASS |
+| P9 | workflow-run/P9-release.md | PASS |

@@ -13,7 +13,7 @@ An agent is optimized to make visible success signals go green. Without structur
 | **1 · Floor Gate** | Zero-stub, syntax & diff floor outside LLM control | `TODO`/`FIXME` stubs, broken syntax, `@ts-ignore`, `.skip`, deleted test assertions | [`../../scripts/stub-audit.py`](../../scripts/stub-audit.py), [`bin/allrounder.py`](bin/allrounder.py) `check-gate`, `floor-guard` regex audit |
 | **2 · Held-Out Oracle** | Grading assertions kept outside the editable workspace | Special-casing (`if x == "fixture_3"`), fixture tampering | External CI held-out suites + independent evaluator inputs (`Lane 2/3`) |
 | **3 · Mutation Check** | Fault injection on changed business logic | Tautological or assert-free tests passing 100% | Stryker / `mutmut` / deliberate branch inversion on critical changes |
-| **4 · Real-Target Runtime** | Actual browser/device/sandbox/eval run | Passing mocked unit suites while real app/API/script fails | Profile A–H runtime adapters ([`03-target-profiles.md`](03-target-profiles.md)) |
+| **4 · Real-Target Runtime** | Actual browser/device/sandbox/eval run | Passing mocked unit suites while real app/API/script fails | Target Profile runtime adapters (`web`, `android`, `macos`, `desktop`, `backend`, `script`, `ai`, `game`, `custom`) ([`03-target-profiles.md`](03-target-profiles.md)) |
 | **5 · Fresh Review + Receipt** | Strip author claims (`ARTIFACT+CONTRACT`), inspect trajectory | Validation bias, unverified edits after test run, hidden workarounds | Fresh Goldfish / cross-family review + commit-SHA `ship-receipt` binding |
 
 ---

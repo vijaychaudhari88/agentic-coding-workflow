@@ -37,7 +37,7 @@ flowchart LR
 
 ### Phase 2 · Intake, Triage, Rejection Memory & Discovery
 - **Objective:** Classify task complexity and platform(s) accurately, reuse existing code/research, and block redundant or previously rejected work.
-- **Incorporated Mechanisms:** `allrounder.py classify` (Lanes `0–3` × Profiles `A–H`), `skills` `.out-of-scope/*.md` check & unblocked fact fetching via read-only subagents, `aider` Personalized PageRank `RepoMap`, `code-review-graph` `get_minimal_context_tool` (`~100` tokens) + `graphify query`, `gpt-researcher` recursive breadth/depth fan-out (`max(2, breadth//2)` + `"report lives in files, not in chat"` `<=150`w return), `gpt-pilot` parallel client/server relevance filter, and `awesome-ai-agents` orthogonal taxonomy.
+- **Incorporated Mechanisms:** `allrounder.py classify` (Lanes `0–3` × Profiles `web`, `android`, `macos`, `desktop`, `backend`, `script`, `ai`, `game`, `custom`), `skills` `.out-of-scope/*.md` check & unblocked fact fetching via read-only subagents, `aider` Personalized PageRank `RepoMap`, `code-review-graph` `get_minimal_context_tool` (`~100` tokens) + `graphify query`, `gpt-researcher` recursive breadth/depth fan-out (`max(2, breadth//2)` + `"report lives in files, not in chat"` `<=150`w return), `gpt-pilot` parallel client/server relevance filter, and `awesome-ai-agents` orthogonal taxonomy.
 - **Gate:** Lane `0–3` and Target Profile(s) locked; existing utilities & `.out-of-scope` status verified.
 
 ### Phase 3 · Alignment, Adaptive Spec & Output Contracts *(Skip on Lane 0; 1-Para on Lane 1)*
@@ -56,8 +56,8 @@ flowchart LR
 - **Gate:** Failing tests/repro passed cleanly; zero stalls or unresolved errors.
 
 ### Phase 6 · Multi-Layer Target Verification & AI Evals
-- **Objective:** Prove correctness empirically using swappable **Target Profiles A–H** ([`03-target-profiles.md`](03-target-profiles.md)) and anti-reward-hacking layers rather than agent self-reports.
-- **Incorporated Mechanisms:** Profiles A–H runtime oracles (`gstack/browse`, `browser-use` AX + `PROBE_JS` `MutationObserver` + batch image pruning, `Claude-Code-Game-Studios` `one-shot-driver` + multi-engine runner, `adb`/UI-tree, `MobileBuildMCP`, desktop IPC/Playwright/VM, ephemeral DBs, `$TMPDIR` scripts); held-out test suites outside workspace; `OpenHands` Stryker diff-based mutation check; `SWE-agent` `AskColleagues` / `BinaryTrajectoryComparison`; `AgentVerse` `CoverageTestExecutor` + `JsonRepair`; `langfuse` polymorphic `NUMERIC`/`BOOLEAN`/`CATEGORICAL` judge & SHA-256 deterministic sampling; `500-AI-Agents-Projects` strict JSON fence stripper + zero-temp `DebateJudge`.
+- **Objective:** Prove correctness empirically using swappable **Target Profiles** (`web`, `android`, `macos`, `desktop`, `backend`, `script`, `ai`, `game`, `custom`) ([`03-target-profiles.md`](03-target-profiles.md)) and anti-reward-hacking layers rather than agent self-reports.
+- **Incorporated Mechanisms:** Target Profile runtime oracles (`web`: `gstack/browse`, `browser-use` AX + `PROBE_JS` `MutationObserver` + batch image pruning; `android`: `Claude-Code-Game-Studios` `one-shot-driver` + multi-engine runner, `adb`/UI-tree, `MobileBuildMCP`; `macos`: `MobileBuildMCP` (macOS local) or cloud Mac runner; `desktop`: desktop IPC/Playwright/VM; `backend`: ephemeral DBs; `script`: `$TMPDIR` scripts; `ai`: pinned offline evals; `game`: headless FSM/physics/WebGL telemetry; `custom`: domain-specific adapters); held-out test suites outside workspace; `OpenHands` Stryker diff-based mutation check; `SWE-agent` `AskColleagues` / `BinaryTrajectoryComparison`; `AgentVerse` `CoverageTestExecutor` + `JsonRepair`; `langfuse` polymorphic `NUMERIC`/`BOOLEAN`/`CATEGORICAL` judge & SHA-256 deterministic sampling; `500-AI-Agents-Projects` strict JSON fence stripper + zero-temp `DebateJudge`.
 - **Gate:** Fresh oracle + held-out/eval metrics pass with zero assertion tampering.
 
 ### Phase 7 · Independent Fresh-Context Review & Bounded Fix Loop

@@ -618,6 +618,9 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
 
             # Failing real command -> RECEIPT_NONZERO_EXIT, then passing re-run replaces it
             (proj / "test_ok.py").write_text("assert True\n", encoding="utf-8")
+            # Add to git so fingerprint doesn't change between runs
+            subprocess.run(["git", "add", "test_ok.py"], cwd=proj, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "add test_ok"], cwd=proj, capture_output=True)
             bad = allrounder.run_prove_run(proj, ["python3", "-m", "unittest", "nonexistent_mod"], lane=1)
             self.assertNotEqual(bad["exit_code"], 0)
             l1_bad = allrounder.run_check_gate(proj, lane=1)
@@ -626,9 +629,11 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
             # Redaction + passing re-run
             good = allrounder.run_prove_run(proj, ["python3", "-m", "py_compile", "test_ok.py"], lane=1)
             self.assertEqual(good["exit_code"], 0)
-            # Clear prior failed check by running same command or fresh fingerprint
-            (proj / "test_ok.py").write_text("assert True\n# v2\n", encoding="utf-8")
-            good2 = allrounder.run_prove_run(proj, ["python3", "test_ok.py"], lane=1)
+            # Commit the state after good run so fingerprint matches
+            subprocess.run(["git", "add", "test_ok.py"], cwd=proj, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "test_ok after good"], cwd=proj, capture_output=True)
+            # Run same command again (replaces previous entry in receipt)
+            good2 = allrounder.run_prove_run(proj, ["python3", "-m", "py_compile", "test_ok.py"], lane=1)
             self.assertEqual(good2["exit_code"], 0)
             l1_ok = allrounder.run_check_gate(proj, lane=1)
             self.assertTrue(l1_ok["passed"], l1_ok["errors"])

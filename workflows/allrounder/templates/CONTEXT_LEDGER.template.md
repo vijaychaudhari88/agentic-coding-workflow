@@ -12,7 +12,7 @@ Canonical state anchor preserved across `/clear`, `/handoff`, and `50%–60%` `/
 - None blocking (or exact failing command, exit code, and root cause)
 
 ## 4. Architectural Invariants
-- Target profile: `<web | android | macos | desktop | backend | script | ai | custom>`
+- Target profile: `<web | android | macos | desktop | backend | script | ai | game | custom>`
 - Active lane: `<Lane 0 | Lane 1 | Lane 2 | Lane 3>`
 - Environment constraints (e.g., `$TMPDIR` on Termux, single `uiautomator` owner on Android, static `AGENTS.md < 200` lines)
 

@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "repository": "https://github.com/vijaychaudhari88/agentic-coding-workflow",
   "raw_base_url": "https://raw.githubusercontent.com/vijaychaudhari88/agentic-coding-workflow/main",
-  "file_count": 156,
+  "file_count": 157,
   "files": {
     "skills/allrounder-p1-substrate/SKILL.md": {
       "sha256": "c83a636f4cccecbf852ae08e66698f7e3d330c402266d95aff874d3e4e466109",
@@ -78,20 +78,20 @@
       "size": 27772
     },
     "skills/allrounder-setup/scripts/install-allrounder.py": {
-      "sha256": "c4651e4eec0eb181f95f0c0a755efd4274c8aba07b2da140b4cf9afd32c46507",
-      "size": 28453
+      "sha256": "0ab1b4783497ce0b992b367bd1a9c0269c1afa34623002012a14b7966a6c28c4",
+      "size": 28624
     },
     "skills/allrounder-setup/scripts/scan_ecosystem.py": {
       "sha256": "5b38b633a7ca84b07f879c6512d496e79599792d9554bec4823d74bf386b394f",
       "size": 19975
     },
     "skills/allrounder-workflow/SKILL.md": {
-      "sha256": "d671e009e551740281f3bb727f532bc82ccdb80830e139245259956571dbc39f",
-      "size": 7349
+      "sha256": "68fede39015b4b21119f46fcf66deb5688c97b3b01d24b5cc927c6a94d899ff5",
+      "size": 13381
     },
     "skills/allrounder-workflow/bin/allrounder.py": {
-      "sha256": "f356ee1f4314e8924c01b50cdd906183e27a6fed12a2799512c22f6f32495cb8",
-      "size": 67178
+      "sha256": "5948a562e419e3026fb094cae3e0aaa0246756394f35cb3504ef32c11a9044a3",
+      "size": 91708
     },
     "skills/allrounder-workflow/bin/upstream_watch.py": {
       "sha256": "d880a92009a107a1e4c8bd506bd64762bfa55d7c4aa16a838e691b0dcf992d51",
@@ -602,12 +602,16 @@
       "size": 2031
     },
     "skills/allrounder-workflow/templates/AGENTS.template.md": {
-      "sha256": "c283f0c52606eac8d961d777a7dface99c7f3dcf7641ee8d63af88ecc29acff8",
-      "size": 1409
+      "sha256": "b1a9401f512026e7874e561ed7cbc3c1bfbdf2ced61748b5b3ff5e5fe6127771",
+      "size": 2584
     },
     "skills/allrounder-workflow/templates/CONTEXT_LEDGER.template.md": {
-      "sha256": "48b3895254cae09ea8292aa8e6d13f89b633c2ed9a77afa0244c71430e9c9c7b",
-      "size": 991
+      "sha256": "6554d7ac793549d423f621966f5936bafe300881225f52c7361f5171a34198e1",
+      "size": 1594
+    },
+    "skills/allrounder-workflow/templates/PHASE-ARTIFACT.template.md": {
+      "sha256": "e856a96b26e240067297298c3e02bb95e0aef1e8d34e7d29591ae7dca7e801cd",
+      "size": 2130
     },
     "skills/allrounder-workflow/templates/SPEC-DELTA.template.md": {
       "sha256": "7d7af2ed24226c154fbd4afa625b4603975a002c370668eaa22327ceb2afd90d",

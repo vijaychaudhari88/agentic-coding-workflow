@@ -56,6 +56,7 @@ flowchart TB
 | [`04-research-studies-synthesis.md`](04-research-studies-synthesis.md) | Cross-study synthesis of both late-2026 PDF research studies and their unified engineering blueprint | Grasp the theoretical and empirical backbone behind the workspace (SDLC gates, verification oracles, caching math, routing, slop defense) |
 | [`05-anomalies-gaps-and-recommendations.md`](05-anomalies-gaps-and-recommendations.md) | Observed quirks, broken links, stale metrics, orphaned caches, missing tools, and actionable backlog | See every factual inconsistency found across existing files without mutating them, plus a safe priority checklist for cleanup or commits |
 | [`06-allrounder-workflow-proposal.md`](06-allrounder-workflow-proposal.md) | Universal Allrounder AI Agentic Coding Workflow summary & links into [`workflows/allrounder/`](../workflows/allrounder/README.md) | Adopt a single universal workflow spanning Web, Android, macOS, PC Desktop, Backend, Scripts, Games, and AI/RAG/MCP/Eval tasks |
+| [`07-workflow-hardening.md`](07-workflow-hardening.md) | Four cross-cutting contracts (Ledger, Artifact Schema, Capability Probe, Non-Interactive, Receipt Lifecycle) from 74 friction items; T1-T9 task summary; CUJs; traceability; verification commands | Understand the hardening that makes every gate falsifiable and every phase agent non-blocking after a full Lane-2 run |
 
 ---
 

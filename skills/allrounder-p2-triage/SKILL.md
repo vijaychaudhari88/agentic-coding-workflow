@@ -1,6 +1,6 @@
 ---
 name: allrounder-p2-triage
-description: Phase 2 (Intake, Triage & Knowledge Discovery): Classify task Lane (0-3) and Target Profile (A-H), check .out-of-scope/, and locate reuse targets via maps/graphs before reading raw files.
+description: Phase 2 (Intake, Triage & Knowledge Discovery): Classify task Lane (0-3) and Target Profile (web, android, macos, desktop, backend, script, ai, game, custom), check .out-of-scope/, and locate reuse targets via maps/graphs before reading raw files.
 license: MIT
 compatibility: Platform-independent AAIF Skill (Lanes 0-3)
 allowed-tools: read_file run_command
@@ -21,7 +21,7 @@ Run this modular skill after Phase 1 to match workflow depth to task risk and pr
 4. **Impact & Uncertainty:** Map callers/dependents (`blast-radius`) and tag unconfirmed assumptions `[⚠️ UNVERIFIED]`.
 
 ## Exit Gate
-Lane `0–3`, Target Profile `A–H`, and reuse/impact map locked. (Lanes `0–1` jump to `allrounder-p5-execute`; Lanes `2–3` go to `allrounder-p3-spec`.)
+Lane `0–3`, Target Profile (`web`, `android`, `macos`, `desktop`, `backend`, `script`, `ai`, `game`, `custom`), and reuse/impact map locked. (Lanes `0–1` jump to `allrounder-p5-execute`; Lanes `2–3` go to `allrounder-p3-spec`.)
 
 ## User Narration & Commands
-Explain the chosen Lane (`0–3`), Target Profile (`A–H`), and reuse findings (`blast-radius`), list useful commands (`/allrounder-ketchup` catch up on changes, `/allrounder-blast-radius` trace callers, `/allrounder-p2` re-triage), and state **`Next ->`** Phase 3 (`/allrounder-p3` for Lanes `2–3`) or Phase 5 (`/allrounder-p5` for Lanes `0–1`).
+Explain the chosen Lane (`0–3`), Target Profile (`web`, `android`, `macos`, `desktop`, `backend`, `script`, `ai`, `game`, `custom`), and reuse findings (`blast-radius`), list useful commands (`/allrounder-ketchup` catch up on changes, `/allrounder-blast-radius` trace callers, `/allrounder-p2` re-triage), and state **`Next ->`** Phase 3 (`/allrounder-p3` for Lanes `2–3`) or Phase 5 (`/allrounder-p5` for Lanes `0–1`).

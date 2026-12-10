@@ -1,6 +1,6 @@
 # Spec · <Title> — V1 (`Lane 2 / Lane 3`)
 
-**Target Profile(s):** `<web | android | macos | desktop | backend | script | ai>`  
+**Target Profile(s):** `<web | android | macos | desktop | backend | script | ai | game | custom>`  
 **Status:** `proposed` | `approved` | `implemented` *(use `SPEC-DELTA.template.md` for post-ship changes; fold outcome here at `P9`)*
 
 ---

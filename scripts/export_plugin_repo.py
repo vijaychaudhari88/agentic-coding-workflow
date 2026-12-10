@@ -55,7 +55,7 @@ def _rewrite_repo_slug(path: Path, target_repo: str) -> None:
 def _write_root_files(dest: Path, target_repo: str) -> None:
     readme = f"""# Allrounder Workflow Plugins
 
-Universal **9-phase modular AI coding skill pack & multi-harness plugins** (`12` skills, `58` `.md`/`.toml` slash commands, `Lanes 0–3`, `Target Profiles A–H`).
+Universal **9-phase modular AI coding skill pack & multi-harness plugins** (`12` skills, `58` `.md`/`.toml` slash commands, `Lanes 0–3`, `Target Profiles (web, android, macos, desktop, backend, script, ai, game, custom)`).
 
 Works across **Claude Code**, **Antigravity**, **Codex**, **Cursor**, **Gemini CLI**, **OpenCode**, **Windsurf**, **DeepSeek**, **Devin**, **Hermes**, and **Kimi CLI**.
 

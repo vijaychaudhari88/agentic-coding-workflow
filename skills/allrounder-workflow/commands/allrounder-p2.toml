@@ -1,4 +1,4 @@
-description = "Phase 2 (Task Sizing, Platform Selection & Reuse Search): Decide workflow depth (Lane 0-3), pick target platform (A-H), and find existing code to reuse"
+description = "Phase 2 (Task Sizing, Platform Selection & Reuse Search): Decide workflow depth (Lane 0-3), pick target platform (web, android, macos, desktop, backend, script, ai, game, custom), and find existing code to reuse"
 
 prompt = """
 Invoke the allrounder-workflow skill at Phase 2: Intake, Triage & Knowledge Discovery (runs on all tasks, Lanes 0-3).
@@ -11,7 +11,7 @@ Steps:
    - Lane 1 (Standard feature/bug -> runs P1,P2,P5,P6,P7,P8,P9)
    - Lane 2 (Major/greenfield/auth/payments/DB/ambiguous -> runs all P1-P9)
    - Lane 3 (AI/Agent/RAG/MCP/Eval -> runs all P1-P9 + >=20-case eval lock)
-   - Target Profile A-H (Web, Android, macOS, Desktop, Backend/CLI, Scripts, AI/MCP, Game/Embedded).
+   - Target Profile (web, android, macos, desktop, backend, script, ai, game, custom).
 2. Check .out-of-scope/*.md (if present) so rejected ideas are not repeated.
 3. Locate reuse candidates via docs/, graphify query, or rg --files first, then use <=200-line ranged reads. Check blast-radius and tag unconfirmed guesses [⚠️ UNVERIFIED].
 

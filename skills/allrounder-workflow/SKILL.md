@@ -44,9 +44,64 @@ Keep the **9 inclusive phases** ([`./references/02-core-lifecycle-and-gates.md`]
 
 ## 6. Self-Explaining Step Narration (Required at Every Step)
 Never leave the user guessing where the workflow is or which command to invoke. At every active phase/step, include a concise **4-part status update** (respecting `/allrounder-focus-mode` brevity when enabled):
-1. **Current Step (`Phase N/9 — <Name>` · Lane `<0–3>` · Profile `<A–H>`):** 1-sentence plain-English explanation of what this step does and why.
+1. **Current Step (`Phase N/9 — <Name>` · Lane `<0–3>` · Profile `<web|android|macos|desktop|backend|script|ai|game|custom>`):** 1-sentence plain-English explanation of what this step does and why.
 2. **Relevant Slash Commands & Tools (What to Use & For What):** List `1–3` `/allrounder-*` commands (plus any active `ECOSYSTEM_TOOLS.md` tool) relevant to this step with a short description of what each does.
 3. **Result / Exit Gate:** Observed outcome of the step's checks or artifact.
 4. **Next Step (`Next ->`):** State the exact next phase/command in the active Lane and whether user input or approval is required before continuing.
 
 > **Standalone CLI Path Note:** When working in an external repository that does not have a local `skills/` directory, invoke the user-scope or plugin-installed binary (`${CLAUDE_PLUGIN_ROOT:-~/.claude}/skills/allrounder-workflow/bin/allrounder.py`, `~/.gemini/skills/...`, or `~/.agent/skills/...`) and rely on `check-gate --root .`.
+
+## 7. Cross-Cutting Contracts (Single Source of Truth)
+
+The following four contracts are owned by this workflow skill and referenced by every phase skill (P1–P9). They are normative; the CLI (`allrounder.py`) is the authoritative implementation.
+
+### 7.1 Ledger Contract (Owner: Orchestrator)
+- **Orchestrator owns `CONTEXT_LEDGER.md`**. Phase agents emit a `Ledger delta` block in their artifact (modified files, active modules, errors, pending tasks) and **never edit the ledger themselves**.
+- **Apply point:** Orchestrator applies the delta and writes `CONTEXT_LEDGER.md` *after* the phase artifact is written and *before* the next phase starts.
+- **Strict check (`check-gate --strict-ledger`):** Runs only after apply. Validates: (a) no unfilled `<...>` placeholders in required sections, (b) `Modified Files` not empty unless phase legitimately has no changes (explicit `None` marker allowed), (c) each completed phase artifact is referenced in the ledger (structured table: `phase | artifact_path | status`).
+- **Reconcile mode:** `verify-ledger --from-artifacts` reads all `workflow-run/P<N>-*.md` artifacts, reconstructs the expected ledger, and diffs against `CONTEXT_LEDGER.md` (for crash recovery).
+- **Idempotent deltas:** Phase artifacts include a `Ledger delta` with explicit `phase` field; applying the same delta twice is a no-op.
+- `--strict-ledger` fails on template state; `--legacy-ledger` downgrades to a warning for one release.
+
+### 7.2 Artifact Schema, Severity & Round State
+- **Template:** `skills/allrounder-workflow/templates/PHASE-ARTIFACT.template.md` defines the schema (status, round, exit criteria table with `Oracle` column, evidence, findings with `Severity`/`Disposition`, accepted risks, ledger delta, next-phase inputs).
+- **Enums (case-normalized by validator):**
+  - `Status` ∈ {`PASS`, `CONDITIONAL`, `FAIL`, `BLOCKED`}
+  - `Result` ∈ {`PASS`, `FAIL`, `N/A`}; `Oracle` ∈ {`real`, `dom-fallback`, `static`, `n/a`}
+  - `Severity` ∈ {`blocker`, `major`, `minor`, `info`}; `Disposition` ∈ {`fixed`, `deferred`, `accepted-risk`}
+- **Cross-field rules:**
+  - `PASS` requires: all criteria `Result` ∈ {`PASS`, `N/A`} AND no open `blocker`/`major` findings AND no `PARTIAL` criteria unless an `Accepted risks` entry exists with `Approver`, `Rationale`, `Expiry`.
+  - `BLOCKED` requires: a blocked criterion OR a `DECISIONS NEEDED` section.
+  - `fixed` finding → must name a `File:line` that exists.
+- **Accepted-risk policy:** Entries require `Approver` (name/id), `Rationale` (string), `Expiry` (ISO date or `never`). Vocabulary: `blocker` > `major` > `minor` > `info`. Reuses 5-round fix-loop cap (`Round` field).
+- **PARTIAL gate policy:** Any criterion with `Oracle != real` → `Result` MUST be `PARTIAL` (never `PASS`). `PARTIAL` blocks release unless covered by an `Accepted risks` entry.
+- **Validator:** `allrounder.py check-gate --artifact --root . [--phase P<N>] [--lane N]` validates required sections, enums, cross-field rules, and that every `fixed` finding names a file; fails with `ARTIFACT_INVALID` / `ARTIFACT_MISSING` when a Lane≥2 phase artifact is missing or invalid.
+
+### 7.3 Capability Probe (No Unshipped Tool Mandates)
+- **Registry in `allrounder.py`:** Objects `{id, type, check, fallback}` where `type ∈ {command, skill, mcp}`. `run_doctor --json` emits `capabilities: [{id, type, available: bool, path?: string, fallback?: string}]`.
+  - `command`: `shutil.which(id)` on PATH
+  - `skill`: `WORKFLOW_ROOT.parent / "skills" / id / "SKILL.md"` exists
+  - `mcp`: `os.environ.get("MCP_SERVERS", "").split(",")` or config file presence
+- P1 runs `allrounder.py doctor --json` and writes `workflow-run/P1-capabilities.md` with `available`, `absent`, `optional` lists derived from the registry.
+- Phase skills say "if available, use X; otherwise use the shipped fallback Y or record N/A with a reason". **No phase may mandate a tool that is not shipped.**
+- Registry entries cover all currently mandated tools (all shipped): `check-freeze`, `egm-*`, `staged-secret-scan` → `check-gate`, `skill_scanner` → `check-gate`, `floor-guard` → `check-gate`, `qmd` (optional), `prove-run`, `verify-ledger`, `check-gate` (all built-in via `allrounder.py`).
+
+### 7.4 Non-Interactive Contract (Subagent-Safe)
+- **Machine-readable `DECISIONS NEEDED` block** emitted to stdout and written to `workflow-run/P<N>-state.json` when a phase stops for input in non-interactive mode:
+  ```json
+  {"phase": "P3", "status": "BLOCKED", "exit_code": 3,
+   "decisions_needed": [{"id": "P3-Q1", "question": "Which profile?", "options": ["web", "backend"], "impact": "changes oracle", "recommendation": "web"}],
+   "last_good_state": {"completed_criteria": [1,2], "artifacts_written": ["workflow-run/P3-SPEC.md"]}}
+  ```
+- Phase skills check `sys.stdin.isatty()` and `os.environ.get("CI")` — if non-interactive, emit the block, write state, exit 3.
+- Orchestrator or next invocation reads `P<N>-state.json`, applies answers (via CLI args or env), and continues from `last_good_state`.
+- `/clear` reworded: "reset context if the harness has a reset mechanism; fresh-subagent execution already satisfies this".
+- P3 records delegated approval explicitly: `Approved by: delegated (orchestrator)` when the user has delegated; delegation recorded in ledger before P3 may use it.
+- P7 `interrogate` gets a non-interactive path (emits `DECISIONS NEEDED` for redline items instead of prompting).
+
+### 7.5 Receipt Lifecycle (Summary)
+- `prove-run` and `check-gate` share `_compute_workspace_fingerprint(root, excludes)`. Default excludes: `workflow-run/**`.
+- Receipt schema v2 persists `excludes` and `artifact_hashes` under `schema_version: "2.0.0"`. v1 reads with implicit empty excludes.
+- `RECEIPT_STALE` prints changed paths (v2) or generic message (v1).
+- P6 records oracle commands with `prove-run` after browser checks, then writes artifact.
+- Cross-worktree: `prove-run` runs in each worktree; receipts merged by orchestrator.

@@ -6,7 +6,7 @@
   "suggestedPrompts": [
     "/allrounder Build or fix a feature end-to-end",
     "/allrounder-setup Install Allrounder skills and slash commands",
-    "/allrounder-p2 Classify task Lane (0-3) and Target Profile (A-H)"
+    "/allrounder-p2 Classify task Lane (0-3) and Target Profile (web, android, macos, desktop, backend, script, ai, game, custom)"
   ],
   "category": "Developer Tools",
   "keywords": [

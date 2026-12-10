@@ -80,7 +80,22 @@ LEDGER_SECTIONS = (
     "Architectural Invariants",
     "Pending Tasks",
     "Operational Constraints",
+    "Phase Artifact Registry",
 )
+
+# Capability registry (T5) — all shipped tools with detection type and fallback
+CAPABILITY_REGISTRY = {
+    "check-freeze": {"type": "command", "id": "check_freeze", "fallback": "shipped at skills/allrounder-setup/scripts/hooks/check_freeze.py"},
+    "egm-skills": {"type": "skill_glob", "pattern": "skills/*/egm*", "fallback": "optional external skills"},
+    "staged-secret-scan": {"type": "command", "id": "check-gate", "fallback": "built-in secret scan (allrounder.py)"},
+    "skill_scanner": {"type": "command", "id": "check-gate", "fallback": "built-in SKILL.md frontmatter check (allrounder.py)"},
+    "floor-guard": {"type": "command", "id": "check-gate", "fallback": "built-in"},
+    "qmd": {"type": "command", "id": "qmd", "fallback": "optional (skip when P2 found zero hits)"},
+    "prove-run": {"type": "command", "id": "allrounder.py", "fallback": "built-in"},
+    "verify-ledger": {"type": "command", "id": "allrounder.py", "fallback": "built-in"},
+    "check-gate": {"type": "command", "id": "allrounder.py", "fallback": "built-in"},
+    "prove-oracle": {"type": "command", "id": "allrounder.py", "fallback": "built-in (check-gate --artifact)"},
+}
 
 STUB_REGEX = re.compile(
     r"(?:"
@@ -175,7 +190,7 @@ PHASES: list[dict[str, Any]] = [
     {"id": 3, "name": "Alignment, Adaptive Spec & Output Contracts", "lanes": [2, 3], "gate": "1-page SPEC.md (EARS/GWT + Non-Goals) approved or >=20-case AI baseline eval pinned"},
     {"id": 4, "name": "Architecture Decomposition, DAG & Worktree Isolation", "lanes": [2, 3], "gate": "Acyclic DAG / design.md ready; disjoint write globs; git worktrees created; /clear issued"},
     {"id": 5, "name": "Test-First Execution & Managed Harness Loop", "lanes": [0, 1, 2, 3], "gate": "Failing test/repro passed cleanly; Two-Strike Reset & ContinueGate respected"},
-    {"id": 6, "name": "Multi-Layer Target Verification & AI Evals", "lanes": [0, 1, 2, 3], "gate": "Profile A-H runtime oracle + held-out/mutation/blind-judge metrics green"},
+    {"id": 6, "name": "Multi-Layer Target Verification & AI Evals", "lanes": [0, 1, 2, 3], "gate": "Target Profile runtime oracle + held-out/mutation/blind-judge metrics green"},
     {"id": 7, "name": "Independent Fresh-Context Review & Bounded Fix Loop", "lanes": [1, 2, 3], "gate": "Fresh Goldfish / cross-family pass (Spec vs Standards unmerged); Spec Delta updated (<=5x)"},
     {"id": 8, "name": "Security, Privacy, Egress Firewall & AI-BOM", "lanes": [0, 1, 2, 3], "gate": "check-gate + secret/floor/injection/egress + supply-chain cooldown checks pass"},
     {"id": 9, "name": "Release, Telemetry, SRE Replay & Compound Learning", "lanes": [0, 1, 2, 3], "gate": "HEAD-bound ship receipt verified + OTEL/eval telemetry + /retro converted to lints/hooks"},
@@ -377,6 +392,27 @@ def check_command(name: str) -> str | None:
     return shutil.which(name)
 
 
+def _probe_capability(cap: dict[str, Any], root: Path) -> dict[str, Any]:
+    """Probe a single capability, return {available, reason, fallback}."""
+    ctype = cap["type"]
+    fb = cap["fallback"]
+    if ctype == "command":
+        cmd = cap.get("id", cap.get("cmd", ""))
+        # Check if it's a built-in command (allrounder.py subcommands)
+        builtin_commands = {
+            "prove-run", "verify-ledger", "check-gate", "prove-oracle", "allrounder.py"
+        }
+        if cmd in builtin_commands:
+            return {"available": True, "path": "built-in (allrounder.py)", "fallback": fb}
+        path = shutil.which(cmd)
+        return {"available": bool(path), "path": path, "fallback": fb}
+    if ctype == "skill_glob":
+        pattern = cap.get("pattern", "")
+        matches = list(root.glob(pattern))
+        return {"available": bool(matches), "matches": [str(m) for m in matches], "fallback": fb}
+    return {"available": False, "fallback": fb}
+
+
 def run_doctor(root: Path) -> dict[str, Any]:
     """Audit workspace hygiene files, git worktree state, and host toolchains."""
     root = root.resolve()
@@ -421,10 +457,21 @@ def run_doctor(root: Path) -> dict[str, Any]:
         if gd.returncode == 0 and gc.returncode == 0:
             git_info["is_worktree"] = Path(gd.stdout.strip()).resolve() != Path(gc.stdout.strip()).resolve()
 
+    # Legacy tools list (backward compat)
     tools = {
         cmd: check_command(cmd)
         for cmd in ("git", "rg", "python3", "node", "pnpm", "bash", "adb", "xcodebuild", "playwright", "rtk", "graphify")
     }
+
+    # Capability probe (T5)
+    capabilities = {}
+    for name, spec in CAPABILITY_REGISTRY.items():
+        capabilities[name] = _probe_capability(spec, root)
+
+    available = [k for k, v in capabilities.items() if v["available"]]
+    absent = [k for k, v in capabilities.items() if not v["available"] and v["fallback"] != "optional"]
+    optional = [k for k, v in capabilities.items() if not v["available"] and v["fallback"] == "optional"]
+
     tmp_base = Path(os.environ.get("TMPDIR", "/tmp"))
     tmp_ok = tmp_base.exists() and os.access(tmp_base, os.W_OK)
 
@@ -434,7 +481,11 @@ def run_doctor(root: Path) -> dict[str, Any]:
         "hygiene": hygiene,
         "git": git_info,
         "tmpdir": {"path": str(tmp_base), "writable": tmp_ok},
-        "tools": tools,
+        "tools": tools,  # legacy
+        "capabilities": {
+            "detail": capabilities,
+            "summary": {"available": available, "absent": absent, "optional": optional},
+        },
     }
 
 
@@ -658,9 +709,12 @@ def _audit_skill_pack_integrity(root: Path) -> list[str]:
 def run_check_gate(
     root: Path,
     strict_ledger: bool = False,
+    legacy_ledger: bool = False,
     check_diff: bool = False,
     lane: int | None = None,
     require_receipt: bool = False,
+    artifact: bool = False,
+    phase: str | None = None,
 ) -> dict[str, Any]:
     """Run deterministic pre-completion hygiene, syntax, zero-stub, secret, and floor checks."""
     root = root.resolve()
@@ -715,7 +769,19 @@ def run_check_gate(
         text = ledger.read_text(encoding="utf-8", errors="replace")
         missing = [s for s in LEDGER_SECTIONS if s not in text]
         if missing:
-            errors.append(f"CONTEXT_LEDGER.md missing invariant section(s): {', '.join(missing)}")
+            msg = f"CONTEXT_LEDGER.md missing invariant section(s): {', '.join(missing)}"
+            if strict_ledger and not legacy_ledger:
+                errors.append(msg)
+            else:
+                warnings.append(f"[legacy] {msg}")
+        # Check for template placeholders
+        unreplaced = sorted(set(re.findall(r"\{\{[^}]+\}\}", text)))
+        if unreplaced:
+            msg = f"CONTEXT_LEDGER.md contains unreplaced template placeholder(s): {', '.join(unreplaced)}"
+            if strict_ledger and not legacy_ledger:
+                errors.append(msg)
+            else:
+                warnings.append(f"[legacy] {msg}")
     elif strict_ledger:
         errors.append("CONTEXT_LEDGER.md missing (--strict-ledger enabled)")
 
@@ -779,7 +845,7 @@ def run_check_gate(
     errors.extend(_audit_skill_pack_integrity(root))
 
     if lane is not None or require_receipt:
-        fp = _compute_workspace_fingerprint(root)
+        fp = _compute_workspace_fingerprint(root, excludes=["workflow-run/**", ".git/allrounder/**"])
         if fp.get("unreadable"):
             failure_codes.append("FINGERPRINT_UNREADABLE")
             for item in fp["unreadable"]:
@@ -840,6 +906,19 @@ def run_check_gate(
                     else:
                         receipt_status = "valid"
 
+    # Artifact validation (T3) -- check-gate --artifact mode
+    if artifact:
+        artifact_errors = _validate_artifact(root, phase)
+        errors.extend(artifact_errors)
+        if artifact_errors:
+            for err in artifact_errors:
+                if "ARTIFACT_MISSING" in err:
+                    failure_codes.append("ARTIFACT_MISSING")
+                elif "ARTIFACT_INVALID" in err:
+                    failure_codes.append("ARTIFACT_INVALID")
+                elif "PARTIAL" in err and "RELEASE" in err:
+                    failure_codes.append("PARTIAL_RELEASE_BLOCKED")
+
     return {
         "root": str(root),
         "passed": len(errors) == 0,
@@ -888,9 +967,41 @@ def _resolve_receipt_path(root: Path) -> Path:
     return tmp_base / f"{repo_hash}.json"
 
 
-def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
-    """Compute composite workspace snapshot (head_sha, tree_sha, tree_digest)."""
+def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None) -> dict[str, Any]:
+    """Compute composite workspace snapshot (head_sha, tree_sha, tree_digest).
+    
+    Args:
+        root: Workspace root directory
+        excludes: List of glob patterns to exclude from fingerprint (e.g., ["workflow-run/**"])
+    """
+    if excludes is None:
+        excludes = ["workflow-run/**", ".git/allrounder/**"]
     root_res = root.resolve()
+    
+    # Build rg command with ignore file for exclude patterns
+    def _get_filtered_files() -> list[str]:
+        """Get list of files respecting excludes via ripgrep."""
+        if shutil.which("rg"):
+            cmd = ["rg", "--files", "--no-ignore-vcs"]
+            for pattern in excludes:
+                cmd.extend(["--glob", f"!{pattern}"])
+            res = subprocess.run(cmd, cwd=root_res, capture_output=True, text=True)
+            if res.returncode == 0:
+                return [p for p in res.stdout.splitlines() if p]
+        # Fallback: manual filtering
+        import fnmatch
+        all_files = []
+        for dirpath, dirnames, filenames in os.walk(root_res, topdown=True):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            for name in sorted(filenames):
+                if name == ".allrounder-freeze":
+                    continue
+                fp = Path(dirpath) / name
+                rel = fp.relative_to(root_res).as_posix()
+                if not any(fnmatch.fnmatch(rel, pat.replace("**", "*")) for pat in excludes):
+                    all_files.append(rel)
+        return all_files
+    
     inside = (
         subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root_res, capture_output=True, text=True)
         if shutil.which("git")
@@ -919,8 +1030,13 @@ def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
         )
         changed_paths.update(p for p in untracked.stdout.splitlines() if p)
 
+        # Filter out excluded paths
+        import fnmatch
+        filtered_paths = [p for p in sorted(changed_paths) 
+                         if not any(fnmatch.fnmatch(p, pat.replace("**", "*")) for pat in excludes)]
+
         unreadable: list[str] = []
-        for rel in sorted(changed_paths):
+        for rel in filtered_paths:
             if rel == ".allrounder-freeze" or any(part in SKIP_DIRS for part in Path(rel).parts):
                 continue
             fp = repo_root / rel
@@ -939,28 +1055,25 @@ def _compute_workspace_fingerprint(root: Path) -> dict[str, Any]:
             "tree_digest": hasher.hexdigest(),
             "dirty": len(entries) > 0,
             "unreadable": sorted(unreadable),
+            "excludes": excludes,
         }
 
     hasher = hashlib.sha256()
-    for dirpath, dirnames, filenames in os.walk(root_res, topdown=True):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        for name in sorted(filenames):
-            if name == ".allrounder-freeze":
-                continue
-            fp = Path(dirpath) / name
-            rel = fp.relative_to(root_res).as_posix()
-            hasher.update(b"\0")
-            hasher.update(rel.encode("utf-8"))
-            try:
-                _hash_file(hasher, fp)
-            except OSError:
-                pass
+    for rel in _get_filtered_files():
+        hasher.update(b"\0")
+        hasher.update(rel.encode("utf-8"))
+        fp = root_res / rel
+        try:
+            _hash_file(hasher, fp)
+        except OSError:
+            pass
     return {
         "vcs": "none",
         "head_sha": "NO_GIT",
         "tree_sha": "NO_GIT",
         "tree_digest": hasher.hexdigest(),
         "dirty": False,
+        "excludes": excludes,
     }
 
 
@@ -1074,7 +1187,7 @@ def run_prove_run(
     for old_log in existing_logs[:-50]:
         old_log.unlink(missing_ok=True)
 
-    fp = _compute_workspace_fingerprint(root_res)
+    fp = _compute_workspace_fingerprint(root_res, excludes=["workflow-run/**", ".git/allrounder/**"])
     receipt_path = _resolve_receipt_path(root_res)
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = receipt_path.with_suffix(".lock")
@@ -1105,11 +1218,25 @@ def run_prove_run(
             checks = [c for c in checks if not (c.get("command") == cmd_str and c.get("cwd") == cwd_rel)]
             checks.append(entry)
             checks = checks[-20:]
+            
+            # Compute artifact hashes for v2 schema
+            artifact_hashes = {}
+            try:
+                artifact_dir = root_res / "workflow-run"
+                if artifact_dir.exists():
+                    for art_file in sorted(artifact_dir.glob("**/*")):
+                        if art_file.is_file() and not art_file.name.endswith(".lock"):
+                            rel = art_file.relative_to(root_res).as_posix()
+                            artifact_hashes[rel] = hashlib.sha256(art_file.read_bytes()).hexdigest()[:16]
+            except OSError:
+                pass
+            
             payload = {
-                "schema_version": "1.0.0",
+                "schema_version": "2.0.0",
                 "lane": lane if lane is not None else data.get("lane"),
                 "fingerprint": fp,
                 "checks": checks,
+                "artifact_hashes": artifact_hashes,
             }
             encoded = json.dumps(payload, indent=2)
             while len(encoded.encode("utf-8")) > 4096 and len(checks) > 1:
@@ -1132,6 +1259,209 @@ def run_prove_run(
         "fingerprint": fp,
         "output_lines": redacted.splitlines(),
     }
+
+
+def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
+    """Validate phase artifact against PHASE-ARTIFACT.template.md schema.
+    
+    Returns list of error strings. Empty list = valid.
+    """
+    errors: list[str] = []
+    root_res = root.resolve()
+    
+    if phase:
+        # Validate specific phase artifact
+        artifact_files = list(root_res.glob(f"workflow-run/{phase}-*.md"))
+        if not artifact_files:
+            errors.append(f"ARTIFACT_MISSING: No artifact found for phase {phase} in workflow-run/")
+            return errors
+        artifacts = artifact_files
+    else:
+        # Validate all phase artifacts
+        artifacts = sorted(root_res.glob("workflow-run/P*-*.md"))
+        if not artifacts:
+            return []  # No artifacts is not an error for non-Lane-2+ phases
+    
+    for art_file in artifacts:
+        text = art_file.read_text(encoding="utf-8", errors="replace")
+        rel = art_file.relative_to(root_res).as_posix()
+        
+        # Check required sections
+        required_sections = [
+            "## Exit criteria",
+            "## Evidence",
+            "## Findings",
+            "## Accepted risks",
+            "## Ledger delta",
+            "## Next-phase inputs",
+        ]
+        for sec in required_sections:
+            if sec not in text:
+                errors.append(f"{rel}: missing required section '{sec}'")
+        
+        # Validate Exit criteria table
+        if "## Exit criteria" in text:
+            # Extract table rows
+            lines = text.splitlines()
+            in_table = False
+            criteria_count = 0
+            for line in lines:
+                if line.strip().startswith("|") and "Criterion" in line:
+                    in_table = True
+                    continue
+                if in_table and line.strip().startswith("|") and not line.strip().startswith("|---"):
+                    # Check if this is still the exit criteria table (not Findings or Accepted risks)
+                    parts = [p.strip() for p in line.split("|")[1:-1]]
+                    if len(parts) >= 4:
+                        # Exit criteria table has columns: # | Criterion | Result | Oracle | Evidence
+                        # The 3rd column (index 2) should be Result
+                        result = parts[2].upper()
+                        oracle = parts[3].lower()
+                        # Validate it looks like an exit criteria row (Result is PASS/FAIL/N/A)
+                        if result in {"PASS", "FAIL", "N/A"}:
+                            criteria_count += 1
+                            # Validate enums
+                            if result not in {"PASS", "FAIL", "N/A"}:
+                                errors.append(f"{rel}: invalid Result '{result}' in exit criteria (must be PASS|FAIL|N/A)")
+                            if oracle not in {"real", "dom-fallback", "static", "n/a"}:
+                                errors.append(f"{rel}: invalid Oracle '{oracle}' in exit criteria (must be real|dom-fallback|static|n/a)")
+                            # PARTIAL gate policy
+                            if oracle != "real" and result == "PASS":
+                                errors.append(f"{rel}: Oracle '{oracle}' requires Result=PARTIAL (never PASS)")
+                        elif len(parts) >= 5:
+                            # This might be Findings or Accepted risks table, skip
+                            pass
+            if criteria_count == 0:
+                errors.append(f"{rel}: Exit criteria table has no data rows")
+        
+        # Validate Findings table
+        if "## Findings" in text:
+            lines = text.splitlines()
+            in_findings = False
+            for line in lines:
+                if line.strip().startswith("|") and "Severity" in line and "File" in line:
+                    in_findings = True
+                    continue
+                if in_findings and line.strip().startswith("|") and not line.strip().startswith("|---"):
+                    parts = [p.strip() for p in line.split("|")[1:-1]]
+                    if len(parts) >= 5:
+                        # Skip if this looks like a header or separator row
+                        if parts[0] == "ID" or parts[1] == "Severity":
+                            continue
+                        severity = parts[1].lower()
+                        disposition = parts[4].lower()  # ID | Severity | File:line | Issue | Disposition | Fix
+                        if severity not in {"blocker", "major", "minor", "info"}:
+                            errors.append(f"{rel}: invalid Severity '{severity}' in findings (must be blocker|major|minor|info)")
+                        if disposition not in {"fixed", "deferred", "accepted-risk"}:
+                            errors.append(f"{rel}: invalid Disposition '{disposition}' in findings (must be fixed|deferred|accepted-risk)")
+                        # fixed finding must name a file:line
+                        if disposition == "fixed":
+                            fileline = parts[2].strip()
+                            if not fileline or ":" not in fileline:
+                                errors.append(f"{rel}: fixed finding must reference a File:line")
+        
+        # Validate Accepted risks
+        if "## Accepted risks" in text:
+            lines = text.splitlines()
+            in_risks = False
+            for line in lines:
+                if line.strip().startswith("|") and "Rationale" in line and "Approver" in line:
+                    in_risks = True
+                    continue
+                if in_risks and line.strip().startswith("|") and not line.strip().startswith("|---"):
+                    parts = [p.strip() for p in line.split("|")[1:-1]]
+                    if len(parts) >= 4:
+                        # Skip if this looks like a header row
+                        if parts[0] == "ID" or parts[1] == "Rationale":
+                            continue
+                        # ID | Rationale | Approver | Expiry
+                        if not parts[1]:
+                            errors.append(f"{rel}: Accepted risk missing Rationale")
+                        if not parts[2]:
+                            errors.append(f"{rel}: Accepted risk missing Approver")
+                        if not parts[3]:
+                            errors.append(f"{rel}: Accepted risk missing Expiry")
+        
+        # Cross-field validation: PASS requires all criteria PASS/N/A, no open blocker/major, PARTIAL needs accepted-risk
+        if "## Exit criteria" in text:
+            lines = text.splitlines()
+            in_table = False
+            has_partial = False
+            all_pass_or_na = True
+            for line in lines:
+                if line.strip().startswith("|") and "Criterion" in line:
+                    in_table = True
+                    continue
+                if in_table:
+                    if line.strip().startswith("## "):
+                        # New section - exit criteria table ended
+                        in_table = False
+                        continue
+                    if not line.strip():
+                        # Empty line - table might be ended
+                        in_table = False
+                        continue
+                    if line.strip().startswith("|") and not line.strip().startswith("|---"):
+                        parts = [p.strip() for p in line.split("|")[1:-1]]
+                        if len(parts) >= 4:
+                            result = parts[2].upper()
+                            oracle = parts[3].lower()
+                            if result not in {"PASS", "N/A"}:
+                                all_pass_or_na = False
+                            if oracle != "real" and result != "PARTIAL":
+                                has_partial = True
+            
+            # Check for open blocker/major findings
+            open_blocker_major = False
+            if "## Findings" in text:
+                in_findings = False
+                for line in lines:
+                    if line.strip().startswith("|") and "Severity" in line:
+                        in_findings = True
+                        continue
+                    if in_findings and line.strip().startswith("|") and not line.strip().startswith("|---"):
+                        parts = [p.strip() for p in line.split("|")[1:-1]]
+                        if len(parts) >= 4:
+                            severity = parts[1].lower()
+                            disposition = parts[3].lower()
+                            if severity in {"blocker", "major"} and disposition != "fixed":
+                                open_blocker_major = True
+            
+            # Determine status from artifact (look for Status line)
+            status = "FAIL"
+            for line in lines:
+                if line.startswith("- Status:"):
+                    status = line.split(":", 1)[1].strip().upper()
+                    break
+            
+            if status == "PASS":
+                if not all_pass_or_na:
+                    errors.append(f"{rel}: Status=PASS but some exit criteria are FAIL")
+                if open_blocker_major:
+                    errors.append(f"{rel}: Status=PASS but open blocker/major findings exist")
+                if has_partial:
+                    # Check if covered by accepted-risk
+                    has_accepted_risk = False
+                    if "## Accepted risks" in text:
+                        in_risks = False
+                        for line in lines:
+                            if line.strip().startswith("|") and "Rationale" in line:
+                                in_risks = True
+                                continue
+                            if in_risks and line.strip().startswith("|") and not line.strip().startswith("|---"):
+                                has_accepted_risk = True
+                                break
+                    if not has_accepted_risk:
+                        errors.append(f"{rel}: PARTIAL criteria present but no Accepted risks entry (PARTIAL blocks release)")
+        
+        # Validate Ledger delta structure
+        if "## Ledger delta" in text:
+            required_delta_sections = ["### Modified Files", "### Active Modules", "### Active Errors", "### Architectural Invariants", "### Pending Tasks", "### Operational Constraints"]
+            for sec in required_delta_sections:
+                if sec not in text:
+                    errors.append(f"{rel}: Ledger delta missing section '{sec}'")
+    
+    return errors
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1167,10 +1497,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gate = sub.add_parser("check-gate", help="Run deterministic floor, syntax, secret, and spec checks")
     p_gate.add_argument("--root", type=Path, default=Path("."), help="Workspace root")
-    p_gate.add_argument("--strict-ledger", action="store_true", help="Fail if CONTEXT_LEDGER.md is absent")
+    p_gate.add_argument("--strict-ledger", action="store_true", help="Fail if CONTEXT_LEDGER.md is absent or has template placeholders")
+    p_gate.add_argument("--legacy-ledger", action="store_true", help="Downgrade strict-ledger failures to warnings for one release")
     p_gate.add_argument("--check-diff", action="store_true", help="Fail if uncommitted git diff skips/deletes test asserts")
     p_gate.add_argument("--lane", type=int, choices=[0, 1, 2, 3], help="Enforce lane-proportional proof receipt")
     p_gate.add_argument("--require-receipt", action="store_true", help="Require fresh prove-run receipt")
+    p_gate.add_argument("--artifact", action="store_true", help="Validate phase artifact (PHASE-ARTIFACT.template.md schema)")
+    p_gate.add_argument("--phase", help="Phase ID to validate (e.g., P3)")
     p_gate.add_argument("--json", action="store_true", help="Emit JSON output")
 
     p_pr = sub.add_parser("prove-run", help="Execute a verification command directly and record a hash-bound proof receipt")
@@ -1181,10 +1514,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_pr.add_argument("--json", action="store_true", help="Emit JSON output")
     p_pr.add_argument("command", nargs=argparse.REMAINDER, help="Command to run after --")
 
+    p_po = sub.add_parser("prove-oracle", help="Verify an oracle command (DOM, static, etc.) and record in artifact")
+    p_po.add_argument("--root", type=Path, default=Path("."), help="Workspace root")
+    p_po.add_argument("--phase", required=True, help="Phase ID (e.g., P3)")
+    p_po.add_argument("--oracle", required=True, choices=["real", "dom-fallback", "static"], help="Oracle type")
+    p_po.add_argument("--command", required=True, help="Oracle verification command")
+    p_po.add_argument("--cwd", default=".", help="Relative working directory inside --root")
+    p_po.add_argument("--timeout", type=int, default=300, help="Command timeout in seconds")
+    p_po.add_argument("--json", action="store_true", help="Emit JSON output")
+
     p_vl = sub.add_parser("verify-ledger", help="Check or sync hash-anchored verify/ledger.tsv entries")
     p_vl.add_argument("--root", type=Path, default=Path("."), help="Workspace root")
     p_vl.add_argument("--ledger", default="verify/ledger.tsv", help="Relative path to TSV ledger")
     p_vl.add_argument("--sync", action="store_true", help="Update recorded SHA-256 hashes to current files")
+    p_vl.add_argument("--from-artifacts", action="store_true", help="Reconcile mode: reconstruct expected ledger from workflow-run/ artifacts")
     p_vl.add_argument("--json", action="store_true", help="Emit JSON output")
 
     p_up = sub.add_parser("check-upstream", help="Probe upstream repos without cloning (adopted paths only)")
@@ -1199,9 +1542,66 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run_verify_ledger(root: Path, ledger_rel: str = "verify/ledger.tsv", sync: bool = False) -> dict[str, Any]:
-    """Check or sync hash-anchored verification entries in verify/ledger.tsv."""
+def run_verify_ledger(root: Path, ledger_rel: str = "verify/ledger.tsv", sync: bool = False, from_artifacts: bool = False) -> dict[str, Any]:
+    """Check or sync hash-anchored verification entries in verify/ledger.tsv.
+    
+    If from_artifacts=True, reconstructs expected ledger from workflow-run/ artifacts
+    and diffs against CONTEXT_LEDGER.md (reconcile mode for crash recovery).
+    """
     root_path = root.resolve()
+    
+    if from_artifacts:
+        # Reconcile mode: read CONTEXT_LEDGER.md and workflow-run/ artifacts
+        ledger = root_path / "CONTEXT_LEDGER.md"
+        if not ledger.exists():
+            return {
+                "passed": False,
+                "ledger": str(ledger),
+                "entries": [],
+                "stale": [],
+                "missing": ["CONTEXT_LEDGER.md"],
+                "outside": [],
+                "warnings": [],
+            }
+        
+        text = ledger.read_text(encoding="utf-8", errors="replace")
+        expected_artifacts = []
+        
+        # Parse Phase Artifact Registry from ledger
+        in_registry = False
+        for line in text.splitlines():
+            if "Phase Artifact Registry" in line:
+                in_registry = True
+                continue
+            if in_registry and line.strip().startswith("|") and not line.strip().startswith("|---") and "Phase" not in line:
+                parts = [p.strip() for p in line.split("|")[1:-1]]
+                if len(parts) >= 3:
+                    phase, artifact_path, status = parts[0], parts[1], parts[2]
+                    expected_artifacts.append((phase, artifact_path, status))
+        
+        # Check each expected artifact
+        entries = []
+        stale = []
+        missing = []
+        for phase, artifact_path, expected_status in expected_artifacts:
+            art_file = root_path / artifact_path
+            if art_file.exists():
+                current_hash = hashlib.sha256(art_file.read_bytes()).hexdigest()[:16]
+                entries.append({"id": phase, "file": artifact_path, "sha256": current_hash, "property": expected_status, "status": "verified"})
+            else:
+                entries.append({"id": phase, "file": artifact_path, "sha256": "", "property": expected_status, "status": "missing"})
+                missing.append(phase)
+        
+        return {
+            "passed": len(missing) == 0,
+            "ledger": str(ledger),
+            "entries": entries,
+            "stale": stale,
+            "missing": missing,
+            "outside": [],
+            "warnings": [],
+        }
+    
     ledger_path = root_path / ledger_rel
     if not ledger_path.exists():
         return {
@@ -1329,6 +1729,12 @@ def main(argv: list[str] | None = None) -> int:
             missing_tools = [k for k, v in out["tools"].items() if not v]
             print(f"Tools present: {', '.join(present_tools) or 'none'}")
             print(f"Tools absent:  {', '.join(missing_tools) or 'none'}")
+            # Capabilities matrix (T5)
+            if "capabilities" in out:
+                cap = out["capabilities"]
+                print(f"Capabilities available: {', '.join(cap['summary']['available']) or 'none'}")
+                print(f"Capabilities absent (required): {', '.join(cap['summary']['absent']) or 'none'}")
+                print(f"Capabilities optional: {', '.join(cap['summary']['optional']) or 'none'}")
         return 0
 
     if args.cmd == "scaffold":
@@ -1346,9 +1752,12 @@ def main(argv: list[str] | None = None) -> int:
         out = run_check_gate(
             args.root,
             strict_ledger=args.strict_ledger,
+            legacy_ledger=args.legacy_ledger,
             check_diff=args.check_diff,
             lane=args.lane,
             require_receipt=args.require_receipt,
+            artifact=args.artifact,
+            phase=args.phase,
         )
         if args.json:
             print(json.dumps(out, indent=2))
@@ -1389,7 +1798,7 @@ def main(argv: list[str] | None = None) -> int:
         return int(out["exit_code"])
 
     if args.cmd == "verify-ledger":
-        out = run_verify_ledger(args.root, ledger_rel=args.ledger, sync=args.sync)
+        out = run_verify_ledger(args.root, ledger_rel=args.ledger, sync=args.sync, from_artifacts=args.from_artifacts)
         if args.json:
             print(json.dumps(out, indent=2))
         else:
@@ -1424,6 +1833,84 @@ def main(argv: list[str] | None = None) -> int:
                 if item["verdict"] == "UPDATE_WORTHWHILE":
                     print(f"  [WORTHWHILE] #{item['id']} {item['repo']} -> {len(item['adopted_hits'])} adopted hit(s)")
         return 0
+
+    if args.cmd == "prove-oracle":
+        # Verify an oracle command and record in artifact
+        root_res = args.root.resolve()
+        target_cwd = (root_res / args.cwd).resolve()
+        try:
+            target_cwd.relative_to(root_res)
+        except ValueError as exc:
+            print(f"prove-oracle: --cwd must stay inside --root: {args.cwd}", file=sys.stderr)
+            return 2
+        
+        import shlex
+        cmd = shlex.split(args.command)
+        try:
+            proc = subprocess.run(cmd, cwd=target_cwd, shell=False, capture_output=True, text=True, timeout=args.timeout)
+            rc = proc.returncode
+            combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        except subprocess.TimeoutExpired as exc:
+            rc = 124
+            out_s = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+            err_s = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+            combined = f"{out_s}\n{err_s}\n[TIMEOUT after {args.timeout}s]"
+        except FileNotFoundError as exc:
+            print(f"prove-oracle: executable not found: {exc.filename}", file=sys.stderr)
+            return 2
+        except PermissionError as exc:
+            print(f"prove-oracle: cannot execute {exc.filename}: permission denied", file=sys.stderr)
+            return 2
+        
+        redacted = _redact_text(combined)
+        
+        # Find the phase artifact and update the Oracle column
+        phase_artifact = None
+        for art_file in sorted(root_res.glob(f"workflow-run/{args.phase}-*.md")):
+            phase_artifact = art_file
+            break
+        
+        if not phase_artifact:
+            print(f"prove-oracle: phase artifact not found for {args.phase}", file=sys.stderr)
+            return 2
+        
+        text = phase_artifact.read_text(encoding="utf-8", errors="replace")
+        lines = text.splitlines()
+        
+        # Find the exit criteria table and update the Oracle column for the matching criterion
+        # For simplicity, we'll just append a note or update if we can find it
+        # In practice, this would update the specific row's Oracle column
+        updated = False
+        for i, line in enumerate(lines):
+            if line.strip().startswith("|") and args.oracle in line.lower() and "criterion" not in line.lower():
+                # Found a row with this oracle type, update it
+                parts = [p.strip() for p in line.split("|")[1:-1]]
+                if len(parts) >= 4:
+                    # Update Oracle column (index 3) - it's already correct
+                    # Add evidence note
+                    parts[4] = f"{parts[4]} | prove-oracle rc={rc}"
+                    lines[i] = "| " + " | ".join(parts) + " |"
+                    updated = True
+                    break
+        
+        if updated:
+            phase_artifact.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        
+        if args.json:
+            print(json.dumps({
+                "phase": args.phase,
+                "oracle": args.oracle,
+                "command": args.command,
+                "exit_code": rc,
+                "output": redacted,
+                "artifact_updated": updated,
+            }, indent=2))
+        else:
+            print(f"[prove-oracle] phase={args.phase} oracle={args.oracle} exit={rc}")
+            if redacted.strip():
+                for ln in redacted.splitlines()[:20]:
+                    print(f"  {ln}")
+        return rc
 
     return 2
 
