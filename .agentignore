@@ -3,6 +3,7 @@
 # Agents must inspect mapping-results/, graphify-results/**/*.md, or research-study/*.md first.
 
 temp_repos/
+vendor/
 graphify-out/
 graphify-results/**/graphify-out/
 research-study/**/_extract/

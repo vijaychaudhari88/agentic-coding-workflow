@@ -1,6 +1,7 @@
 # Scope `graphify extract . --code-only` at project root to workspace tooling only.
 # Individual corpus graphs already reside in graphify-results/.
 temp_repos/
+vendor/
 graphify-out/
 graphify-results/
 mapping-results/

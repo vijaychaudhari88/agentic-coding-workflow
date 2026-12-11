@@ -17,7 +17,9 @@ Canonical state anchor protected across context compaction cycles. Update before
 - `skills/allrounder-workflow/SKILL.md` — portable AAIF skill for the universal Allrounder workflow (Web, Android, macOS, PC Desktop, Backend, Scripts, AI/Eval), including modular sub-skills, personas, skill CI, runtime guardrails, and receipts
 - `docs/` (`README.md`, `01`–`06`) & `README.md` — holistic project architecture documentation and Allrounder proposal summary
 - `workflows/allrounder/` (`README.md`, `01`–`05`, `templates/`, `bin/allrounder.py`, `bin/upstream_watch.py`, `upstream-sources.json`, `tests/`) — 9-phase inclusive workflow across 40 source repos (`#1–#33` cloned + `#34–#40` external), zero-clone upstream watcher, swappable profiles, and tested CLI router/gate
-- `skills/` (`allrounder-setup`, `allrounder-workflow`, `allrounder-p1`–`p9`, `token-economy`, `release-manifest.json` with 138 files) — cross-harness installers, ecosystem/token-saver scanner (`scan_ecosystem.py`), interactive initializer (`init-project.py`), and `allrounder-*` slash commands (`.md` + `.toml`)
+- `scripts/vendor_upstream.py` — license-gated, SHA-pinned snapshot of adopted upstream sources into `vendor/upstream/` (local clones first, pinned tarball for un-cloned repos, never a clone)
+- `vendor/upstream/` — committed audit snapshot: 24 license-clean repos, 2205 files, `vendor-manifest.json` (per-file blob hashes) + `NOTICE.md`; excluded from search/agents/gates, not installed
+- `skills/` (`allrounder-setup`, `allrounder-workflow`, `allrounder-p1`–`p9`, `token-economy`, `release-manifest.json` with 157 files) — cross-harness installers, ecosystem/token-saver scanner (`scan_ecosystem.py`), interactive initializer (`init-project.py`), and `allrounder-*` slash commands (`.md` + `.toml`)
 - `research-study/token-economy-optimization/` — verbatim extract, evidence audit, pillar deep dives, and 3 required deliverables
 
 ## 2. Active Modules
@@ -44,7 +46,7 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Built holistic project docs (`docs/`, `README.md`) and universal Allrounder Workflow suite (`workflows/allrounder/`, `skills/allrounder-workflow/`, tested via `unittest`).
 - [x] Added zero-clone two-plane update system (`upstream_watch.py`, `upstream-sources.json`, `release-manifest.json`, `.github/workflows/allrounder-monthly-upstream-check.yml`), ecosystem/token-saver scanner (`scan_ecosystem.py`), and external repo integrations (`#34–#40` + `spec-driven-development` Phase 0/V1–V2 gates).
 - [x] Commit and push verified workspace files to `origin` (`.gitignore` protects `temp_repos/` and `**/graphify-out/`).
-- [x] Audited + fixed Allrounder plugin rounds 1–2 (A1–A11, B1–B9, C1–C15, D1–D4, E1–E6, F1–F3, R1–R15): report in `ALLROUNDER_FIX_REPORT.md`; 96 unit tests OK, `check-workspace.sh` ALL CHECKS PASSED, manifest rebuilt (156 files, v2.0.0). Committed & pushed: `agentic-coding-workflow` `d7f095b`; `allrounder-workflow-plugins` `86e1e8a`.
+- [x] Audited + fixed Allrounder plugin rounds 1–2 (A1–A11, B1–B9, C1–C15, D1–D4, E1–E6, F1–F3, R1–R15): report in `ALLROUNDER_FIX_REPORT.md`; 96 unit tests OK, `check-workspace.sh` ALL CHECKS PASSED, manifest rebuilt (157 files, v2.0.0).
 - [x] EGM review stages 1–9 complete: 8 Blockers (BL-1..BL-8) + 16 Majors (CM-1..CM-16) resolved in `.egm/workflow-issue-fixes/design_draft.md`.
 - [x] Stage 10 (Approval) complete — APPROVED.
 - [x] Implementation across 10 target file groups complete:
@@ -53,6 +55,12 @@ Canonical state anchor protected across context compaction cycles. Update before
   - Created Recall app target project (React 19 + Vite + TS, Vitest + Testing Library, localStorage)
   - Fixed all 106 Recall app tests (AddCardForm Enter key, App initialization, StatsBar zero stats)
   - Verified allrounder workflow against Recall app: doctor, classify, phases, prove-run, check-gate --artifact --legacy-ledger all pass
+- [x] Both repositories pushed with updated READMEs and rebuilt manifests:
+  - `agentic-coding-workflow` main → `5466144` (README + manifest)
+  - `allrounder-workflow-plugins` main → `955eb39` (README + manifest)
+  - Both pass `check-gate --artifact --legacy-ledger`
+- [x] Upstream source adoption (EGM-approved design `.egm/upstream-source-adoption/design.md`): `scripts/vendor_upstream.py` + `vendor/upstream/` snapshot (24 repos, 2205 files; license-gated: 16 repos skipped for missing/restricted licenses, `plannotator` over budget), `VENDORED_UPDATE` verdict in `upstream_watch.py`, gate/ignore exclusions, 8 new tests in `test_update_system.py`.
+- [ ] Pre-existing flake: `test_prove_run_redaction_lane0_and_receipt_gates` fails with `RECEIPT_STALE` in this environment (fails identically with the unmodified `allrounder.py`); not caused by the vendor work.
 
 ## 6. Operational Constraints
 - Zero-stub policy on `scripts/` and `.githooks/` (enforced deterministically by `scripts/stub-audit.py`).
