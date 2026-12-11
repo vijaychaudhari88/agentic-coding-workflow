@@ -107,6 +107,9 @@ All workflow code, templates, references, and attribution live directly inside `
 
 See [skills/README.md](./skills/README.md) and [skills/allrounder-workflow/commands/README.md](./skills/allrounder-workflow/commands/README.md) for the full catalog.
 
+## Vendored Upstream Sources (`vendor/upstream/`)
+An audit snapshot of the license-clean upstream sources adopted by the workflow, pinned by SHA with per-file blob hashes in `vendor/upstream/vendor-manifest.json` and attribution in `vendor/upstream/NOTICE.md`. It is reference material only: the installer does not copy it into user workspaces.
+
 ## Source & Maintenance
 Automatically synced from [`{SOURCE_SLUG}`](https://github.com/{SOURCE_SLUG}).
 """
@@ -202,6 +205,7 @@ def export_plugin_repo(source_root: Path, dest_dir: Path, target_repo: str = "vi
     dest_dir.mkdir(parents=True, exist_ok=True)
 
     _copy_entry(source_root / "skills", dest_dir / "skills")
+    _copy_entry(source_root / "vendor" / "upstream", dest_dir / "vendor" / "upstream")
     for sub in ("bin", "tests"):
         _copy_entry(source_root / "workflows" / "allrounder" / sub, dest_dir / "workflows" / "allrounder" / sub)
     for item in MANIFEST_ITEMS:

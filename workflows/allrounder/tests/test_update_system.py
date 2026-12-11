@@ -708,13 +708,19 @@ class TestInstallerDefects(unittest.TestCase):
 
 
 MIT_LICENSE_TEXT = "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n"
+VENDOR_SCRIPT = ROOT / "scripts" / "vendor_upstream.py"
 
 
+def vendor_upstream_module():
+    spec = importlib.util.spec_from_file_location("vendor_upstream", VENDOR_SCRIPT)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@unittest.skipUnless(VENDOR_SCRIPT.is_file(), "vendor_upstream.py is not part of this distribution")
 class TestVendorUpstreamSnapshot(unittest.TestCase):
-    VENDOR_SPEC = importlib.util.spec_from_file_location("vendor_upstream", ROOT / "scripts" / "vendor_upstream.py")
-    assert VENDOR_SPEC is not None and VENDOR_SPEC.loader is not None
-    vendor_upstream = importlib.util.module_from_spec(VENDOR_SPEC)
-    VENDOR_SPEC.loader.exec_module(vendor_upstream)
 
     def _workspace(self, root: Path, *, license_text: str | None = MIT_LICENSE_TEXT) -> Path:
         registry = {
@@ -915,10 +921,6 @@ class TestVendorUpstreamSnapshot(unittest.TestCase):
             digest = (wf / "UPSTREAM_DIGEST.md").read_text(encoding="utf-8")
             self.assertIn("Vendored Snapshot Updates", digest)
             self.assertIn("vendor/upstream/acme__fake-repo/skills/foo/SKILL.md", digest)
-
-
-def vendor_upstream_module():
-    return TestVendorUpstreamSnapshot.vendor_upstream
 
 
 if __name__ == "__main__":
