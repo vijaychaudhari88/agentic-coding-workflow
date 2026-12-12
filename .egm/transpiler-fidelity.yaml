@@ -1,0 +1,22 @@
+# Build-Time Transpiler Fidelity Verification Configuration
+# All settings for the verification gate and transpiler
+
+contract_version: "1.0"
+semantic_hash_algorithm: "sha256-canonical-json-v1"
+max_staleness_days: 7
+gate_policy: "BLOCK"  # BLOCK | WARN | DEGRADE
+allow_list: []
+time_tolerance_minutes: 5
+verify_skills_metadata: true
+
+# Hash algorithm configuration
+hash_algorithm: "sha256"
+vendor_manifest_algorithm: "sha256"  # For new manifests; reads sha1 for compat
+
+# Excerpt limits for signature computation
+max_excerpt_lines: 0  # 0 = no limit (full file)
+max_excerpt_bytes: 0  # 0 = no limit
+
+# Migration settings
+migration_dry_run_default: true
+strict_mode_after_migration: true

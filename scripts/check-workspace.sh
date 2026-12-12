@@ -14,6 +14,8 @@ required_files=(
   "AGENTS.md"
   "CLAUDE.md"
   "CONTEXT_LEDGER.md"
+  "docs/11-adoption-protocol.md"
+  "scripts/adoption_check.py"
   "scripts/bounded-exec.sh"
   "scripts/stub-audit.py"
   "scripts/check-workspace.sh"
@@ -38,6 +40,9 @@ echo "OK: shell syntax valid."
 
 echo "=== 3. Deterministic stub, AST, ledger, skill, and link audit ==="
 python3 scripts/stub-audit.py --all --check-links
+python3 scripts/adoption_check.py --root .
+python3 scripts/build_skills.py --compile --offline --contract-version 1.0 --sync-manifest
+python3 skills/allrounder-workflow/bin/allrounder.py check-gate --verify-transpiler-fidelity --strict
 
 echo "=== 4. Verify .ignore shields temp_repos and graph.json ==="
 if command -v rg >/dev/null 2>&1; then

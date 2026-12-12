@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import shutil
 import sys
@@ -41,6 +42,116 @@ def _copy_entry(src: Path, dst: Path) -> None:
     elif src.is_file():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+
+
+def _propagate_transpiler_metadata(source_root: Path, dest_dir: Path) -> None:
+    """Propagate semantic hash metadata from build/compiled/ to distilled skills/ files.
+    
+    Reads component.md files from build/compiled/ and adds semantic hash metadata
+    as frontmatter to corresponding skills/ files, or creates .meta.json sidecars.
+    """
+    build_root = source_root / "build" / "compiled"
+    if not build_root.is_dir():
+        return
+
+    skills_root = dest_dir / "skills"
+    if not skills_root.is_dir():
+        return
+
+    # Build a mapping from local_file path to semantic_hash metadata
+    metadata_map = {}  # local_file_path -> {semantic_hash, contract_version, transpiled_at, source_sha, source_path}
+
+    for vendor_dir in sorted((source_root / "build" / "compiled").iterdir()):
+        if not vendor_dir.is_dir():
+            continue
+        for comp_md in vendor_dir.rglob("component.md"):
+            try:
+                content = comp_md.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if not content.startswith("---"):
+                continue
+            parts = content.split("---", 2)
+            if len(parts) < 3:
+                continue
+            fm_text = parts[1].strip()
+            fm = {}
+            for line in fm_text.splitlines():
+                if ":" in line:
+                    key, val = line.split(":", 1)
+                    fm[key.strip()] = val.strip().strip('"')
+
+            # Extract metadata
+            semantic_hash = fm.get("semantic_hash", "")
+            contract_version = fm.get("contract_version", "")
+            transpiled_at = fm.get("transpiled_at", "")
+            source_sha = fm.get("source_sha", "")
+            source_path = fm.get("source_path", "")
+
+            if not semantic_hash:
+                continue
+
+            # Map each local_file to this metadata
+            for df in fm.get("distilled_files", []):
+                local_path = df.get("local_path", "")
+                if local_path:
+                    metadata_map[local_path] = {
+                        "semantic_hash": semantic_hash,
+                        "contract_version": fm.get("contract_version", ""),
+                        "transpiled_at": fm.get("transpiled_at", ""),
+                        "source_sha": fm.get("source_sha", ""),
+                        "source_path": fm.get("source_path", ""),
+                    }
+
+    # Apply metadata to skills/ files
+    for local_path, meta in metadata_map.items():
+        skill_file = dest_dir / local_path
+        if not skill_file.is_file():
+            continue
+
+        # Read existing content
+        content = skill_file.read_text(encoding="utf-8")
+        
+        # Add metadata as frontmatter or update existing frontmatter
+        if content.startswith("---"):
+            parts = content.split("---", 2)
+            if len(parts) >= 3:
+                fm_text = parts[1].strip()
+                body = parts[2].lstrip()
+                
+                # Check if metadata already present
+                if "semantic_hash:" in fm_text:
+                    # Already has metadata, update it
+                    lines = fm_text.splitlines()
+                    new_lines = []
+                    for line in lines:
+                        if line.startswith("semantic_hash:"):
+                            line = f"semantic_hash: {metadata_map[local_path].get('semantic_hash', '')}"
+                        elif line.startswith("contract_version:"):
+                            line = f"contract_version: {metadata_map[local_path].get('contract_version', '')}"
+                        elif line.startswith("transpiled_at:"):
+                            line = f"transpiled_at: {metadata_map[local_path].get('transpiled_at', '')}"
+                        elif line.startswith("source_sha:"):
+                            line = f"source_sha: {metadata_map[local_path].get('source_sha', '')}"
+                        elif line.startswith("source_path:"):
+                            line = f"source_path: {metadata_map[local_path].get('source_path', '')}"
+                        new_lines.append(line)
+                    new_fm = "\n".join(new_lines)
+                    new_content = f"---\n{new_fm}\n---\n{body}"
+                    skill_file.write_text(new_content, encoding="utf-8")
+                else:
+                    # Add metadata to existing frontmatter
+                    new_fm = fm_text + f"\nsemantic_hash: {meta['semantic_hash']}\ncontract_version: {meta['contract_version']}\ntranspiled_at: {meta['transpiled_at']}\nsource_sha: {meta['source_sha']}\nsource_path: {meta['source_path']}"
+                    new_content = f"---\n{new_fm}\n---\n{body}"
+                    skill_file.write_text(new_content, encoding="utf-8")
+            continue
+
+        # No frontmatter - add one with metadata
+        meta = metadata_map.get(local_path, {})
+        if meta:
+            new_fm = f"semantic_hash: {meta.get('semantic_hash', '')}\ncontract_version: {meta.get('contract_version', '')}\ntranspiled_at: {meta.get('transpiled_at', '')}\nsource_sha: {meta.get('source_sha', '')}\nsource_path: {meta.get('source_path', '')}"
+            new_content = f"---\n{new_fm}\n---\n\n{content}"
+            skill_file.write_text(new_content, encoding="utf-8")
 
 
 def _rewrite_repo_slug(path: Path, target_repo: str) -> None:
@@ -109,6 +220,9 @@ See [skills/README.md](./skills/README.md) and [skills/allrounder-workflow/comma
 
 ## Vendored Upstream Sources (`vendor/upstream/`)
 An audit snapshot of the license-clean upstream sources adopted by the workflow, pinned by SHA with per-file blob hashes in `vendor/upstream/vendor-manifest.json` and attribution in `vendor/upstream/NOTICE.md`. It is reference material only: the installer does not copy it into user workspaces.
+
+## Build-Time Transpiler Fidelity
+Distilled `skills/` files carry self-describing provenance metadata (`semantic_hash`, `source_sha`, `source_path`, `transpiled_at`, `contract_version`) propagated from the build pipeline. The upstream source material is verified at build time in the source repository — agents in user workspaces read only the distilled skills and do not need the reference sources. See the [design document](https://github.com/{SOURCE_SLUG}/blob/main/docs/designs/build-time-transpiler-fidelity-verification.md) for details.
 
 ## Source & Maintenance
 Automatically synced from [`{SOURCE_SLUG}`](https://github.com/{SOURCE_SLUG}).
@@ -238,6 +352,9 @@ def export_plugin_repo(source_root: Path, dest_dir: Path, target_repo: str = "vi
         ):
             utext = utext.replace(old_p, new_p)
         up_json.write_text(utext, encoding="utf-8")
+
+    # Propagate transpiler fidelity metadata to skills/ files
+    _propagate_transpiler_metadata(source_root, dest_dir)
 
     # Rebuild release-manifest.json inside exported root so SHA-256 + raw_base_url match cleanly.
     inst_path = dest_dir / "skills" / "allrounder-setup" / "scripts" / "install-allrounder.py"

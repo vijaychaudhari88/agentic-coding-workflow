@@ -17,6 +17,7 @@ AGENTS.local.md
 *.pem
 
 # Runtime artifacts, dependencies, OS junk
+build/
 node_modules/
 .pnpm-store/
 __pycache__/

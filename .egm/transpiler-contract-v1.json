@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://allrounder.dev/schemas/transpiler-contract-v1.json",
+  "title": "Transpiler Contract v1",
+  "version": "1.0.0",
+  "definitions": {
+    "ExcerptSignatures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+    },
+    "ExtractedFields": {
+      "type": "object",
+      "required": ["mechanism", "target_phases", "local_files", "excerpt_signatures"],
+      "additionalProperties": false,
+      "properties": {
+        "mechanism": { "type": "string", "minLength": 1 },
+        "target_phases": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^P[0-9]+$" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "local_files": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "excerpt_signatures": { "$ref": "#/definitions/ExcerptSignatures" }
+      }
+    },
+    "ComponentManifestFrontmatter": {
+      "type": "object",
+      "required": ["name", "kind", "origin_repo", "origin_sha", "origin_source", "license", "mechanism", "target_phases", "component", "source_sha", "source_path", "transpiled_at", "semantic_hash", "contract_version", "source_files", "distilled_files"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "const": "transpiled-upstream-component" },
+        "origin_repo": { "type": "string" },
+        "origin_sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "origin_source": { "enum": ["vendor", "clone", "tarball"] },
+        "license": { "type": "string" },
+        "mechanism": { "type": "string" },
+        "target_phases": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^P[0-9]+$" }
+        },
+        "component": { "type": "string" },
+        "source_sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "source_path": { "type": "string" },
+        "transpiled_at": { "type": "string", "format": "date-time" },
+        "semantic_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "contract_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["upstream_path", "vendor_path", "blob_sha1"],
+            "additionalProperties": false,
+            "properties": {
+              "upstream_path": { "type": "string" },
+              "vendor_path": { "type": "string" },
+              "blob_sha1": { "type": "string", "pattern": "^[a-f0-9]{40}$" }
+            }
+          }
+        },
+        "distilled_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["local_path", "content_sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "local_path": { "type": "string" },
+              "content_sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+            }
+          }
+        }
+      }
+    },
+    "VendorManifestEntry": {
+      "type": "object",
+      "required": ["component", "transpiler_output_hash", "last_verified_at", "source_files"],
+      "additionalProperties": false,
+      "properties": {
+        "component": { "type": "string" },
+        "transpiler_output_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "last_verified_at": { "type": "string", "format": "date-time" },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["upstream_path", "vendor_path", "blob_sha1"],
+            "additionalProperties": false,
+            "properties": {
+              "upstream_path": { "type": "string" },
+              "vendor_path": { "type": "string" },
+              "blob_sha1": { "type": "string", "pattern": "^[a-f0-9]{40}$" }
+            }
+          }
+        }
+      }
+    },
+    "VerificationResult": {
+      "type": "object",
+      "required": ["status", "component", "semantic_hash_match", "field_diffs", "latency_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "STALE", "DRIFT", "MISSING_SOURCE", "CONTRACT_VERSION_MISMATCH"] },
+        "component": { "type": "string" },
+        "semantic_hash_match": { "type": "boolean" },
+        "field_diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "expected", "actual", "severity"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "type": "string", "enum": ["mechanism", "target_phases", "local_files", "excerpt_signatures", "source_files", "distilled_files"] },
+              "expected": { "type": "string" },
+              "actual": { "type": "string" },
+              "severity": { "enum": ["ERROR", "WARNING", "INFO"] }
+            }
+          }
+        },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "artifact_transpiled_at": { "type": "string", "format": "date-time" },
+        "manifest_generated_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/definitions/ComponentManifestFrontmatter" },
+    { "$ref": "#/definitions/VendorManifestEntry" },
+    { "$ref": "#/definitions/VerificationResult" }
+  ]
+}

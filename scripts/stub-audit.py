@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SKIP_PREFIXES = (
     "temp_repos/",
+    "build/",
     "graphify-out/",
     "graphify-results/",
     "mapping-results/",
@@ -28,6 +29,7 @@ SKIP_PREFIXES = (
 
 SKIP_TOP_DIRS = {
     "temp_repos",
+    "build",
     "graphify-out",
     "graphify-results",
     "mapping-results",

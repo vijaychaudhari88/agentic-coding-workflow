@@ -13,6 +13,12 @@ tarball each. No repository is ever cloned here.
 Re-running is the update path: it is idempotent for the same SHA and prunes files
 that disappeared upstream. `vendor/` is an audit artifact: it is not exported to
 the plugin repo and not installed into user workspaces.
+
+Extended for Build-Time Transpiler Fidelity Verification:
+- Manifest includes `generated_at` (ISO8601 with timezone) as build timestamp
+- Manifest entries include `transpiler_output_hash`, `last_verified_at`, `source_files[]`
+- `--verify-transpiler` flag cross-checks manifest vs build/compiled/ artifacts
+- Manifest is the immutable attestor: vendor_upstream writes it, transpiler reads only
 """
 
 from __future__ import annotations
@@ -284,6 +290,7 @@ def _write_snapshot(source_root: Path, plan: dict[str, Any], staging: Path) -> d
     dirname = _owner_repo_dirname(str(plan["repo"]))
     target_root = staging / dirname
     files: list[dict[str, str]] = []
+    source_files: list[dict[str, str]] = []
     for rel in plan["files"]:
         data = (source_root / rel).read_bytes()
         local_rel = (VENDOR_ROOT_REL / dirname / rel).as_posix()
@@ -292,13 +299,23 @@ def _write_snapshot(source_root: Path, plan: dict[str, Any], staging: Path) -> d
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
+        blob_sha1 = git_blob_sha1(data)
         files.append({"upstream_path": rel, "local_path": local_rel, "blob_sha1": git_blob_sha1(data)})
+        source_files.append({
+            "upstream_path": rel,
+            "vendor_path": f"vendor/upstream/{_owner_repo_dirname(str(plan['repo']))}/{rel}",
+            "blob_sha1": blob_sha1
+        })
     license_file = find_license_file(source_root)
     if license_file is not None:
         target_root.mkdir(parents=True, exist_ok=True)
         (target_root / "LICENSE").write_bytes(license_file.read_bytes())
     plan["files"] = files
     plan["vendored_at"] = dt.date.today().isoformat()
+    # Add transpiler fidelity fields (will be populated by build_skills.py during build)
+    plan.setdefault("transpiler_output_hash", "")
+    plan.setdefault("last_verified_at", "")
+    plan["source_files"] = source_files
     return plan
 
 
@@ -319,7 +336,69 @@ def _notice_markdown(manifest: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def run(root: Path, *, dry_run: bool, repo_filter: str, offline: bool, budget_files: int, budget_bytes: int) -> int:
+def _verify_transpiler_fidelity(root: Path, manifest: dict[str, Any]) -> tuple[bool, list[dict[str, Any]]]:
+    """Cross-check manifest transpiler_output_hash against build/compiled/ artifacts."""
+    build_root = root / "build" / "compiled"
+    if not build_root.is_dir():
+        return False, [{"error": "build/compiled/ directory not found"}]
+
+    errors = []
+    all_ok = True
+    for entry in manifest.get("sources", []):
+        if entry.get("status") != "vendored":
+            continue
+        component = entry.get("component", "")
+        expected_hash = entry.get("transpiler_output_hash", "")
+        if not component or not expected_hash:
+            # Legacy entry without transpiler fields - skip but warn
+            errors.append({"repo": entry.get("repo"), "warning": "missing transpiler_output_hash"})
+            continue
+
+        # Find component.md in build/compiled/
+        vendor_dirname = _owner_repo_dirname(str(entry.get("repo", "")))
+        component_dir = root / "build" / "compiled" / vendor_dirname
+        if not component_dir.is_dir():
+            errors.append({"repo": entry.get("repo"), "error": f"component directory not found: {component_dir}"})
+            all_ok = False
+            continue
+
+        # Find component.md (there may be multiple components per repo)
+        found = False
+        for comp_md in component_dir.rglob("component.md"):
+            try:
+                content = comp_md.read_text(encoding="utf-8")
+                if content.startswith("---"):
+                    parts = content.split("---", 2)
+                    if len(parts) >= 2:
+                        import re
+                        for line in parts[1].splitlines():
+                            if line.strip().startswith("semantic_hash:"):
+                                actual_hash = line.split(":", 1)[1].strip()
+                                if actual_hash == expected_hash:
+                                    found = True
+                                    break
+                                else:
+                                    errors.append({
+                                        "repo": entry.get("repo"),
+                                        "component": component,
+                                        "expected": expected_hash,
+                                        "actual": actual_hash,
+                                        "error": "semantic_hash mismatch"
+                                    })
+                                    all_ok = False
+                                    found = True
+                                    break
+            except Exception as e:
+                errors.append({"repo": entry.get("repo"), "error": f"failed to read {comp_md}: {e}"})
+                all_ok = False
+        if not found:
+            errors.append({"repo": entry.get("repo"), "error": f"component.md not found for {component}"})
+            all_ok = False
+
+    return all_ok, errors
+
+
+def run(root: Path, *, dry_run: bool, repo_filter: str, offline: bool, budget_files: int, budget_bytes: int, verify_transpiler: bool = False) -> int:
     registry_path, registry = load_registry(root)
     registry_before = registry_path.read_bytes()
     manifest_path = root / MANIFEST_REL
@@ -410,6 +489,16 @@ def run(root: Path, *, dry_run: bool, repo_filter: str, offline: bool, budget_fi
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (root / NOTICE_REL).write_text(_notice_markdown(manifest), encoding="utf-8")
 
+    if verify_transpiler:
+        ok, errors = _verify_transpiler_fidelity(root, manifest)
+        if not ok:
+            print("vendor-upstream: transpiler fidelity verification FAILED", file=sys.stderr)
+            for err in errors:
+                print(f"  {err}", file=sys.stderr)
+            return 4
+        else:
+            print("vendor-upstream: transpiler fidelity verification PASSED")
+
     if registry_path.read_bytes() != registry_before:
         print("vendor-upstream: upstream-sources.json changed unexpectedly", file=sys.stderr)
         return 3
@@ -424,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--offline", action="store_true", help="skip sources that are not cloned locally")
     parser.add_argument("--budget-files", type=int, default=DEFAULT_BUDGET_FILES)
     parser.add_argument("--budget-mb", type=int, default=DEFAULT_BUDGET_BYTES // (1024 * 1024))
+    parser.add_argument("--verify-transpiler", action="store_true", help="verify transpiler fidelity against build/compiled/ artifacts")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     if not root.is_dir():
@@ -436,6 +526,7 @@ def main(argv: list[str] | None = None) -> int:
         offline=args.offline,
         budget_files=args.budget_files,
         budget_bytes=args.budget_mb * 1024 * 1024,
+        verify_transpiler=args.verify_transpiler,
     )
 
 
