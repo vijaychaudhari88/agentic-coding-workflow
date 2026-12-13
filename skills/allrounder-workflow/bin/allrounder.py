@@ -1035,7 +1035,7 @@ def run_check_gate(
     errors.extend(_audit_skill_pack_integrity(root))
 
     if lane is not None or require_receipt:
-        fp = _compute_workspace_fingerprint(root, excludes=["workflow-run/**", ".git/allrounder/**"])
+        fp = _compute_workspace_fingerprint(root, excludes=list(RECEIPT_EXCLUDES))
         if fp.get("unreadable"):
             failure_codes.append("FINGERPRINT_UNREADABLE")
             for item in fp["unreadable"]:
@@ -1157,15 +1157,50 @@ def _resolve_receipt_path(root: Path) -> Path:
     return tmp_base / f"{repo_hash}.json"
 
 
+RECEIPT_EXCLUDES = (
+    "workflow-run/**",
+    ".git/allrounder/**",
+    ".allrounder-freeze",
+    "CONTEXT_LEDGER.md",
+    "SPEC.md",
+    "SPEC-*.md",
+)
+
+
+def _path_excluded(rel: str, excludes: list[str] | tuple[str, ...]) -> bool:
+    """Match a relative path against glob excludes (`**` is flattened to `*`)."""
+    import fnmatch
+
+    return any(fnmatch.fnmatch(rel, pat.replace("**", "*")) for pat in excludes)
+
+
+def _receipt_path_excluded(rel_to_root: str) -> bool:
+    """Match a root-relative path against RECEIPT_EXCLUDES."""
+    return _path_excluded(rel_to_root, RECEIPT_EXCLUDES)
+
+
+def _excluded_git_path(path: str, root_res: Path, repo_root: Path, excludes: list[str] | tuple[str, ...]) -> bool:
+    """Check a repo-root-relative git path, also against its root-relative form."""
+    if _path_excluded(path, excludes):
+        return True
+    try:
+        rel = Path(os.path.relpath(repo_root / path, root_res)).as_posix()
+    except (ValueError, OSError):
+        return False
+    return not rel.startswith("..") and _path_excluded(rel, excludes)
+
+
 def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None) -> dict[str, Any]:
     """Compute composite workspace snapshot (head_sha, tree_sha, tree_digest).
-    
+
+    `dirty` means dirty outside the excludes.
+
     Args:
         root: Workspace root directory
-        excludes: List of glob patterns to exclude from fingerprint (e.g., ["workflow-run/**"])
+        excludes: List of glob patterns to exclude from fingerprint (default RECEIPT_EXCLUDES)
     """
     if excludes is None:
-        excludes = ["workflow-run/**", ".git/allrounder/**"]
+        excludes = list(RECEIPT_EXCLUDES)
     root_res = root.resolve()
     
     # Build rg command with ignore file for exclude patterns
@@ -1173,13 +1208,11 @@ def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None
         """Get list of files respecting excludes via ripgrep."""
         if shutil.which("rg"):
             cmd = ["rg", "--files", "--no-ignore-vcs"]
-            for pattern in excludes:
-                cmd.extend(["--glob", f"!{pattern}"])
             for skip_dir in sorted(SKIP_DIRS):
                 cmd.extend(["--glob", f"!{skip_dir}/**"])
             res = subprocess.run(cmd, cwd=root_res, capture_output=True, text=True)
             if res.returncode == 0:
-                return [p for p in res.stdout.splitlines() if p]
+                return [p for p in res.stdout.splitlines() if p and not _path_excluded(p, excludes)]
         # Fallback: manual filtering
         import fnmatch
         all_files = []
@@ -1190,7 +1223,7 @@ def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None
                     continue
                 fp = Path(dirpath) / name
                 rel = fp.relative_to(root_res).as_posix()
-                if not any(fnmatch.fnmatch(rel, pat.replace("**", "*")) for pat in excludes):
+                if not _path_excluded(rel, excludes):
                     all_files.append(rel)
         return all_files
     
@@ -1207,11 +1240,28 @@ def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None
         tree_sha = tr.stdout.strip() if tr.returncode == 0 and tr.stdout.strip() else "UNBORN_TREE"
 
         st = subprocess.run(["git", "status", "--porcelain=v1", "-z"], cwd=root_res, capture_output=True, text=True)
-        entries = [e for e in st.stdout.split("\0") if e and not e[3:].strip().startswith(".allrounder-freeze")]
+        raw_entries = st.stdout.split("\0")
+        kept_entries: list[str] = []
+        i = 0
+        while i < len(raw_entries):
+            item = raw_entries[i]
+            i += 1
+            if not item:
+                continue
+            status = item[:2]
+            paths = [item[3:]]
+            if ("R" in status or "C" in status) and i < len(raw_entries):
+                orig = raw_entries[i]
+                i += 1
+                if orig:
+                    paths.append(orig)
+            kept = [p for p in paths if not _excluded_git_path(p, root_res, repo_root, excludes)]
+            if kept:
+                kept_entries.append(f"{status} {' '.join(sorted(kept))}")
         hasher = hashlib.sha256()
         hasher.update(head_sha.encode("utf-8"))
         hasher.update(b"\0")
-        hasher.update("\0".join(sorted(entries)).encode("utf-8"))
+        hasher.update("\0".join(sorted(kept_entries)).encode("utf-8"))
 
         changed_paths: set[str] = set()
         if head_sha != "UNBORN_HEAD":
@@ -1222,10 +1272,8 @@ def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None
         )
         changed_paths.update(p for p in untracked.stdout.splitlines() if p)
 
-        # Filter out excluded paths
-        import fnmatch
-        filtered_paths = [p for p in sorted(changed_paths) 
-                         if not any(fnmatch.fnmatch(p, pat.replace("**", "*")) for pat in excludes)]
+        # Filter out excluded paths (repo-relative and root-relative forms)
+        filtered_paths = [p for p in sorted(changed_paths) if not _excluded_git_path(p, root_res, repo_root, excludes)]
 
         unreadable: list[str] = []
         for rel in filtered_paths:
@@ -1245,7 +1293,7 @@ def _compute_workspace_fingerprint(root: Path, excludes: list[str] | None = None
             "head_sha": head_sha,
             "tree_sha": tree_sha,
             "tree_digest": hasher.hexdigest(),
-            "dirty": len(entries) > 0,
+            "dirty": bool(kept_entries),
             "unreadable": sorted(unreadable),
             "excludes": excludes,
         }
@@ -1382,7 +1430,7 @@ def run_prove_run(
     for old_log in existing_logs[:-50]:
         old_log.unlink(missing_ok=True)
 
-    fp = _compute_workspace_fingerprint(root_res, excludes=["workflow-run/**", ".git/allrounder/**"])
+    fp = _compute_workspace_fingerprint(root_res, excludes=list(RECEIPT_EXCLUDES))
     receipt_path = _resolve_receipt_path(root_res)
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = receipt_path.with_suffix(".lock")

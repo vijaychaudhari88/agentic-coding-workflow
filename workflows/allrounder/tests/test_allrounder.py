@@ -792,6 +792,77 @@ class TestPartialResultPolicy(unittest.TestCase):
         self.assertIn("malformed exit criteria row", "\n".join(out["errors"]))
 
 
+class TestReceiptExcludes(unittest.TestCase):
+    """Proof receipts stay valid across orchestrator-owned doc edits (#15)."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.repo = self.root / "repo"
+        self.repo.mkdir()
+        _git(self.repo, "init", "-q")
+        (self.repo / "app.py").write_text("assert True\n", encoding="utf-8")
+        (self.repo / "CONTEXT_LEDGER.md").write_text("# Ledger\n", encoding="utf-8")
+        (self.repo / "SPEC.md").write_text("# Spec\n", encoding="utf-8")
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "SPEC-notes.md").write_text("# Notes\n", encoding="utf-8")
+        (self.repo / "my file.md").write_text("# Space\n", encoding="utf-8")
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-qm", "init")
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _prove(self) -> None:
+        res = allrounder.run_prove_run(self.repo, [sys.executable, "-m", "py_compile", "app.py"], lane=1)
+        self.assertEqual(res["exit_code"], 0)
+
+    def _codes(self, root: Path | None = None) -> list[str]:
+        return allrounder.run_check_gate(root or self.repo, lane=1)["failure_codes"]
+
+    def test_ledger_and_spec_edits_keep_receipt(self) -> None:
+        self._prove()
+        (self.repo / "CONTEXT_LEDGER.md").write_text("# Ledger v2\n", encoding="utf-8")
+        (self.repo / "SPEC.md").write_text("# Spec v2\n", encoding="utf-8")
+        self.assertNotIn("RECEIPT_STALE", self._codes())
+
+    def test_app_edit_stales_receipt(self) -> None:
+        self._prove()
+        (self.repo / "app.py").write_text("assert True  # v2\n", encoding="utf-8")
+        self.assertIn("RECEIPT_STALE", self._codes())
+
+    def test_nested_and_special_names_are_not_excluded(self) -> None:
+        self._prove()
+        (self.repo / "docs" / "SPEC-notes.md").write_text("# Notes v2\n", encoding="utf-8")
+        self.assertIn("RECEIPT_STALE", self._codes())
+        self._prove()
+        (self.repo / "my file.md").write_text("# Space v2\n", encoding="utf-8")
+        self.assertIn("RECEIPT_STALE", self._codes())
+
+    def test_freeze_toggle_keeps_receipt(self) -> None:
+        self._prove()
+        (self.repo / ".allrounder-freeze").write_text("", encoding="utf-8")
+        self.assertNotIn("RECEIPT_STALE", self._codes())
+
+    def test_rename_mixed_paths_still_stale(self) -> None:
+        self._prove()
+        _git(self.repo, "mv", "SPEC.md", "spec_moved.py")
+        self.assertIn("RECEIPT_STALE", self._codes())
+
+    def test_subdirectory_root_still_excludes_ledger(self) -> None:
+        sub = self.repo / "sub"
+        sub.mkdir()
+        (sub / "worker.py").write_text("assert True\n", encoding="utf-8")
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-qm", "sub")
+        res = allrounder.run_prove_run(sub, [sys.executable, "-m", "py_compile", "worker.py"], lane=1)
+        self.assertEqual(res["exit_code"], 0)
+        (self.repo / "CONTEXT_LEDGER.md").write_text("# Ledger v3\n", encoding="utf-8")
+        self.assertNotIn("RECEIPT_STALE", self._codes(sub))
+        (sub / "worker.py").write_text("assert True  # v2\n", encoding="utf-8")
+        self.assertIn("RECEIPT_STALE", self._codes(sub))
+
+
 class TestTranspilerFidelityVerification(unittest.TestCase):
     """Tests for Build-Time Transpiler Fidelity Verification (check-gate --verify-transpiler-fidelity)."""
 
