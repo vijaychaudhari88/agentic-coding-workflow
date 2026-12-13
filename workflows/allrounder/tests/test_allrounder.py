@@ -57,18 +57,26 @@ class TestAllrounderDefectFixes(unittest.TestCase):
             dest = Path(tmp) / "proj"
             allrounder.run_scaffold(dest, lane=0, target="script")
             text = (dest / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertNotIn("{{SKILLS_ROOT}}", text)
             self.assertNotIn("{{ALLROUNDER_CLI}}", text)
             self.assertNotIn("{{ALLROUNDER_DOC}}", text)
-            self.assertIn("skills/allrounder-workflow/bin/allrounder.py", text)
-            self.assertIn("skills/allrounder-workflow/SKILL.md", text)
+            env_root = "${ALLROUNDER_SKILLS:?set to the installed skills dir}"
+            self.assertIn(f"{env_root}/allrounder-workflow/bin/allrounder.py", text)
+            self.assertIn(f"{env_root}/allrounder-workflow/SKILL.md", text)
 
             installed = Path(tmp) / "installed"
-            fake_wf = installed / ".opencode" / "skills" / "allrounder-workflow"
-            with mock.patch.object(IMPL, "WORKFLOW_ROOT", fake_wf):
+            fake_skills = installed / ".opencode" / "skills"
+            with mock.patch.object(IMPL, "INVOKED_SKILLS_DIR", fake_skills):
                 allrounder.run_scaffold(installed, lane=0, target="script")
             installed_text = (installed / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn(".opencode/skills/allrounder-workflow/bin/allrounder.py", installed_text)
             self.assertIn(".opencode/skills/allrounder-workflow/SKILL.md", installed_text)
+
+            with mock.patch.object(IMPL, "INVOKED_SKILLS_DIR", dest):
+                allrounder.run_scaffold(dest, lane=0, target="script", force=True)
+            dot_text = (dest / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("allrounder-workflow/bin/allrounder.py", dot_text)
+            self.assertNotIn("./allrounder-workflow", dot_text)
 
     def test_lane0_non_git_skips_overflow_with_warning(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -31,6 +31,7 @@ except ImportError:  # Windows desktop hosts have no fcntl
 WORKFLOW_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = WORKFLOW_ROOT / "templates"
 BIN_DIR = Path(__file__).resolve().parent
+INVOKED_SKILLS_DIR = Path(__file__).absolute().parents[2]
 if str(BIN_DIR) not in sys.path:
     sys.path.insert(0, str(BIN_DIR))
 import upstream_watch
@@ -504,24 +505,45 @@ def _render_template(template_name: str, replacements: dict[str, str]) -> str:
     return content
 
 
+def _skills_root_for(dest: Path, installed_skills: Path | None = None) -> str:
+    """Return the skills root as seen from `dest` (relative path, or env-var literal)."""
+    dest_res = dest.resolve()
+    candidates = [installed_skills] if installed_skills is not None else []
+    candidates.append(INVOKED_SKILLS_DIR)
+    for candidate in candidates:
+        if candidate is None:
+            continue
+        rel = Path(os.path.relpath(Path(candidate).absolute(), dest_res)).as_posix()
+        if not rel.startswith(".."):
+            return rel
+    return "${ALLROUNDER_SKILLS:?set to the installed skills dir}"
+
+
+def _skills_path(root: str, *parts: str) -> str:
+    """Join a skills root with a pack-relative path (no doubled or leading dot slash)."""
+    joined = "/".join(part.strip("/") for part in parts if part)
+    if root in ("", "."):
+        return joined
+    return f"{root.rstrip('/')}/{joined}"
+
+
 def run_scaffold(dest: Path, lane: int, target: str, force: bool = False, dry_run: bool = False) -> dict[str, Any]:
     """Materialize minimal control-plane files into `dest` without overwriting by default."""
     dest = dest.resolve()
     profile_id = target.lower() if target.lower() in PROFILES else "custom"
     profile = PROFILES[profile_id]
     lane_meta = LANES[lane]
-    try:
-        skills_rel = WORKFLOW_ROOT.parent.relative_to(dest).as_posix()
-    except ValueError:
-        skills_rel = "skills"
+    skills_root = _skills_root_for(dest)
 
     planned: dict[str, str] = {}
     planned["AGENTS.md"] = _render_template(
         "AGENTS.template.md",
         {
             "<playwright / gradle+adb / xcodebuild / dry-run / eval>": profile["oracle"],
-            "{{ALLROUNDER_CLI}}": f"{skills_rel}/allrounder-workflow/bin/allrounder.py",
-            "{{ALLROUNDER_DOC}}": f"{skills_rel}/allrounder-workflow/SKILL.md",
+            "{{SKILLS_ROOT}}": skills_root,
+            "{{ALLROUNDER_CLI}}": _skills_path(skills_root, "allrounder-workflow/bin/allrounder.py"),
+            "{{ALLROUNDER_DOC}}": _skills_path(skills_root, "allrounder-workflow/SKILL.md"),
+            "{{ALLROUNDER_TEMPLATES}}": _skills_path(skills_root, "allrounder-workflow/templates"),
         },
     )
     planned["CONTEXT_LEDGER.md"] = _render_template(
