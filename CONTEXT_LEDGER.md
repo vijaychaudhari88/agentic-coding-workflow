@@ -81,6 +81,12 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Rebuilt `skills/release-manifest.json` (157 files, v2.0.0) after SKILL.md edits; `./scripts/check-workspace.sh` ALL CHECKS PASSED.
 - [x] Defined the Adoption Protocol (`docs/11-adoption-protocol.md`, S0–S8 gates), record template, and `scripts/adoption_check.py` gate wired into `check-workspace.sh` and `.githooks/pre-commit`; 8 unit tests in `workflows/allrounder/tests/test_adoption_check.py`.
 - [x] Adopted `JayPokale/Chisle` (registry #41, MIT, SHA `904811c8`): distilled tool-output compression rules into `skills/token-economy/SKILL.md` §3; 12-file vendor snapshot; manifest rebuilt (157 files, v2.0.0) and exported to `allrounder-workflow-plugins` (not committed/pushed). Record: `docs/adoption-records/chisle-jaypokale.md`.
+- [x] Fixed `RECEIPT_STALE`/`RECEIPT_NONZERO_EXIT` flake: a passing prove-run now supersedes prior failing receipt records (`run_prove_run` in `allrounder.py`); full suite 124→125 tests green.
+- [x] Vendored `multica-ai/andrej-karpathy-skills` (#34) snapshot with a recorded license override; distilled EXAMPLES-style behavioral examples into `skills/allrounder-p5-execute/references/behavioral-examples.md` (P5/P7 pointers).
+- [x] Disabled license-gate enforcement globally (`LICENSE_GATE_ENFORCED = False` in `vendor_upstream.py`/`adoption_check.py`, user decision 2026-12-13); licenses still detected, recorded in manifest/NOTICE, and surfaced as a NOTE.
+- [x] Adopted `Egonex-AI/Understand-Anything` (#42, MIT, SHA `0d4ee57b`): freshness preflight + deterministic preprocessing (P1), Domain→Flow→Step (P4), conservative incremental-update contract (P6), diff impact trace (P7); 71-file vendor snapshot; record `docs/adoption-records/42-understand-anything.md`.
+- [x] Adopted `cloudflare/security-audit-skill` (#43, MIT, SHA `b76cf16b`): workflow matrix, three-verdict finding contract, coverage ledger, primitives/chains, sandbox safety, threat-model draft, baseline audits, attack-class taxonomy → `skills/allrounder-p8-security/references/security-audit-workflows.md`; 45-file vendor snapshot; record `docs/adoption-records/43-security-audit-skill.md`.
+- [x] Pushed `agentic-coding-workflow` main to origin at `9ad78aa` (adoptions #42/#43, #34 snapshot, license-gate switch); `allrounder-workflow-plugins` already in sync at `68df523`.
 
 ## 6. Operational Constraints
 - Zero-stub policy on `scripts/` and `.githooks/` (enforced deterministically by `scripts/stub-audit.py`).
