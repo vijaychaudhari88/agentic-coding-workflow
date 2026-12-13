@@ -10,8 +10,8 @@
       "size": 3466
     },
     "skills/allrounder-p2-triage/SKILL.md": {
-      "sha256": "f4f67dc971b255fc06f5107adbce2638f9f2f6ce3c613b62c70a8cba31b76ab4",
-      "size": 2559
+      "sha256": "e31f58a93e08cad37bfebfd4dcd4a81db4e44d3276914b45a97da07a9a780558",
+      "size": 2582
     },
     "skills/allrounder-p3-spec/SKILL.md": {
       "sha256": "091768ca1b6b7106d3cdc61b2bc7d1bf4c4eb4a7b5fe2e3f9b4bfb6b426d47e9",
@@ -94,8 +94,8 @@
       "size": 19975
     },
     "skills/allrounder-workflow/SKILL.md": {
-      "sha256": "d862679f3dc5c042bc44b98d75a659765e60183811fcfc3ef0e0b43e8fae76e1",
-      "size": 13583
+      "sha256": "b9589a86b7e6b3926cb79e9488aae59e9041d05343655dc132a72643eb96cb4d",
+      "size": 13607
     },
     "skills/allrounder-workflow/bin/allrounder.py": {
       "sha256": "62e620be5ed4a50fa85f2046c357f22a4e5b45451b190cdaeff9fecc18400d17",
