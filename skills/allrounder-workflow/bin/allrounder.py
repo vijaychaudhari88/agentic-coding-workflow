@@ -1106,7 +1106,7 @@ def run_check_gate(
                     failure_codes.append("ARTIFACT_MISSING")
                 elif "ARTIFACT_INVALID" in err:
                     failure_codes.append("ARTIFACT_INVALID")
-                elif "PARTIAL" in err and "RELEASE" in err:
+                elif "PARTIAL" in err and "release" in err.lower():
                     failure_codes.append("PARTIAL_RELEASE_BLOCKED")
 
     return {
@@ -1525,36 +1525,36 @@ def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
         
         # Validate Exit criteria table
         if "## Exit criteria" in text:
-            # Extract table rows
             lines = text.splitlines()
             in_table = False
             criteria_count = 0
             for line in lines:
-                if line.strip().startswith("|") and "Criterion" in line:
+                stripped = line.strip()
+                if stripped.startswith("|") and "Criterion" in stripped:
                     in_table = True
                     continue
-                if in_table and line.strip().startswith("|") and not line.strip().startswith("|---"):
-                    # Check if this is still the exit criteria table (not Findings or Accepted risks)
-                    parts = [p.strip() for p in line.split("|")[1:-1]]
-                    if len(parts) >= 4:
-                        # Exit criteria table has columns: # | Criterion | Result | Oracle | Evidence
-                        # The 3rd column (index 2) should be Result
-                        result = parts[2].upper()
-                        oracle = parts[3].lower()
-                        # Validate it looks like an exit criteria row (Result is PASS/FAIL/N/A)
-                        if result in {"PASS", "FAIL", "N/A"}:
-                            criteria_count += 1
-                            # Validate enums
-                            if result not in {"PASS", "FAIL", "N/A"}:
-                                errors.append(f"{rel}: invalid Result '{result}' in exit criteria (must be PASS|FAIL|N/A)")
-                            if oracle not in {"real", "dom-fallback", "static", "n/a"}:
-                                errors.append(f"{rel}: invalid Oracle '{oracle}' in exit criteria (must be real|dom-fallback|static|n/a)")
-                            # PARTIAL gate policy
-                            if oracle != "real" and result == "PASS":
-                                errors.append(f"{rel}: Oracle '{oracle}' requires Result=PARTIAL (never PASS)")
-                        elif len(parts) >= 5:
-                            # This might be Findings or Accepted risks table, skip
-                            pass
+                if not in_table:
+                    continue
+                if not stripped or stripped.startswith("## ") or not stripped.startswith("|"):
+                    in_table = False
+                    continue
+                if stripped.startswith("|---"):
+                    continue
+                # Exit criteria table columns: # | Criterion | Result | Oracle | Evidence
+                parts = [p.strip() for p in stripped.split("|")[1:-1]]
+                if len(parts) != 5:
+                    errors.append(f"{rel}: malformed exit criteria row (expected 5 columns)")
+                    continue
+                criteria_count += 1
+                result = parts[2].upper()
+                oracle = parts[3].lower()
+                if result not in {"PASS", "PARTIAL", "FAIL", "N/A"}:
+                    errors.append(f"{rel}: invalid Result '{parts[2]}' in exit criteria (must be PASS|PARTIAL|FAIL|N/A)")
+                if oracle not in {"real", "dom-fallback", "static", "n/a"}:
+                    errors.append(f"{rel}: invalid Oracle '{parts[3]}' in exit criteria (must be real|dom-fallback|static|n/a)")
+                # PARTIAL gate policy
+                if oracle != "real" and result == "PASS":
+                    errors.append(f"{rel}: Oracle '{oracle}' requires Result=PARTIAL (never PASS)")
             if criteria_count == 0:
                 errors.append(f"{rel}: Exit criteria table has no data rows")
         
@@ -1611,7 +1611,7 @@ def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
             lines = text.splitlines()
             in_table = False
             has_partial = False
-            all_pass_or_na = True
+            no_fail = True
             for line in lines:
                 if line.strip().startswith("|") and "Criterion" in line:
                     in_table = True
@@ -1630,9 +1630,9 @@ def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
                         if len(parts) >= 4:
                             result = parts[2].upper()
                             oracle = parts[3].lower()
-                            if result not in {"PASS", "N/A"}:
-                                all_pass_or_na = False
-                            if oracle != "real" and result != "PARTIAL":
+                            if result == "FAIL":
+                                no_fail = False
+                            if result == "PARTIAL":
                                 has_partial = True
             
             # Check for open blocker/major findings
@@ -1659,7 +1659,7 @@ def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
                     break
             
             if status == "PASS":
-                if not all_pass_or_na:
+                if not no_fail:
                     errors.append(f"{rel}: Status=PASS but some exit criteria are FAIL")
                 if open_blocker_major:
                     errors.append(f"{rel}: Status=PASS but open blocker/major findings exist")

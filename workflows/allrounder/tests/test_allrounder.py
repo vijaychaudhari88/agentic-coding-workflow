@@ -734,6 +734,64 @@ class TestArtifactNaming(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class TestPartialResultPolicy(unittest.TestCase):
+    """PARTIAL Result handling in check-gate --artifact (#12)."""
+
+    def _artifact(self, rows: list[str], *, status: str = "PASS", risk: bool = True) -> str:
+        risk_row = "| AR1 | fallback oracle | test | 2026-12-31 |" if risk else ""
+        return (
+            "# P6 · Verify\n"
+            f"- Status: {status}\n"
+            "- Round: 1/5\n"
+            "## Exit criteria\n"
+            "| # | Criterion | Result | Oracle | Evidence |\n"
+            "|---|---|---|---|---|\n"
+            + "\n".join(rows) + "\n\n"
+            "## Evidence\n- command output\n"
+            "## Findings\n"
+            "| ID | Severity | File:line | Issue | Disposition | Fix |\n"
+            "|---|---|---|---|---|---|\n"
+            "## Accepted risks\n"
+            "| ID | Rationale | Approver | Expiry |\n"
+            "|---|---|---|---|\n"
+            + (risk_row + "\n" if risk_row else "")
+            + "\n## Ledger delta\n"
+            "### Modified Files\n- a\n### Active Modules\n- b\n### Active Errors\n- c\n"
+            "### Architectural Invariants\n- d\n### Pending Tasks\n- e\n### Operational Constraints\n- f\n"
+            "## Next-phase inputs\n- g\n"
+        )
+
+    def _gate(self, rows: list[str], **kwargs: object) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "workflow-run").mkdir()
+            (root / "workflow-run" / "P6-verify.md").write_text(self._artifact(rows, **kwargs), encoding="utf-8")  # type: ignore[arg-type]
+            return allrounder.run_check_gate(root, artifact=True, phase="P6")
+
+    def test_partial_with_accepted_risk_passes(self) -> None:
+        out = self._gate(["| 1 | c | PARTIAL | static | e |"])
+        joined = "\n".join(out["errors"])
+        self.assertNotIn("requires Result=PARTIAL", joined)
+        self.assertNotIn("Status=PASS but", joined)
+        self.assertNotIn("PARTIAL_RELEASE_BLOCKED", out["failure_codes"])
+
+    def test_partial_without_risk_blocks_release(self) -> None:
+        out = self._gate(["| 1 | c | PARTIAL | static | e |"], risk=False)
+        self.assertIn("PARTIAL_RELEASE_BLOCKED", out["failure_codes"])
+
+    def test_fallback_oracle_cannot_pass(self) -> None:
+        out = self._gate(["| 1 | c | PASS | static | e |"])
+        self.assertIn("requires Result=PARTIAL", "\n".join(out["errors"]))
+
+    def test_invalid_result_rejected(self) -> None:
+        out = self._gate(["| 1 | c | GREEN | static | e |"])
+        self.assertIn("invalid Result 'GREEN'", "\n".join(out["errors"]))
+
+    def test_malformed_row_rejected(self) -> None:
+        out = self._gate(["| 1 | c | PASS |"])
+        self.assertIn("malformed exit criteria row", "\n".join(out["errors"]))
+
+
 class TestTranspilerFidelityVerification(unittest.TestCase):
     """Tests for Build-Time Transpiler Fidelity Verification (check-gate --verify-transpiler-fidelity)."""
 

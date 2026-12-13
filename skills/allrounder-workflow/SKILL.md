@@ -67,10 +67,10 @@ The following four contracts are owned by this workflow skill and referenced by 
 - **Template:** `skills/allrounder-workflow/templates/PHASE-ARTIFACT.template.md` defines the schema (status, round, exit criteria table with `Oracle` column, evidence, findings with `Severity`/`Disposition`, accepted risks, ledger delta, next-phase inputs).
 - **Enums (case-normalized by validator):**
   - `Status` ∈ {`PASS`, `CONDITIONAL`, `FAIL`, `BLOCKED`}
-  - `Result` ∈ {`PASS`, `FAIL`, `N/A`}; `Oracle` ∈ {`real`, `dom-fallback`, `static`, `n/a`}
+  - `Result` ∈ {`PASS`, `PARTIAL`, `FAIL`, `N/A`}; `Oracle` ∈ {`real`, `dom-fallback`, `static`, `n/a`}
   - `Severity` ∈ {`blocker`, `major`, `minor`, `info`}; `Disposition` ∈ {`fixed`, `deferred`, `accepted-risk`}
 - **Cross-field rules:**
-  - `PASS` requires: all criteria `Result` ∈ {`PASS`, `N/A`} AND no open `blocker`/`major` findings AND no `PARTIAL` criteria unless an `Accepted risks` entry exists with `Approver`, `Rationale`, `Expiry`.
+  - `PASS` requires: no criterion `Result=FAIL` AND no open `blocker`/`major` findings AND no `PARTIAL` criteria unless an `Accepted risks` entry exists with `Approver`, `Rationale`, `Expiry`.
   - `BLOCKED` requires: a blocked criterion OR a `DECISIONS NEEDED` section.
   - `fixed` finding → must name a `File:line` that exists.
 - **Accepted-risk policy:** Entries require `Approver` (name/id), `Rationale` (string), `Expiry` (ISO date or `never`). Vocabulary: `blocker` > `major` > `minor` > `info`. Reuses 5-round fix-loop cap (`Round` field).
