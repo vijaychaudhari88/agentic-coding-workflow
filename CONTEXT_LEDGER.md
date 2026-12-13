@@ -87,6 +87,10 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Adopted `Egonex-AI/Understand-Anything` (#42, MIT, SHA `0d4ee57b`): freshness preflight + deterministic preprocessing (P1), Domain→Flow→Step (P4), conservative incremental-update contract (P6), diff impact trace (P7); 71-file vendor snapshot; record `docs/adoption-records/42-understand-anything.md`.
 - [x] Adopted `cloudflare/security-audit-skill` (#43, MIT, SHA `b76cf16b`): workflow matrix, three-verdict finding contract, coverage ledger, primitives/chains, sandbox safety, threat-model draft, baseline audits, attack-class taxonomy → `skills/allrounder-p8-security/references/security-audit-workflows.md`; 45-file vendor snapshot; record `docs/adoption-records/43-security-audit-skill.md`.
 - [x] Pushed `agentic-coding-workflow` main to origin at `ae44035` (adoptions #42/#43, #34 snapshot, license-gate switch, ledger anchor); exported and pushed `allrounder-workflow-plugins` master to `75c3e5a` (159 manifest files, v2.0.0).
+- [x] E2E-tested the installed plugin in `allrounder-plugin-test-app` (install → scaffold → P1–P9 via fresh-context subagents, React Pomodoro app). Evaluation: `E2E-EVALUATION.md`; 1 blocker, 4 majors, ~15 minors.
+- [x] Filed all 24 E2E findings as GitHub issues #1–#24 (`vijaychaudhari88/agentic-coding-workflow`).
+- [x] EGM design `.egm/workflow-plugin-e2e-fixes/design_draft.md` (5 Goldfish stages, 10 reviewer runs) → user approved.
+- [x] Implemented the 5 approved fixes as separate commits: #1 `5e2fd0d` (vendor_upstream import), #7 `92cd20a` (canonical artifact names), #12 `724111e` (PARTIAL Result), #15 `3a00e94` (receipt excludes), #3 `c101c61` (layout-aware scaffold paths). Full suite 145 tests OK; `check-workspace.sh` ALL CHECKS PASSED; live reinstall in the E2E app runs `doctor` with no workaround.
 
 ## 6. Operational Constraints
 - Zero-stub policy on `scripts/` and `.githooks/` (enforced deterministically by `scripts/stub-audit.py`).
