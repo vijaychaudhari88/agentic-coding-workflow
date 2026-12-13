@@ -90,8 +90,8 @@
       "size": 13381
     },
     "skills/allrounder-workflow/bin/allrounder.py": {
-      "sha256": "0fcbd01889c154be28454a8c407dc992be24043965fa8d211eacd7ff6ec835ab",
-      "size": 102448
+      "sha256": "01d66f4858e54fce9c62bb2499ba55ea93d2b5d2e75af36ac21a908f46371997",
+      "size": 103018
     },
     "skills/allrounder-workflow/bin/upstream_watch.py": {
       "sha256": "181e4f16a029b48f976156df66a51364051bcbb6c654ef73366610a6804f5f65",
@@ -626,7 +626,7 @@
       "size": 1243
     },
     "skills/allrounder-workflow/upstream-sources.json": {
-      "sha256": "52ff758d070c58b4084103cf6d273747d0f8ac9635fdf81a63321220b78fe7fa",
+      "sha256": "b0902d2b55ce8c529d23c06bb327a1aef90548a4c263c27e5d75e21a5a61e1d8",
       "size": 37198
     },
     "skills/token-economy/SKILL.md": {

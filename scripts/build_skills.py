@@ -324,7 +324,12 @@ def transpile_component(
 ) -> dict[str, Any]:
     """Render one adopted mechanism into `build/compiled/<repo>/<component>/`."""
     repo = str(source["repo"])
-    sha = str(source.get("last_seen_sha", ""))
+    registry_sha = str(source.get("last_seen_sha", ""))
+    # Prefer the manifest sha (bytes actually read from vendor/upstream/) over the
+    # registry last_seen_sha for the component origin SHA; fall back when not vendored.
+    manifest_entry = _load_vendor_manifest_entry(root, source["repo"], manifest)
+    manifest_sha = str(manifest_entry.get("sha", "")) if manifest_entry else ""
+    sha = manifest_sha or registry_sha
     mechanism = str(adopted.get("mechanism") or "General capability")
     phases_list = adopted.get("target_phases") or ["P1"]
     phases = ", ".join(phases_list)
@@ -333,8 +338,6 @@ def transpile_component(
     vendor_dirname = _vendor_dirname(repo)
     vendor_root = f"vendor/upstream/{_vendor_dirname(repo)}"
 
-    # Get vendor manifest entry for blob_sha1s and generated_at
-    manifest_entry = _load_vendor_manifest_entry(root, source["repo"], manifest)
     manifest_generated_at = manifest.get("generated_at", datetime.now(timezone.utc).isoformat())
     vendor_generated_at = manifest_entry.get("vendored_at") if manifest_entry else None
 
@@ -484,6 +487,11 @@ def transpile_component(
         "distilled_files": distilled_files,
         "transpiled_at": transpiled_at,
     }
+    if registry_sha and manifest_sha and registry_sha != manifest_sha:
+        record["sha_mismatch"] = True
+        print(f"build-skills: warning {repo}: registry last_seen_sha {registry_sha[:12]} != manifest sha {manifest_sha[:12]}", file=sys.stderr)
+    elif registry_sha and manifest_sha:
+        record["sha_mismatch"] = False
 
     if dry_run:
         return record

@@ -342,7 +342,7 @@ There is no auto-sync. The watcher reports; a human decides.
 | Tests | [`test_update_system.py`](../workflows/allrounder/tests/test_update_system.py): registry/watch verdicts, delta update, installer defects, snapshot license/selection/idempotency/prune/registry-immutability |
 | Evals | `skills/allrounder-workflow/evals/run_evals.py` (139 cases) |
 
-Observed on 2026-12-11: `check-workspace.sh` ALL CHECKS PASSED; `check-gate` GATE PASSED (324 files); evals 139/139; unit tests 103/104 (one pre-existing environment-dependent receipt test fails identically with the unmodified CLI).
+Observed on 2026-12-13: `check-workspace.sh` ALL CHECKS PASSED; `check-gate` GATE PASSED (324 files); evals 139/139; unit tests 124/124 all pass (pre-existing `RECEIPT_STALE` receipt flake fixed — a passing prove-run now supersedes prior failing records).
 
 ---
 

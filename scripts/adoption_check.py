@@ -170,9 +170,22 @@ def check_manifest(root: Path, sources: list[dict[str, Any]], findings: list[dic
                 add(findings, "ERROR", "SNAPSHOT_BLOB_MISMATCH", f"{repo}: blob hash drift in {local}")
         if repo not in notice:
             add(findings, "ERROR", "NOTICE_ENTRY_MISSING", f"{repo}: vendored but absent from NOTICE.md")
-        if registry_sha.get(repo) and registry_sha[repo] != sha:
-            add(findings, "WARN", "SNAPSHOT_STALE",
-                f"{repo}: registry baseline {registry_sha[repo][:8]} != snapshot {sha[:8]}")
+        baseline_sha = str(entry.get("baseline_sha") or "")
+        r = registry_sha.get(repo) or ""
+        if not baseline_sha:
+            add(findings, "WARN", "BASELINE_SHA_MISSING",
+                f"{repo}: manifest entry lacks baseline_sha; direction cannot be attributed offline")
+        elif r == sha == baseline_sha:
+            pass  # SNAPSHOT_MATCHES_BASELINE: consistent, nothing emitted
+        elif sha == baseline_sha and r != baseline_sha:
+            add(findings, "WARN", "SNAPSHOT_BEHIND_BASELINE",
+                f"{repo}: snapshot {sha[:8]} matches baseline {baseline_sha[:8]} but registry advanced to {r[:8]}")
+        elif r == baseline_sha and sha != baseline_sha:
+            add(findings, "ERROR", "SNAPSHOT_AHEAD_OF_BASELINE",
+                f"{repo}: snapshot {sha[:8]} was written at a commit newer than baseline {baseline_sha[:8]} (unreviewed content)")
+        else:
+            add(findings, "ERROR", "SNAPSHOT_MISMATCH",
+                f"{repo}: registry {r[:8]}, snapshot {sha[:8]}, baseline {baseline_sha[:8]} are inconsistent")
 
 
 def check_attribution(root: Path, findings: list[dict[str, str]]) -> None:

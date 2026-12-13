@@ -50,7 +50,7 @@ Adopt only when **all** of these hold: a real gap exists; the license permits re
 
 ## 5. S2 Fit: Phase Mapping and Overlap
 
-Map the mechanism to the phase it improves: substrate (P1), triage (P2), spec (P3), architecture (P4), execution (P5), verification (P6), review (P7), security (P8), release (P9). Then run the overlap check against all 40 registry entries and the existing `skills/allrounder-p*` text:
+Map the mechanism to the phase it improves: substrate (P1), triage (P2), spec (P3), architecture (P4), execution (P5), verification (P6), review (P7), security (P8), release (P9). Then run the overlap check against all 41 registry entries and the existing `skills/allrounder-p*` text:
 
 ```bash
 grep -ril "<mechanism keyword>" skills/ docs/ workflows/allrounder/

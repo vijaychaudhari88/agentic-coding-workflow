@@ -84,7 +84,7 @@ Vendored upstream sources under `vendor/upstream/` (audit snapshot, not distribu
 
 ## DeadInternetStudios/100x-engineer-skill (MIT)
 - Source: https://github.com/DeadInternetStudios/100x-engineer-skill
-- Snapshot: `37253f20248752de446cf009d52378998713f2bf`
+- Snapshot: `db57003588b2dd3804b77534eeb21252738b9e93`
 
 ## ayghri/i-have-adhd (MIT)
 - Source: https://github.com/ayghri/i-have-adhd

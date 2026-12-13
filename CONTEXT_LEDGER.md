@@ -75,7 +75,7 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Researched alternative upstream integration methods and prototyped a compiler-native build pipeline in `scripts/build_skills.py` (Method A).
 - [x] Implemented compiler-native transpilation pipeline in `scripts/build_skills.py`: emits AAIF skill artifacts under `build/compiled/<repo>/<component>/` with semantic hashes and provenance; integrated into `./scripts/check-workspace.sh`.
 - [x] Completed Build-Time Transpiler Fidelity Verification (EGM-approved design): contract v1 schema, semantic hash, `check-gate --verify-transpiler-fidelity --strict` gate, manifest sync, independent verifier, metadata propagation to `skills/`; 8 new unit tests pass; `./scripts/check-workspace.sh` ALL CHECKS PASSED.
-- [ ] Pre-existing flake: `test_prove_run_redaction_lane0_and_receipt_gates` fails with `RECEIPT_STALE` in this environment (fails identically with the unmodified `allrounder.py`); not caused by the vendor work.
+- [x] Pre-existing flake: `test_prove_run_redaction_lane0_and_receipt_gates` fails with `RECEIPT_STALE` in this environment (fails identically with the unmodified `allrounder.py`); not caused by the vendor work. Fixed: a passing prove-run entry now supersedes prior failing records in `run_prove_run`.
 - [x] Added vendor source attribution rule to `AGENTS.md` ("Vendor Source Attribution" section).
 - [x] Added "Sources and References (Vendor Provenance)" sections to `skills/allrounder-p1-substrate` through `p9-release`, `skills/allrounder-setup`, and `skills/token-economy` SKILL.md files linking to `vendor/upstream/` originals.
 - [x] Rebuilt `skills/release-manifest.json` (157 files, v2.0.0) after SKILL.md edits; `./scripts/check-workspace.sh` ALL CHECKS PASSED.

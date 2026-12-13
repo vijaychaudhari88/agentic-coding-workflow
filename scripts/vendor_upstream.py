@@ -164,17 +164,6 @@ def clone_head(clone: Path) -> str:
         return ""
 
 
-def _github_license(source: dict[str, Any], timeout: int = 12) -> str:
-    url = f"https://api.github.com/repos/{source['repo']}/license"
-    req = urllib.request.Request(url, headers=upstream_watch._github_headers())
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, OSError, json.JSONDecodeError):
-        return "Unknown"
-    return str((payload.get("license") or {}).get("spdx_id") or "Unknown")
-
-
 def _fetch_tarball(source: dict[str, Any], sha: str, dest: Path, timeout: int = 60) -> bool:
     url = f"https://codeload.github.com/{source['repo']}/tar.gz/{sha}"
     req = urllib.request.Request(url, headers={"User-Agent": "allrounder-vendor-upstream/1.0"})
@@ -228,6 +217,7 @@ def plan_source(root: Path, source: dict[str, Any], *, offline: bool) -> tuple[d
         "id": source.get("id"),
         "repo": repo,
         "sha": "",
+        "baseline_sha": "",
         "vendored_at": "",
         "license": "Unknown",
         "status": "skipped",
@@ -245,6 +235,7 @@ def plan_source(root: Path, source: dict[str, Any], *, offline: bool) -> tuple[d
             entry["skip_reason"] = f"clone HEAD {head[:12]} != last_seen_sha {expected[:12]}"
             return entry, None, False
         entry["sha"] = head
+        entry["baseline_sha"] = expected
         license_file = find_license_file(clone)
         entry["license"] = detect_license(license_file.read_text(encoding="utf-8", errors="replace")) if license_file else "None"
         if entry["license"] not in ALLOWED_LICENSES:
@@ -261,20 +252,22 @@ def plan_source(root: Path, source: dict[str, Any], *, offline: bool) -> tuple[d
     if offline:
         entry["skip_reason"] = "not cloned locally and network disabled"
         return entry, None, False
-    probe = upstream_watch.probe_remote_head(source)
-    sha = probe.get("sha", "")
-    if not sha:
-        entry["skip_reason"] = f"cannot resolve remote HEAD ({probe.get('status', 'unknown')})"
+    expected = str(source.get("last_seen_sha", ""))
+    if not expected:
+        entry["skip_reason"] = "baseline not anchored"
         return entry, None, False
-    entry["sha"] = sha
-    entry["license"] = _github_license(source)
-    if entry["license"] not in ALLOWED_LICENSES:
-        entry["skip_reason"] = f"license not allowed: {entry['license']}"
-        return entry, None, False
+    entry["sha"] = expected
+    entry["baseline_sha"] = expected
     tmp_dir = Path(tempfile.mkdtemp(prefix="vendor-upstream-"))
-    if not _fetch_tarball(source, sha, tmp_dir):
+    if not _fetch_tarball(source, expected, tmp_dir):
         shutil.rmtree(tmp_dir, ignore_errors=True)
-        entry["skip_reason"] = "tarball fetch failed"
+        entry["skip_reason"] = f"tarball fetch failed at {expected[:12]}"
+        return entry, None, False
+    license_file = find_license_file(tmp_dir)
+    entry["license"] = detect_license(license_file.read_text(encoding="utf-8", errors="replace")) if license_file else "Unknown"
+    if entry["license"] not in ALLOWED_LICENSES:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        entry["skip_reason"] = f"license not allowed: {entry['license']}"
         return entry, None, False
     patterns = [p for item in source.get("adopted", []) for p in item.get("upstream_paths", [])]
     entry["files"] = select_files(tmp_dir, patterns)
