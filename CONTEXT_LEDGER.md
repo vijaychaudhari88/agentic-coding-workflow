@@ -86,7 +86,7 @@ Canonical state anchor protected across context compaction cycles. Update before
 - [x] Disabled license-gate enforcement globally (`LICENSE_GATE_ENFORCED = False` in `vendor_upstream.py`/`adoption_check.py`, user decision 2026-12-13); licenses still detected, recorded in manifest/NOTICE, and surfaced as a NOTE.
 - [x] Adopted `Egonex-AI/Understand-Anything` (#42, MIT, SHA `0d4ee57b`): freshness preflight + deterministic preprocessing (P1), Domain→Flow→Step (P4), conservative incremental-update contract (P6), diff impact trace (P7); 71-file vendor snapshot; record `docs/adoption-records/42-understand-anything.md`.
 - [x] Adopted `cloudflare/security-audit-skill` (#43, MIT, SHA `b76cf16b`): workflow matrix, three-verdict finding contract, coverage ledger, primitives/chains, sandbox safety, threat-model draft, baseline audits, attack-class taxonomy → `skills/allrounder-p8-security/references/security-audit-workflows.md`; 45-file vendor snapshot; record `docs/adoption-records/43-security-audit-skill.md`.
-- [x] Pushed `agentic-coding-workflow` main to origin at `9ad78aa` (adoptions #42/#43, #34 snapshot, license-gate switch); `allrounder-workflow-plugins` already in sync at `68df523`.
+- [x] Pushed `agentic-coding-workflow` main to origin at `ae44035` (adoptions #42/#43, #34 snapshot, license-gate switch, ledger anchor); exported and pushed `allrounder-workflow-plugins` master to `75c3e5a` (159 manifest files, v2.0.0).
 
 ## 6. Operational Constraints
 - Zero-stub policy on `scripts/` and `.githooks/` (enforced deterministically by `scripts/stub-audit.py`).
