@@ -193,15 +193,15 @@ PROFILES: dict[str, dict[str, Any]] = {
 }
 
 PHASES: list[dict[str, Any]] = [
-    {"id": 1, "name": "Substrate Readiness & Governance", "lanes": [0, 1, 2, 3], "gate": "allrounder.py doctor passes; static AGENTS.md <200L; vetted skills; non-interactive env"},
-    {"id": 2, "name": "Intake, Triage & Knowledge Discovery", "lanes": [0, 1, 2, 3], "gate": "Lane 0-3 + Target Profile locked; .out-of-scope & AST/repo reuse map checked"},
-    {"id": 3, "name": "Alignment, Adaptive Spec & Output Contracts", "lanes": [2, 3], "gate": "1-page SPEC.md (EARS/GWT + Non-Goals) approved or >=20-case AI baseline eval pinned"},
-    {"id": 4, "name": "Architecture Decomposition, DAG & Worktree Isolation", "lanes": [2, 3], "gate": "Acyclic DAG / design.md ready; disjoint write globs; git worktrees created; /clear issued"},
-    {"id": 5, "name": "Test-First Execution & Managed Harness Loop", "lanes": [0, 1, 2, 3], "gate": "Failing test/repro passed cleanly; Two-Strike Reset & ContinueGate respected"},
-    {"id": 6, "name": "Multi-Layer Target Verification & AI Evals", "lanes": [0, 1, 2, 3], "gate": "Target Profile runtime oracle + held-out/mutation/blind-judge metrics green"},
-    {"id": 7, "name": "Independent Fresh-Context Review & Bounded Fix Loop", "lanes": [1, 2, 3], "gate": "Fresh Goldfish / cross-family pass (Spec vs Standards unmerged); Spec Delta updated (<=5x)"},
-    {"id": 8, "name": "Security, Privacy, Egress Firewall & AI-BOM", "lanes": [0, 1, 2, 3], "gate": "check-gate + secret/floor/injection/egress + supply-chain cooldown checks pass"},
-    {"id": 9, "name": "Release, Telemetry, SRE Replay & Compound Learning", "lanes": [0, 1, 2, 3], "gate": "HEAD-bound ship receipt verified + OTEL/eval telemetry + /retro converted to lints/hooks"},
+    {"id": 1, "slug": "substrate", "name": "Substrate Readiness & Governance", "lanes": [0, 1, 2, 3], "gate": "allrounder.py doctor passes; static AGENTS.md <200L; vetted skills; non-interactive env"},
+    {"id": 2, "slug": "triage", "name": "Intake, Triage & Knowledge Discovery", "lanes": [0, 1, 2, 3], "gate": "Lane 0-3 + Target Profile locked; .out-of-scope & AST/repo reuse map checked"},
+    {"id": 3, "slug": "spec", "name": "Alignment, Adaptive Spec & Output Contracts", "lanes": [2, 3], "gate": "1-page SPEC.md (EARS/GWT + Non-Goals) approved or >=20-case AI baseline eval pinned"},
+    {"id": 4, "slug": "plan", "name": "Architecture Decomposition, DAG & Worktree Isolation", "lanes": [2, 3], "gate": "Acyclic DAG / design.md ready; disjoint write globs; git worktrees created; /clear issued"},
+    {"id": 5, "slug": "execute", "name": "Test-First Execution & Managed Harness Loop", "lanes": [0, 1, 2, 3], "gate": "Failing test/repro passed cleanly; Two-Strike Reset & ContinueGate respected"},
+    {"id": 6, "slug": "verify", "name": "Multi-Layer Target Verification & AI Evals", "lanes": [0, 1, 2, 3], "gate": "Target Profile runtime oracle + held-out/mutation/blind-judge metrics green"},
+    {"id": 7, "slug": "review", "name": "Independent Fresh-Context Review & Bounded Fix Loop", "lanes": [1, 2, 3], "gate": "Fresh Goldfish / cross-family pass (Spec vs Standards unmerged); Spec Delta updated (<=5x)"},
+    {"id": 8, "slug": "security", "name": "Security, Privacy, Egress Firewall & AI-BOM", "lanes": [0, 1, 2, 3], "gate": "check-gate + secret/floor/injection/egress + supply-chain cooldown checks pass"},
+    {"id": 9, "slug": "release", "name": "Release, Telemetry, SRE Replay & Compound Learning", "lanes": [0, 1, 2, 3], "gate": "HEAD-bound ship receipt verified + OTEL/eval telemetry + /retro converted to lints/hooks"},
 ]
 
 LANES: dict[int, dict[str, Any]] = {
@@ -1460,6 +1460,17 @@ def run_prove_run(
     }
 
 
+def _artifact_name(phase: str) -> str:
+    """Return the canonical phase artifact path for a phase like 'P1'."""
+    key = str(phase).strip().upper()
+    if key.startswith("P") and key[1:].isdigit():
+        pid = int(key[1:])
+        for item in PHASES:
+            if item["id"] == pid:
+                return f"workflow-run/P{pid}-{item['slug']}.md"
+    raise ValueError(f"unknown phase {phase!r} (expected P1..P9)")
+
+
 def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
     """Validate phase artifact against PHASE-ARTIFACT.template.md schema.
     
@@ -1469,15 +1480,29 @@ def _validate_artifact(root: Path, phase: str | None = None) -> list[str]:
     root_res = root.resolve()
     
     if phase:
-        # Validate specific phase artifact
-        artifact_files = list(root_res.glob(f"workflow-run/{phase}-*.md"))
-        if not artifact_files:
-            errors.append(f"ARTIFACT_MISSING: No artifact found for phase {phase} in workflow-run/")
+        # Validate the canonical phase artifact only (auxiliary P<N>-*.md files excluded)
+        try:
+            expected = _artifact_name(phase)
+        except ValueError:
+            errors.append(f"ARTIFACT_INVALID: unknown phase '{phase}' (expected P1..P9)")
             return errors
-        artifacts = artifact_files
+        artifact_path = root_res / expected
+        if not artifact_path.is_file():
+            prefix = str(phase).strip().upper()
+            aux = sorted(
+                p.name for p in root_res.glob(f"workflow-run/{prefix}-*.md")
+                if p.name != Path(expected).name
+            )
+            suffix = f" (found auxiliary: {', '.join(aux)})" if aux else ""
+            errors.append(f"ARTIFACT_MISSING: expected {expected}{suffix}")
+            return errors
+        artifacts = [artifact_path]
     else:
-        # Validate all phase artifacts
-        artifacts = sorted(root_res.glob("workflow-run/P*-*.md"))
+        # All-phase mode validates existing canonical artifacts only
+        artifacts = [
+            path for path in (root_res / f"workflow-run/P{item['id']}-{item['slug']}.md" for item in PHASES)
+            if path.is_file()
+        ]
         if not artifacts:
             return []  # No artifacts is not an error for non-Lane-2+ phases
     
@@ -2073,13 +2098,14 @@ def main(argv: list[str] | None = None) -> int:
         
         redacted = _redact_text(combined)
         
-        # Find the phase artifact and update the Oracle column
-        phase_artifact = None
-        for art_file in sorted(root_res.glob(f"workflow-run/{args.phase}-*.md")):
-            phase_artifact = art_file
-            break
+        # Find the canonical phase artifact and update the Oracle column
+        try:
+            phase_artifact = root_res / _artifact_name(args.phase)
+        except ValueError as exc:
+            print(f"prove-oracle: {exc}", file=sys.stderr)
+            return 2
         
-        if not phase_artifact:
+        if not phase_artifact.is_file():
             print(f"prove-oracle: phase artifact not found for {args.phase}", file=sys.stderr)
             return 2
         

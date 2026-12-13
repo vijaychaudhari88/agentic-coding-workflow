@@ -668,6 +668,72 @@ class TestAllrounderScaffoldAndGate(unittest.TestCase):
             self.assertNotIn("supersecret", red)
 
 
+class TestArtifactNaming(unittest.TestCase):
+    """Canonical artifact resolution for check-gate --artifact (#7)."""
+
+    FIXTURES = ROOT / "tests" / "fixtures"
+    REPO = ROOT.parent.parent
+
+    def _write(self, root: Path, name: str, content: str) -> None:
+        (root / "workflow-run").mkdir(exist_ok=True)
+        (root / "workflow-run" / name).write_text(content, encoding="utf-8")
+
+    def test_auxiliary_artifact_not_validated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write(root, "P1-substrate.md", (self.FIXTURES / "P1-substrate.md").read_text(encoding="utf-8"))
+            self._write(root, "P1-capabilities.md", "not a phase artifact")
+            out = allrounder.run_check_gate(root, artifact=True, phase="P1")
+            artifact_errors = [e for e in out["errors"] if "P1-" in e]
+            self.assertEqual(artifact_errors, [])
+
+    def test_auxiliary_only_reports_missing_canonical(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write(root, "P1-capabilities.md", "not a phase artifact")
+            out = allrounder.run_check_gate(root, artifact=True, phase="P1")
+            joined = "\n".join(out["errors"])
+            self.assertIn("ARTIFACT_MISSING", out["failure_codes"])
+            self.assertIn("expected workflow-run/P1-substrate.md", joined)
+            self.assertIn("found auxiliary: P1-capabilities.md", joined)
+
+    def test_invalid_phase_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = allrounder.run_check_gate(Path(tmp), artifact=True, phase="P10")
+            self.assertIn("ARTIFACT_INVALID", out["failure_codes"])
+
+    def test_all_phase_mode_accepts_subset(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("P1-substrate.md", "P5-execute.md"):
+                self._write(root, name, (self.FIXTURES / name).read_text(encoding="utf-8"))
+            out = allrounder.run_check_gate(root, artifact=True)
+            self.assertNotIn("ARTIFACT_MISSING", out["failure_codes"])
+
+    def test_documented_artifact_names_are_canonical_or_auxiliary(self) -> None:
+        import re
+
+        skill_md = self.REPO / "skills" / "allrounder-workflow" / "SKILL.md"
+        templates = self.REPO / "skills" / "allrounder-workflow" / "templates"
+        if not skill_md.is_file():
+            self.skipTest("allrounder-workflow skill not present in this distribution")
+        slugs = {f"P{item['id']}": item["slug"] for item in allrounder.PHASES}
+        auxiliary = {"capabilities.md", "state.json", "tickets.json"}
+        pattern = re.compile(r"workflow-run/(P\d+)-([A-Za-z0-9_-]+)(\.md|\.json)")
+        offenders = []
+        for doc in [skill_md, *sorted(templates.glob("*.template.md"))]:
+            for i, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
+                for match in pattern.finditer(line):
+                    phase, tail, ext = match.groups()
+                    name = f"{tail}{ext}"
+                    canonical = f"{slugs.get(phase)}.md"
+                    if ext == ".md" and name != canonical and name not in auxiliary:
+                        offenders.append(f"{doc.name}:{i}: {match.group(0)}")
+                    elif ext != ".md" and name not in auxiliary:
+                        offenders.append(f"{doc.name}:{i}: {match.group(0)}")
+        self.assertEqual(offenders, [])
+
+
 class TestTranspilerFidelityVerification(unittest.TestCase):
     """Tests for Build-Time Transpiler Fidelity Verification (check-gate --verify-transpiler-fidelity)."""
 
