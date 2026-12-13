@@ -35,11 +35,12 @@ if str(BIN_DIR) not in sys.path:
     sys.path.insert(0, str(BIN_DIR))
 import upstream_watch
 
-# Import vendor utilities for repo dirname
-VENDOR_UPSTREAM_PATH = Path(__file__).resolve().parents[3] / "scripts" / "vendor_upstream.py"
-if str(VENDOR_UPSTREAM_PATH.parent) not in sys.path:
-    sys.path.insert(0, str(VENDOR_UPSTREAM_PATH.parent))
-import vendor_upstream
+
+def _owner_repo_dirname(repo: str) -> str:
+    """Return the vendor directory name for a repo (parity with vendor_upstream)."""
+    owner, _, name = repo.partition("/")
+    raw = f"{owner}__{name or repo}"
+    return "".join(ch if ch.isalnum() or ch in "._-" else "-" for ch in raw)
 
 SKIP_DIRS = {
     ".git",
@@ -858,7 +859,7 @@ def _verify_transpiler_fidelity(
                 # Find manifest entry with matching vendor_dirname
                 expected_hash = None
                 for entry in manifest_by_component.values():
-                    entry_vendor_dirname = vendor_upstream._owner_repo_dirname(str(entry.get("repo", "")))
+                    entry_vendor_dirname = _owner_repo_dirname(str(entry.get("repo", "")))
                     if entry_vendor_dirname == vendor_dirname:
                         expected_hash = entry.get("transpiler_output_hash", "")
                         break

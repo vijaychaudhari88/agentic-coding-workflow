@@ -35,6 +35,23 @@ class TestAllrounderDefectFixes(unittest.TestCase):
             self.assertIn("ROOT_INVALID", out["failure_codes"])
             self.assertIn("not a directory", "\n".join(out["errors"]))
 
+    def test_cli_help_works_in_installed_layout(self) -> None:
+        """The CLI must not depend on scripts/vendor_upstream.py being present."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bin_dir = root / ".opencode" / "skills" / "allrounder-workflow" / "bin"
+            bin_dir.mkdir(parents=True)
+            src_bin = Path(IMPL.__file__).resolve().parent
+            for name in ("allrounder.py", "upstream_watch.py"):
+                shutil.copy2(src_bin / name, bin_dir / name)
+            res = subprocess.run(
+                [sys.executable, str(bin_dir / "allrounder.py"), "--help"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr[-800:])
+
     def test_scaffold_substitutes_agents_template_vars(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "proj"
@@ -750,6 +767,14 @@ class TestTranspilerFidelityVerification(unittest.TestCase):
         out = IMPL.run_check_gate(self.root, verify_transpiler_fidelity=True, strict=False)
         self.assertTrue(out["passed"], msg=str(out))
         self.assertNotIn("TRANSPILER_FIDELITY_FAILED", out["failure_codes"])
+
+    def test_verify_transpiler_fidelity_resolves_manifest_repo_dirname(self) -> None:
+        """The manifest repo dirname resolves via the inlined helper."""
+        self.manifest["sources"][0]["transpiler_output_hash"] = "sha256:test_hash_123"
+        self.manifest_path.write_text(json.dumps(self.manifest, indent=2), encoding="utf-8")
+        out = IMPL.run_check_gate(self.root, verify_transpiler_fidelity=True, strict=False)
+        messages = "\n".join(out.get("warnings", []) + out.get("errors", []))
+        self.assertNotIn("no matching manifest entry", messages)
 
     def test_gate_fail_on_semantic_hash_mismatch(self) -> None:
         """Test gate FAIL with field-level diff on semantic hash mismatch."""
