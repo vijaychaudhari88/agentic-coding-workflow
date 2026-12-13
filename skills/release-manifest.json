@@ -6,12 +6,12 @@
   "file_count": 159,
   "files": {
     "skills/allrounder-p1-substrate/SKILL.md": {
-      "sha256": "6e6b5233c6432d61e49bdcd4e1257b34929d5856ff038259b0913ac417deb72e",
-      "size": 3466
+      "sha256": "0c00d7d2a2ec13c1516e295e5754898677b6982e9a7d5fd5eeb52c5516484838",
+      "size": 3486
     },
     "skills/allrounder-p2-triage/SKILL.md": {
-      "sha256": "e31f58a93e08cad37bfebfd4dcd4a81db4e44d3276914b45a97da07a9a780558",
-      "size": 2582
+      "sha256": "43858434827c332bf90ae8d2738f7a834d805cabab1a861046c59f118856570d",
+      "size": 2654
     },
     "skills/allrounder-p3-spec/SKILL.md": {
       "sha256": "091768ca1b6b7106d3cdc61b2bc7d1bf4c4eb4a7b5fe2e3f9b4bfb6b426d47e9",
@@ -98,8 +98,8 @@
       "size": 13607
     },
     "skills/allrounder-workflow/bin/allrounder.py": {
-      "sha256": "a0d1fe9fa34a73a9166c7e666ff8de92caa8b6b957998f5975c171cae1eb4c6b",
-      "size": 107577
+      "sha256": "a2039bcff443b9d11ae2cfc3411fbdbb6aec6e6a2d619ea72bf2f9b730e13a0a",
+      "size": 108067
     },
     "skills/allrounder-workflow/bin/upstream_watch.py": {
       "sha256": "181e4f16a029b48f976156df66a51364051bcbb6c654ef73366610a6804f5f65",
