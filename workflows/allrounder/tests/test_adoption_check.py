@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts" / "adoption_check.py"
@@ -129,12 +130,18 @@ class AdoptionCheckTests(unittest.TestCase):
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         self.assertIn("SKIP_REASON_MISSING", self.codes())
 
-    def test_non_allowlisted_vendored_license_rejected(self) -> None:
+    def test_non_allowlisted_vendored_license_reported(self) -> None:
         manifest_path = self.root / adoption_check.MANIFEST
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["sources"][0]["license"] = "GPL-3.0"
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-        self.assertIn("LICENSE_NOT_ALLOWED", self.codes())
+        # Gate disabled (default): visible NOTE, not an error
+        levels = {f["level"] for f in adoption_check.collect(self.root) if f["code"] == "LICENSE_NOT_ALLOWED"}
+        self.assertEqual(levels, {"NOTE"})
+        # Gate enforced: hard error
+        with mock.patch.object(adoption_check, "LICENSE_GATE_ENFORCED", True):
+            levels = {f["level"] for f in adoption_check.collect(self.root) if f["code"] == "LICENSE_NOT_ALLOWED"}
+        self.assertEqual(levels, {"ERROR"})
 
     def test_missing_local_file_detected(self) -> None:
         (self.root / "skills/allrounder-p3-spec/SKILL.md").unlink()

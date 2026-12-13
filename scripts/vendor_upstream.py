@@ -51,6 +51,16 @@ REGISTRY_CANDIDATES = (
 LOCAL_CLONES_REL = Path("temp_repos")
 
 ALLOWED_LICENSES = frozenset({"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0"})
+# Enforcement switch. Disabled 2026-12-13 by explicit user decision: licenses are
+# still detected and recorded (manifest + NOTICE.md), but never block a snapshot.
+LICENSE_GATE_ENFORCED = False
+# Explicit, user-approved license exceptions: repo -> reason recorded in the
+# manifest and NOTICE.md. Only add an entry after the user accepts the risk.
+LICENSE_OVERRIDES: dict[str, str] = {
+    "multica-ai/andrej-karpathy-skills": (
+        "user-approved 2026-12-13: no LICENSE file upstream; author declares MIT in SKILL.md/plugin.json"
+    ),
+}
 INCLUDE_EXTS = frozenset(
     {".md", ".txt", ".py", ".ts", ".tsx", ".js", ".jsx", ".json", ".toml", ".yaml", ".yml", ".sh", ".sql", ".css"}
 )
@@ -206,6 +216,20 @@ def select_files(source_root: Path, patterns: list[str]) -> list[str]:
     return selected
 
 
+def _license_gate(entry: dict[str, Any], repo: str) -> bool:
+    """Return True when the source may be vendored, recording an explicit override."""
+    if entry["license"] in ALLOWED_LICENSES:
+        return True
+    override = LICENSE_OVERRIDES.get(repo)
+    if override:
+        entry["license_override"] = override
+        return True
+    if not LICENSE_GATE_ENFORCED:
+        return True
+    entry["skip_reason"] = f"license not allowed: {entry['license']}"
+    return False
+
+
 def plan_source(root: Path, source: dict[str, Any], *, offline: bool) -> tuple[dict[str, Any], Path | None, bool]:
     """Resolve license, SHA, and file list for one source without writing anything.
 
@@ -238,8 +262,7 @@ def plan_source(root: Path, source: dict[str, Any], *, offline: bool) -> tuple[d
         entry["baseline_sha"] = expected
         license_file = find_license_file(clone)
         entry["license"] = detect_license(license_file.read_text(encoding="utf-8", errors="replace")) if license_file else "None"
-        if entry["license"] not in ALLOWED_LICENSES:
-            entry["skip_reason"] = f"license not allowed: {entry['license']}"
+        if not _license_gate(entry, repo):
             return entry, None, False
         patterns = [p for item in source.get("adopted", []) for p in item.get("upstream_paths", [])]
         entry["files"] = select_files(clone, patterns)
@@ -265,9 +288,8 @@ def plan_source(root: Path, source: dict[str, Any], *, offline: bool) -> tuple[d
         return entry, None, False
     license_file = find_license_file(tmp_dir)
     entry["license"] = detect_license(license_file.read_text(encoding="utf-8", errors="replace")) if license_file else "Unknown"
-    if entry["license"] not in ALLOWED_LICENSES:
+    if not _license_gate(entry, repo):
         shutil.rmtree(tmp_dir, ignore_errors=True)
-        entry["skip_reason"] = f"license not allowed: {entry['license']}"
         return entry, None, False
     patterns = [p for item in source.get("adopted", []) for p in item.get("upstream_paths", [])]
     entry["files"] = select_files(tmp_dir, patterns)
@@ -325,6 +347,8 @@ def _notice_markdown(manifest: dict[str, Any]) -> str:
         lines.append(f"## {entry['repo']} ({entry['license']})")
         lines.append(f"- Source: https://github.com/{entry['repo']}")
         lines.append(f"- Snapshot: `{entry['sha']}`")
+        if entry.get("license_override"):
+            lines.append(f"- License override: {entry['license_override']}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-13T00:42:32+00:00",
+  "generated_at": "2026-12-13T02:34:31+00:00",
   "sources": [
     {
       "id": 1,
@@ -768,7 +768,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:f78b5d2392d9351283bcba1e40af300c906298961ab30fbbf1dd6474639c9a20",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
     },
     {
@@ -992,7 +992,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:17a88803af9c66b85fabb1b968075bcfacd3a234b82469e9fb0f2fcb8a7addd0",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4"
     },
     {
@@ -1381,7 +1381,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:3915d7e5388bcec7e7c16a2e2edc5bb109a53e6180a9ade0aa710f42f99be19c",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "22f0b463e7a5e579904dd6211a520321035526f7"
     },
     {
@@ -2195,7 +2195,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:262cd72c6e627e77db14ef2f897f6554dfb6979c2b67f96aac64ec07081e4955",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "e295575105a0877cf5773d315001192d2993b775"
     },
     {
@@ -2379,7 +2379,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:9b286e8ed4715b7c8a47567d2bda80262ac1de7058ccf4b5f8d639a42520c356",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
     },
     {
@@ -4343,7 +4343,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:f6b91467bf5fefddd9ff64ba81b709c074c1adb1617995c3604adf03eaebff5a",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "6c9ffa552768cf8963dda3253400e7a617bd1455"
     },
     {
@@ -7207,7 +7207,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:e9287ac9d27f916e82d2a16c5083b61faacac9a076c69a3434d0f5c2d81cf25f",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a"
     },
     {
@@ -7236,7 +7236,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:815ef2bbc04e6d2c1754b30837cb76c3900c947f0bf59588f670b143e27f4589",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c"
     },
     {
@@ -7410,7 +7410,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:5e91c2c7867c8d1d639958448a64b8fc48ffc1adf174f9a49ddef274a147d6fe",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "3ea751c087f32b16e039a2233dd6eefecef325d5"
     },
     {
@@ -7954,7 +7954,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:655bb55bb88e801c0fbc981cda6d35f32a0e20f7cf38a2678fba48af845d72a5",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "bbdda4b9e4b4818a9f04d7ef96ac0e50da13f208"
     },
     {
@@ -7988,7 +7988,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:9351fe9179807060ccb96bee07443be5342abec952f8004a22ce8b615096cc38",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "51b3cf3062e88fb3aec5223ef8ec6e47bf58dac9"
     },
     {
@@ -8242,7 +8242,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:a4ff3e8c3cd275d61c95d651e4b8edfc82019a2189640e7398a899dd275202cc",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "38bfe6814ef48dd9b8787b5f851a3c18236848ef"
     },
     {
@@ -8436,7 +8436,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:c43c82cfa1d40e832e37ab4e9d83b6e703b41374bfbcc4cc5c8058cb1c1bdeab",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "11cdf466d042aece04fc6cfd13b28e1a70341b1f"
     },
     {
@@ -8485,7 +8485,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:21d92a1e4cebaebeda0ab9cc8283cbc1e509074d31f7fa0e8627a446148ca3cc",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "0287046cc5e7d1ef2b2e2ce544a36201a9478572"
     },
     {
@@ -8934,7 +8934,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:b79ff9855e32bb2cf56d8aa7edb7f44cb4dbdbf25ece0bb69bdb6060c3ac2f24",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "f90c4bd9680fdd3bcff8c52c9170911a59b23478"
     },
     {
@@ -9333,7 +9333,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:972bf9a4413038d2bc8ffc8e1b16d07b88bd63a8da48d251d4abe7857d0e4637",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "21b1d90dfbebff4b141df70c714c8af15aa5f4af"
     },
     {
@@ -9357,7 +9357,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:4a8e5cf03ee1fee69b32cf4d2a35510ff04bdbdf5234078739a4e545bcdd65c2",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "8816d3a8516893bfdc0fa14bfb1235226012e295"
     },
     {
@@ -9946,7 +9946,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:9e5a538f6c23e4ef4dccc5fa7e8fbd6d490e1857e647f061ce75d0163f369957",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "f8e907b92dabe47232978023fdcb01e2a7d4b752"
     },
     {
@@ -10080,7 +10080,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:23fa235800bbb73ee0439d1c20d844e621a2b5cf963a25c8fd3fc58ba51f532a",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "e48f78ccf182746d4f01e2093fe2ccd884269656"
     },
     {
@@ -10119,18 +10119,65 @@
         }
       ],
       "transpiler_output_hash": "sha256:5a5e3ebaad32747622c42653a9ecaf284700a1906338a52163c45c9e5c8d369c",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "781b695139b8dfa231c0db5fd9cba02ccd518e84"
     },
     {
       "id": 34,
       "repo": "multica-ai/andrej-karpathy-skills",
       "sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
-      "vendored_at": "",
+      "baseline_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "vendored_at": "2026-12-13",
       "license": "Unknown",
-      "status": "skipped",
-      "skip_reason": "license not allowed: Unknown",
-      "files": []
+      "status": "vendored",
+      "skip_reason": null,
+      "files": [
+        {
+          "upstream_path": "CLAUDE.md",
+          "local_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/CLAUDE.md",
+          "blob_sha1": "daced9bd64f25908ebedeb4701fb406985dc8366"
+        },
+        {
+          "upstream_path": "EXAMPLES.md",
+          "local_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/EXAMPLES.md",
+          "blob_sha1": "6c4283595e031f158870cd38e4e39d281332d621"
+        },
+        {
+          "upstream_path": "README.md",
+          "local_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/README.md",
+          "blob_sha1": "7cf07a786532bebe01c65179c8e2c3a98cc0a09b"
+        },
+        {
+          "upstream_path": "skills/karpathy-guidelines/SKILL.md",
+          "local_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/skills/karpathy-guidelines/SKILL.md",
+          "blob_sha1": "6a62d0441753157ca6ca50479e490c2948033adb"
+        }
+      ],
+      "license_override": "user-approved 2026-12-13: no LICENSE file upstream; author declares MIT in SKILL.md/plugin.json",
+      "transpiler_output_hash": "",
+      "last_verified_at": "",
+      "source_files": [
+        {
+          "upstream_path": "CLAUDE.md",
+          "vendor_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/CLAUDE.md",
+          "blob_sha1": "daced9bd64f25908ebedeb4701fb406985dc8366"
+        },
+        {
+          "upstream_path": "EXAMPLES.md",
+          "vendor_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/EXAMPLES.md",
+          "blob_sha1": "6c4283595e031f158870cd38e4e39d281332d621"
+        },
+        {
+          "upstream_path": "README.md",
+          "vendor_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/README.md",
+          "blob_sha1": "7cf07a786532bebe01c65179c8e2c3a98cc0a09b"
+        },
+        {
+          "upstream_path": "skills/karpathy-guidelines/SKILL.md",
+          "vendor_path": "vendor/upstream/multica-ai__andrej-karpathy-skills/skills/karpathy-guidelines/SKILL.md",
+          "blob_sha1": "6a62d0441753157ca6ca50479e490c2948033adb"
+        }
+      ]
     },
     {
       "id": 35,
@@ -10454,7 +10501,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:3b4c5bec92ee301f513cffad3b11c39b99277d064810f2a74a78c0e32361d13a",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "source_files": [
         {
           "upstream_path": "lib/config.defaults.json",
@@ -10790,7 +10837,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:42ca9d87267bbdcf61b54136fbc08cb84b6611969da67234b0a42d81e58db2f9",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "source_files": [
         {
           "upstream_path": ".cursor/skills/i-have-adhd/SKILL.md",
@@ -10830,7 +10877,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:914f6561f2a21f2696a016161e0e7de7ae0398252bdfe3f68775cdecfacd502d",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "baseline_sha": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c"
     },
     {
@@ -11835,7 +11882,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:8870ae913d41bf9aa9f738a0689e4766301636e59d333e5bef2748d114786c99",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "source_files": [
         {
           "upstream_path": "README.md",
@@ -12910,7 +12957,7 @@
         }
       ],
       "transpiler_output_hash": "sha256:5f072aa7eaa50fa38e74428d2e808b91ec0fd3ae45cc60dd8aaa4d83738d2a95",
-      "last_verified_at": "2026-12-13T00:50:39+00:00",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
       "source_files": [
         {
           "upstream_path": "docs/benchmarks.md",
@@ -12974,6 +13021,1198 @@
         }
       ],
       "baseline_sha": "904811c85e1a34b466af3daf7dc97e536fbb41b1"
+    },
+    {
+      "id": 42,
+      "repo": "Egonex-AI/Understand-Anything",
+      "sha": "0d4ee57b5a517e674684ed7a14e027924878b1c2",
+      "baseline_sha": "0d4ee57b5a517e674684ed7a14e027924878b1c2",
+      "vendored_at": "2026-12-13",
+      "license": "MIT",
+      "status": "vendored",
+      "skip_reason": null,
+      "files": [
+        {
+          "upstream_path": "docs/incremental/source-evidence-audit.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/docs/incremental/source-evidence-audit.md",
+          "blob_sha1": "11948226cded0803ce46ca2efa6418a274244b1e"
+        },
+        {
+          "upstream_path": "docs/incremental/symbol-loss-validation.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/docs/incremental/symbol-loss-validation.md",
+          "blob_sha1": "0cbfe959cac0633ffb6a8fc814833c9137efc321"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/architecture-analyzer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/architecture-analyzer.md",
+          "blob_sha1": "d6201a10185779ca925ac4c286f9736a4126a2a2"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/article-analyzer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/article-analyzer.md",
+          "blob_sha1": "6b928e3dabb51b6a4f969903dee2bb8eefa28475"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/assemble-reviewer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/assemble-reviewer.md",
+          "blob_sha1": "8768d1c8e3744bc9a43bdf5460d6fa5b5e7b7229"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/code-lesson-writer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/code-lesson-writer.md",
+          "blob_sha1": "2e17d252648d642accd3cc076c6f250795e3f844"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/container-namer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/container-namer.md",
+          "blob_sha1": "36312a21b4a4c7dc44df6afa56af99d817047fef"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/design-analyzer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/design-analyzer.md",
+          "blob_sha1": "7b0ac5474c2014221d5127127aad38e905208abd"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/domain-analyzer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/domain-analyzer.md",
+          "blob_sha1": "c1e6934257d6b72ccf2baae7e92aa1c89f3a1943"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/file-analyzer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/file-analyzer.md",
+          "blob_sha1": "be8d13766dd10954b75f0b452b8ec0a036d38573"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/graph-reviewer.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/graph-reviewer.md",
+          "blob_sha1": "ea57e3e44a5a31f3f8533be1657fb97d2b892716"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/knowledge-graph-guide.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/knowledge-graph-guide.md",
+          "blob_sha1": "8ed3927e2a2a6365c93c043cf5866ff9668bce93"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/project-scanner.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/project-scanner.md",
+          "blob_sha1": "69d6b62aefd9de9184c839ca9441ba37236de36b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/tour-builder.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/tour-builder.md",
+          "blob_sha1": "c953ef0c667fcc8c7c5f5ab877c78b7535c94478"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/hooks/auto-update-prompt.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/hooks/auto-update-prompt.md",
+          "blob_sha1": "58d195f1c8d2fd8f38aaea589564bd4aa091e944"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/hooks/hooks.json",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/hooks/hooks.json",
+          "blob_sha1": "6ee8e8aafc31f4cfc20ae6806297a4704e4af63c"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/SKILL.md",
+          "blob_sha1": "ed1a411db07fb864f4bb0cf69452b6f4a9362e4a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/django.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/django.md",
+          "blob_sha1": "db4ea84197b13d5427ddff1866c7dd4f5ee1fd75"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/express.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/express.md",
+          "blob_sha1": "29703541f46554ab0f56e836f125b81d4ddf5481"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/fastapi.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/fastapi.md",
+          "blob_sha1": "79431a2668ff24796e88970a1e8f7ae4adc0f533"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/flask.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/flask.md",
+          "blob_sha1": "b1df89f0a641fc3e143f2ce96bc927dff1a6899e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/gin.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/gin.md",
+          "blob_sha1": "494c27d041822be5d1cfb068862bcd8a920ad354"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/nextjs.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/nextjs.md",
+          "blob_sha1": "6b9a93ca94a1701e2403f662249bd67d003dd676"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/rails.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/rails.md",
+          "blob_sha1": "570ef10ca7ebc1256ac1334f00765f4952daa7cd"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/react.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/react.md",
+          "blob_sha1": "d36eb3968c151ec092806afb9b36115332edae6e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/spring.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/spring.md",
+          "blob_sha1": "0c5bac4c91d9ac203031aab4d116502975ed24fb"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/vue.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/vue.md",
+          "blob_sha1": "fdd34191299444117d9df288692074aab995cdc8"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/cpp.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/cpp.md",
+          "blob_sha1": "7fae512b4831b14568e27c32a04047c21434ffff"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/csharp.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/csharp.md",
+          "blob_sha1": "f31f0ebe169b8abb7bc71c0b5f34deb2bb3753e3"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/css.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/css.md",
+          "blob_sha1": "7bdb8f90d65168217d03ccfefa11f2b8113b2137"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/dockerfile.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/dockerfile.md",
+          "blob_sha1": "1bca3a9f0642d6afa64d2ada329a487c2df1f646"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/go.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/go.md",
+          "blob_sha1": "82c043f6364f432e78b5cb358724fa37a5d0cb12"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/graphql.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/graphql.md",
+          "blob_sha1": "c32631c5beae6b4e53ce3126c42968173c389b3d"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/html.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/html.md",
+          "blob_sha1": "c87ff39771a8609b39209c05adb28a57c77ac43b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/java.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/java.md",
+          "blob_sha1": "8912c6a048f1ab76afe27f5917c9f893b3af8bce"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/javascript.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/javascript.md",
+          "blob_sha1": "d522ebcaa84f5b9859f7480bed6176241a36f2eb"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/json.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/json.md",
+          "blob_sha1": "a2e9342858026d621d7382a6043ab82480059f64"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/kotlin.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/kotlin.md",
+          "blob_sha1": "a665c8c803a219bf42f0f482efd4c9a94b4f1570"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/markdown.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/markdown.md",
+          "blob_sha1": "0fbc2f62fa08d4685d7a7aefa5c9edac86d99f28"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/php.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/php.md",
+          "blob_sha1": "3db0262170c65906d7f5e707dde16ef6eb1b762a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/protobuf.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/protobuf.md",
+          "blob_sha1": "2a89cb62c293563f6a57b680be7475985ab61e7c"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/python.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/python.md",
+          "blob_sha1": "c73f16f19ef2df6c784caea0bdc64ef142e8e1d3"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/ruby.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/ruby.md",
+          "blob_sha1": "e2ef43740eae0768f5522fbc2387fdc3d8558075"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/rust.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/rust.md",
+          "blob_sha1": "532b99cfebd5b157bf84ead88a488c8144612652"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/scala.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/scala.md",
+          "blob_sha1": "8b5ee23f30f9283ba2521e9c2dd4345aa09b4724"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/shell.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/shell.md",
+          "blob_sha1": "3829b60244887adebfab9cfafe1d736a7e5196ae"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/sql.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/sql.md",
+          "blob_sha1": "b012f1ac76a87e299b28e5e0c99ee6314cf6fa6d"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/swift.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/swift.md",
+          "blob_sha1": "0e2c97a787246c12e9da18d149aed918c5c0e9b8"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/terraform.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/terraform.md",
+          "blob_sha1": "f01fe5d9f928052640c5350431711a06b5ee76be"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/typescript.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/typescript.md",
+          "blob_sha1": "5d84c13333b60bc4e35aab624b033c93ca2ba572"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/yaml.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/yaml.md",
+          "blob_sha1": "27f9f564da5e5805f4a6246b5d88c9075f4473ac"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/en.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/en.md",
+          "blob_sha1": "f254e5a6dcc7048ff4165d5d53b9cb5a7fd7ce8a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/ja.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/ja.md",
+          "blob_sha1": "30eac60129543d3aa51b32b47b23194b490a7267"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/ko.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/ko.md",
+          "blob_sha1": "34d1736d977d8e2ae5747fa278be834060e19a07"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/ru.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/ru.md",
+          "blob_sha1": "1e34b6d3c0763b9badc1a6469273161c331af516"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/vi.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/vi.md",
+          "blob_sha1": "a77f787497c58cac2b6262781fc8a0c9558eeecc"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/zh-TW.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/zh-TW.md",
+          "blob_sha1": "65e220a2eaf0f5e138837408056ce7f33791cabb"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/zh.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/zh.md",
+          "blob_sha1": "ef02b5b7a09e2510fd6b2717460774bdbfbbace2"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/merge-batch-graphs.py",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/merge-batch-graphs.py",
+          "blob_sha1": "2a65c96eeba77722f5bf34f38203a4f308d6d0e2"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/merge-subdomain-graphs.py",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/merge-subdomain-graphs.py",
+          "blob_sha1": "7e53c628cae20c9c5f551f4ee1d9d18809b72426"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-chat/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-chat/SKILL.md",
+          "blob_sha1": "e12e917605ff1e78de5717acc6a9031a0e815ce3"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-dashboard/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-dashboard/SKILL.md",
+          "blob_sha1": "3f6bf5da1faec4fcddbe80e3bb38e77c1956196a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-diff/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-diff/SKILL.md",
+          "blob_sha1": "13880f31b183f03cace421f0c6fb1d1a66f4be0e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-domain/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-domain/SKILL.md",
+          "blob_sha1": "0e07c14b2368aace24d98a1c6db1efa67cd45d4e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-domain/extract-domain-context.py",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-domain/extract-domain-context.py",
+          "blob_sha1": "89a503e398bf31ddeca2d98b5c7e44ba226dd2c1"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-explain/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-explain/SKILL.md",
+          "blob_sha1": "540481fa255fb83511cb634443ea5331ed80033b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-figma/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-figma/SKILL.md",
+          "blob_sha1": "4f375c71b43d91b4ab9c942a98fc63582501654b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-knowledge/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-knowledge/SKILL.md",
+          "blob_sha1": "6a667012490e4b06c40f9fe1335b2c4cdb2cbb37"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-knowledge/merge-knowledge-graph.py",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-knowledge/merge-knowledge-graph.py",
+          "blob_sha1": "6e3f142acc3ad4abce35222d7b45e1f505bc73b9"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-knowledge/parse-knowledge-base.py",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-knowledge/parse-knowledge-base.py",
+          "blob_sha1": "cd16868960a7f7353d216444eb81e7ce29e2e7b0"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-onboard/SKILL.md",
+          "local_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-onboard/SKILL.md",
+          "blob_sha1": "58c6e1e2341fa312df90193de316c6c5c12ad6a2"
+        }
+      ],
+      "transpiler_output_hash": "sha256:1912fabc836d9eb017826549ed7c36210d1f677b89a7091626b85a69940f2466",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
+      "source_files": [
+        {
+          "upstream_path": "docs/incremental/source-evidence-audit.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/docs/incremental/source-evidence-audit.md",
+          "blob_sha1": "11948226cded0803ce46ca2efa6418a274244b1e"
+        },
+        {
+          "upstream_path": "docs/incremental/symbol-loss-validation.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/docs/incremental/symbol-loss-validation.md",
+          "blob_sha1": "0cbfe959cac0633ffb6a8fc814833c9137efc321"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/architecture-analyzer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/architecture-analyzer.md",
+          "blob_sha1": "d6201a10185779ca925ac4c286f9736a4126a2a2"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/article-analyzer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/article-analyzer.md",
+          "blob_sha1": "6b928e3dabb51b6a4f969903dee2bb8eefa28475"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/assemble-reviewer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/assemble-reviewer.md",
+          "blob_sha1": "8768d1c8e3744bc9a43bdf5460d6fa5b5e7b7229"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/code-lesson-writer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/code-lesson-writer.md",
+          "blob_sha1": "2e17d252648d642accd3cc076c6f250795e3f844"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/container-namer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/container-namer.md",
+          "blob_sha1": "36312a21b4a4c7dc44df6afa56af99d817047fef"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/design-analyzer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/design-analyzer.md",
+          "blob_sha1": "7b0ac5474c2014221d5127127aad38e905208abd"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/domain-analyzer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/domain-analyzer.md",
+          "blob_sha1": "c1e6934257d6b72ccf2baae7e92aa1c89f3a1943"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/file-analyzer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/file-analyzer.md",
+          "blob_sha1": "be8d13766dd10954b75f0b452b8ec0a036d38573"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/graph-reviewer.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/graph-reviewer.md",
+          "blob_sha1": "ea57e3e44a5a31f3f8533be1657fb97d2b892716"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/knowledge-graph-guide.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/knowledge-graph-guide.md",
+          "blob_sha1": "8ed3927e2a2a6365c93c043cf5866ff9668bce93"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/project-scanner.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/project-scanner.md",
+          "blob_sha1": "69d6b62aefd9de9184c839ca9441ba37236de36b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/agents/tour-builder.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/agents/tour-builder.md",
+          "blob_sha1": "c953ef0c667fcc8c7c5f5ab877c78b7535c94478"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/hooks/auto-update-prompt.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/hooks/auto-update-prompt.md",
+          "blob_sha1": "58d195f1c8d2fd8f38aaea589564bd4aa091e944"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/hooks/hooks.json",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/hooks/hooks.json",
+          "blob_sha1": "6ee8e8aafc31f4cfc20ae6806297a4704e4af63c"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/SKILL.md",
+          "blob_sha1": "ed1a411db07fb864f4bb0cf69452b6f4a9362e4a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/django.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/django.md",
+          "blob_sha1": "db4ea84197b13d5427ddff1866c7dd4f5ee1fd75"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/express.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/express.md",
+          "blob_sha1": "29703541f46554ab0f56e836f125b81d4ddf5481"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/fastapi.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/fastapi.md",
+          "blob_sha1": "79431a2668ff24796e88970a1e8f7ae4adc0f533"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/flask.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/flask.md",
+          "blob_sha1": "b1df89f0a641fc3e143f2ce96bc927dff1a6899e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/gin.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/gin.md",
+          "blob_sha1": "494c27d041822be5d1cfb068862bcd8a920ad354"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/nextjs.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/nextjs.md",
+          "blob_sha1": "6b9a93ca94a1701e2403f662249bd67d003dd676"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/rails.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/rails.md",
+          "blob_sha1": "570ef10ca7ebc1256ac1334f00765f4952daa7cd"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/react.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/react.md",
+          "blob_sha1": "d36eb3968c151ec092806afb9b36115332edae6e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/spring.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/spring.md",
+          "blob_sha1": "0c5bac4c91d9ac203031aab4d116502975ed24fb"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/frameworks/vue.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/frameworks/vue.md",
+          "blob_sha1": "fdd34191299444117d9df288692074aab995cdc8"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/cpp.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/cpp.md",
+          "blob_sha1": "7fae512b4831b14568e27c32a04047c21434ffff"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/csharp.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/csharp.md",
+          "blob_sha1": "f31f0ebe169b8abb7bc71c0b5f34deb2bb3753e3"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/css.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/css.md",
+          "blob_sha1": "7bdb8f90d65168217d03ccfefa11f2b8113b2137"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/dockerfile.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/dockerfile.md",
+          "blob_sha1": "1bca3a9f0642d6afa64d2ada329a487c2df1f646"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/go.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/go.md",
+          "blob_sha1": "82c043f6364f432e78b5cb358724fa37a5d0cb12"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/graphql.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/graphql.md",
+          "blob_sha1": "c32631c5beae6b4e53ce3126c42968173c389b3d"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/html.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/html.md",
+          "blob_sha1": "c87ff39771a8609b39209c05adb28a57c77ac43b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/java.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/java.md",
+          "blob_sha1": "8912c6a048f1ab76afe27f5917c9f893b3af8bce"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/javascript.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/javascript.md",
+          "blob_sha1": "d522ebcaa84f5b9859f7480bed6176241a36f2eb"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/json.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/json.md",
+          "blob_sha1": "a2e9342858026d621d7382a6043ab82480059f64"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/kotlin.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/kotlin.md",
+          "blob_sha1": "a665c8c803a219bf42f0f482efd4c9a94b4f1570"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/markdown.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/markdown.md",
+          "blob_sha1": "0fbc2f62fa08d4685d7a7aefa5c9edac86d99f28"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/php.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/php.md",
+          "blob_sha1": "3db0262170c65906d7f5e707dde16ef6eb1b762a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/protobuf.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/protobuf.md",
+          "blob_sha1": "2a89cb62c293563f6a57b680be7475985ab61e7c"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/python.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/python.md",
+          "blob_sha1": "c73f16f19ef2df6c784caea0bdc64ef142e8e1d3"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/ruby.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/ruby.md",
+          "blob_sha1": "e2ef43740eae0768f5522fbc2387fdc3d8558075"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/rust.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/rust.md",
+          "blob_sha1": "532b99cfebd5b157bf84ead88a488c8144612652"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/scala.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/scala.md",
+          "blob_sha1": "8b5ee23f30f9283ba2521e9c2dd4345aa09b4724"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/shell.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/shell.md",
+          "blob_sha1": "3829b60244887adebfab9cfafe1d736a7e5196ae"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/sql.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/sql.md",
+          "blob_sha1": "b012f1ac76a87e299b28e5e0c99ee6314cf6fa6d"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/swift.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/swift.md",
+          "blob_sha1": "0e2c97a787246c12e9da18d149aed918c5c0e9b8"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/terraform.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/terraform.md",
+          "blob_sha1": "f01fe5d9f928052640c5350431711a06b5ee76be"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/typescript.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/typescript.md",
+          "blob_sha1": "5d84c13333b60bc4e35aab624b033c93ca2ba572"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/languages/yaml.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/languages/yaml.md",
+          "blob_sha1": "27f9f564da5e5805f4a6246b5d88c9075f4473ac"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/en.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/en.md",
+          "blob_sha1": "f254e5a6dcc7048ff4165d5d53b9cb5a7fd7ce8a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/ja.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/ja.md",
+          "blob_sha1": "30eac60129543d3aa51b32b47b23194b490a7267"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/ko.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/ko.md",
+          "blob_sha1": "34d1736d977d8e2ae5747fa278be834060e19a07"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/ru.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/ru.md",
+          "blob_sha1": "1e34b6d3c0763b9badc1a6469273161c331af516"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/vi.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/vi.md",
+          "blob_sha1": "a77f787497c58cac2b6262781fc8a0c9558eeecc"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/zh-TW.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/zh-TW.md",
+          "blob_sha1": "65e220a2eaf0f5e138837408056ce7f33791cabb"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/locales/zh.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/locales/zh.md",
+          "blob_sha1": "ef02b5b7a09e2510fd6b2717460774bdbfbbace2"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/merge-batch-graphs.py",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/merge-batch-graphs.py",
+          "blob_sha1": "2a65c96eeba77722f5bf34f38203a4f308d6d0e2"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand/merge-subdomain-graphs.py",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand/merge-subdomain-graphs.py",
+          "blob_sha1": "7e53c628cae20c9c5f551f4ee1d9d18809b72426"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-chat/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-chat/SKILL.md",
+          "blob_sha1": "e12e917605ff1e78de5717acc6a9031a0e815ce3"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-dashboard/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-dashboard/SKILL.md",
+          "blob_sha1": "3f6bf5da1faec4fcddbe80e3bb38e77c1956196a"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-diff/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-diff/SKILL.md",
+          "blob_sha1": "13880f31b183f03cace421f0c6fb1d1a66f4be0e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-domain/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-domain/SKILL.md",
+          "blob_sha1": "0e07c14b2368aace24d98a1c6db1efa67cd45d4e"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-domain/extract-domain-context.py",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-domain/extract-domain-context.py",
+          "blob_sha1": "89a503e398bf31ddeca2d98b5c7e44ba226dd2c1"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-explain/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-explain/SKILL.md",
+          "blob_sha1": "540481fa255fb83511cb634443ea5331ed80033b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-figma/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-figma/SKILL.md",
+          "blob_sha1": "4f375c71b43d91b4ab9c942a98fc63582501654b"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-knowledge/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-knowledge/SKILL.md",
+          "blob_sha1": "6a667012490e4b06c40f9fe1335b2c4cdb2cbb37"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-knowledge/merge-knowledge-graph.py",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-knowledge/merge-knowledge-graph.py",
+          "blob_sha1": "6e3f142acc3ad4abce35222d7b45e1f505bc73b9"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-knowledge/parse-knowledge-base.py",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-knowledge/parse-knowledge-base.py",
+          "blob_sha1": "cd16868960a7f7353d216444eb81e7ce29e2e7b0"
+        },
+        {
+          "upstream_path": "understand-anything-plugin/skills/understand-onboard/SKILL.md",
+          "vendor_path": "vendor/upstream/Egonex-AI__Understand-Anything/understand-anything-plugin/skills/understand-onboard/SKILL.md",
+          "blob_sha1": "58c6e1e2341fa312df90193de316c6c5c12ad6a2"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "repo": "cloudflare/security-audit-skill",
+      "sha": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6",
+      "baseline_sha": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6",
+      "vendored_at": "2026-12-13",
+      "license": "MIT",
+      "status": "vendored",
+      "skip_reason": null,
+      "files": [
+        {
+          "upstream_path": "skills/security-audit/AI-AND-LLM.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/AI-AND-LLM.md",
+          "blob_sha1": "a2071c3d5e528454ad62490367a880aa56777aa1"
+        },
+        {
+          "upstream_path": "skills/security-audit/ATTACK-CLASSES.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/ATTACK-CLASSES.md",
+          "blob_sha1": "b8365cddcb3e85e38daed0310f86a4f3c428e708"
+        },
+        {
+          "upstream_path": "skills/security-audit/CLIENT-SIDE.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/CLIENT-SIDE.md",
+          "blob_sha1": "5c0a3db8e274bad9e4d05bee281969a4fd07c109"
+        },
+        {
+          "upstream_path": "skills/security-audit/CLOUD-AND-DEPLOYMENT.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/CLOUD-AND-DEPLOYMENT.md",
+          "blob_sha1": "5e58e68079a952b7d7bdf880263715ebbc6ff5fc"
+        },
+        {
+          "upstream_path": "skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+          "blob_sha1": "acf89b2209c60f5151e51317752324dca4c35448"
+        },
+        {
+          "upstream_path": "skills/security-audit/DELEGATION.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DELEGATION.md",
+          "blob_sha1": "8b311a8faed6c6d6fd304c9058594d0c3e4b0065"
+        },
+        {
+          "upstream_path": "skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+          "blob_sha1": "da75ef881826ba4eb773d1b1e0b7a9ae0cc53a51"
+        },
+        {
+          "upstream_path": "skills/security-audit/DIFF-REVIEW.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DIFF-REVIEW.md",
+          "blob_sha1": "54063fe6b53703f4a9c97ae6f1bf452929107c82"
+        },
+        {
+          "upstream_path": "skills/security-audit/FRAMEWORK-DEFAULTS.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/FRAMEWORK-DEFAULTS.md",
+          "blob_sha1": "710804694181627f90fd89abe32693cdb8e18f71"
+        },
+        {
+          "upstream_path": "skills/security-audit/HUNTING.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/HUNTING.md",
+          "blob_sha1": "ac5df6b2ce207f9f6cf782a0b6ee140ed51e3a7f"
+        },
+        {
+          "upstream_path": "skills/security-audit/MEMORY-SAFETY-AND-BINARY.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md",
+          "blob_sha1": "ded747153a1dab0fadb269af4e1032dc584253c8"
+        },
+        {
+          "upstream_path": "skills/security-audit/ORG-CONTEXT-TEMPLATE.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/ORG-CONTEXT-TEMPLATE.md",
+          "blob_sha1": "76cb9806155fff46a3ef621dac458e0ce36d251d"
+        },
+        {
+          "upstream_path": "skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+          "blob_sha1": "c635e466a5b942284638c1526feefdd640b70e37"
+        },
+        {
+          "upstream_path": "skills/security-audit/RECONNAISSANCE.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/RECONNAISSANCE.md",
+          "blob_sha1": "dd40b27d3c1a18185070ee8068724c88001ba971"
+        },
+        {
+          "upstream_path": "skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+          "blob_sha1": "0e151553a7b014dde9e87a9daac17a2a60294a55"
+        },
+        {
+          "upstream_path": "skills/security-audit/SKILL.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/SKILL.md",
+          "blob_sha1": "89cb93dab31ea15a87e178056bfc1885b59272b6"
+        },
+        {
+          "upstream_path": "skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+          "blob_sha1": "b58abcb65668809637029ef1a8ba35d3028dd8c8"
+        },
+        {
+          "upstream_path": "skills/security-audit/THREAT-MODEL.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/THREAT-MODEL.md",
+          "blob_sha1": "7fe18099e4c3c1210958973c26b0605f0033df57"
+        },
+        {
+          "upstream_path": "skills/security-audit/UNIT-REVIEW.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/UNIT-REVIEW.md",
+          "blob_sha1": "5fff948a96a65de7ff6e670a13af71afc48490a8"
+        },
+        {
+          "upstream_path": "skills/security-audit/VALIDATION-AND-REPORTING.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/VALIDATION-AND-REPORTING.md",
+          "blob_sha1": "b692059e179e2c25408d0904aea2b3a9227caa4b"
+        },
+        {
+          "upstream_path": "skills/security-audit/WEB-PROTOCOL-AND-AUTH.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md",
+          "blob_sha1": "2353a21f056890d307534475a2279657c09895db"
+        },
+        {
+          "upstream_path": "skills/security-audit/delegate/omp-audit-reader.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/delegate/omp-audit-reader.md",
+          "blob_sha1": "f40e3f4a109ab887b33a6af233a7af3ecd0b5b13"
+        },
+        {
+          "upstream_path": "skills/security-audit/delegate/omp-source.py",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/delegate/omp-source.py",
+          "blob_sha1": "5622cd21b8a549e26293d8057dde9d86da07cde0"
+        },
+        {
+          "upstream_path": "skills/security-audit/delegate/omp-source.test.py",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/delegate/omp-source.test.py",
+          "blob_sha1": "3100455b9912968497b376cc8698225a30387710"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/examples/github-actions.yml",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/examples/github-actions.yml",
+          "blob_sha1": "18cfdb8023410994ba46e33427618431e91be4b0"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/examples/gitlab-ci.yml",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/examples/gitlab-ci.yml",
+          "blob_sha1": "7287e0db162e2de33238b24288862cd57e5dbf56"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/instructions.host.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/instructions.host.md",
+          "blob_sha1": "a1e9fcae45e922f80fb04d90d3d69fa3f13bf79d"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/instructions.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/instructions.md",
+          "blob_sha1": "93a283c490eb90b443e0502e7639a2c7e1c1493d"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/review-schema.json",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/review-schema.json",
+          "blob_sha1": "dc87d01040046e85d4b0adfe54ed4106d3998ea2"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/verify.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/verify.md",
+          "blob_sha1": "c37e6c0f69bfd394187b8978eac3d34fb5bf967e"
+        },
+        {
+          "upstream_path": "skills/security-audit/prompt-parts.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/prompt-parts.md",
+          "blob_sha1": "37cb02a919bc4dc65e16fa04b253e9dc81a2ebd9"
+        },
+        {
+          "upstream_path": "skills/security-audit/report-schema.json",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/report-schema.json",
+          "blob_sha1": "55815a3687a45fff63d8ebf20068611bd6ad6d9a"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/candidate-rules.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/candidate-rules.md",
+          "blob_sha1": "72e1b8835d9a19a8f1f662e25159b90411a4f54e"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/chain.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/chain.md",
+          "blob_sha1": "689bf4310cdbda003ac4ec6429cecac5ee487566"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/cross-unit.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/cross-unit.md",
+          "blob_sha1": "c56833a76c97d7cf275dcef0fe6567457ce82a61"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/dep-parser.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/dep-parser.md",
+          "blob_sha1": "e3277558afd6df1c7aafe4094d651911fede55e8"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/entry-group.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/entry-group.md",
+          "blob_sha1": "c42683df239a17e26744601cb8f159160a7bcea8"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/entry-inventory.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/entry-inventory.md",
+          "blob_sha1": "6d90e1536215be995f740d2f8b55e2fb6b95045d"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/examples/github-actions.yml",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/examples/github-actions.yml",
+          "blob_sha1": "6c81fb5b572c00a82c1aff85b91f9d5244f6a8ce"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/examples/gitlab-ci.yml",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/examples/gitlab-ci.yml",
+          "blob_sha1": "a19231f31d6b241772a19d2645555083111d8e23"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/instructions.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/instructions.md",
+          "blob_sha1": "eb7de6cfd3b1148800d7d430ff46eb786f20879a"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/lifecycle-flow.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/lifecycle-flow.md",
+          "blob_sha1": "07a198d2b91a3ad28e77cc34906d72a7fe09f7f7"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/lifecycle-inventory.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/lifecycle-inventory.md",
+          "blob_sha1": "845588c157fc259b521bbef89e9213e133dd4a33"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/variant.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/variant.md",
+          "blob_sha1": "559f9743ac78296ef6fa52b4d39377b9423c32b4"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/verify.md",
+          "local_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/verify.md",
+          "blob_sha1": "46d3657fa4e5e2e7174362bb829a7fcd3dd77104"
+        }
+      ],
+      "transpiler_output_hash": "sha256:b6c9f749b08f1107efaf21db354dfe33c5054a335aeeb95dd2b8c122429c8757",
+      "last_verified_at": "2026-12-13T02:34:53+00:00",
+      "source_files": [
+        {
+          "upstream_path": "skills/security-audit/AI-AND-LLM.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/AI-AND-LLM.md",
+          "blob_sha1": "a2071c3d5e528454ad62490367a880aa56777aa1"
+        },
+        {
+          "upstream_path": "skills/security-audit/ATTACK-CLASSES.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/ATTACK-CLASSES.md",
+          "blob_sha1": "b8365cddcb3e85e38daed0310f86a4f3c428e708"
+        },
+        {
+          "upstream_path": "skills/security-audit/CLIENT-SIDE.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/CLIENT-SIDE.md",
+          "blob_sha1": "5c0a3db8e274bad9e4d05bee281969a4fd07c109"
+        },
+        {
+          "upstream_path": "skills/security-audit/CLOUD-AND-DEPLOYMENT.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/CLOUD-AND-DEPLOYMENT.md",
+          "blob_sha1": "5e58e68079a952b7d7bdf880263715ebbc6ff5fc"
+        },
+        {
+          "upstream_path": "skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+          "blob_sha1": "acf89b2209c60f5151e51317752324dca4c35448"
+        },
+        {
+          "upstream_path": "skills/security-audit/DELEGATION.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DELEGATION.md",
+          "blob_sha1": "8b311a8faed6c6d6fd304c9058594d0c3e4b0065"
+        },
+        {
+          "upstream_path": "skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+          "blob_sha1": "da75ef881826ba4eb773d1b1e0b7a9ae0cc53a51"
+        },
+        {
+          "upstream_path": "skills/security-audit/DIFF-REVIEW.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/DIFF-REVIEW.md",
+          "blob_sha1": "54063fe6b53703f4a9c97ae6f1bf452929107c82"
+        },
+        {
+          "upstream_path": "skills/security-audit/FRAMEWORK-DEFAULTS.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/FRAMEWORK-DEFAULTS.md",
+          "blob_sha1": "710804694181627f90fd89abe32693cdb8e18f71"
+        },
+        {
+          "upstream_path": "skills/security-audit/HUNTING.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/HUNTING.md",
+          "blob_sha1": "ac5df6b2ce207f9f6cf782a0b6ee140ed51e3a7f"
+        },
+        {
+          "upstream_path": "skills/security-audit/MEMORY-SAFETY-AND-BINARY.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md",
+          "blob_sha1": "ded747153a1dab0fadb269af4e1032dc584253c8"
+        },
+        {
+          "upstream_path": "skills/security-audit/ORG-CONTEXT-TEMPLATE.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/ORG-CONTEXT-TEMPLATE.md",
+          "blob_sha1": "76cb9806155fff46a3ef621dac458e0ce36d251d"
+        },
+        {
+          "upstream_path": "skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+          "blob_sha1": "c635e466a5b942284638c1526feefdd640b70e37"
+        },
+        {
+          "upstream_path": "skills/security-audit/RECONNAISSANCE.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/RECONNAISSANCE.md",
+          "blob_sha1": "dd40b27d3c1a18185070ee8068724c88001ba971"
+        },
+        {
+          "upstream_path": "skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+          "blob_sha1": "0e151553a7b014dde9e87a9daac17a2a60294a55"
+        },
+        {
+          "upstream_path": "skills/security-audit/SKILL.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/SKILL.md",
+          "blob_sha1": "89cb93dab31ea15a87e178056bfc1885b59272b6"
+        },
+        {
+          "upstream_path": "skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+          "blob_sha1": "b58abcb65668809637029ef1a8ba35d3028dd8c8"
+        },
+        {
+          "upstream_path": "skills/security-audit/THREAT-MODEL.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/THREAT-MODEL.md",
+          "blob_sha1": "7fe18099e4c3c1210958973c26b0605f0033df57"
+        },
+        {
+          "upstream_path": "skills/security-audit/UNIT-REVIEW.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/UNIT-REVIEW.md",
+          "blob_sha1": "5fff948a96a65de7ff6e670a13af71afc48490a8"
+        },
+        {
+          "upstream_path": "skills/security-audit/VALIDATION-AND-REPORTING.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/VALIDATION-AND-REPORTING.md",
+          "blob_sha1": "b692059e179e2c25408d0904aea2b3a9227caa4b"
+        },
+        {
+          "upstream_path": "skills/security-audit/WEB-PROTOCOL-AND-AUTH.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md",
+          "blob_sha1": "2353a21f056890d307534475a2279657c09895db"
+        },
+        {
+          "upstream_path": "skills/security-audit/delegate/omp-audit-reader.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/delegate/omp-audit-reader.md",
+          "blob_sha1": "f40e3f4a109ab887b33a6af233a7af3ecd0b5b13"
+        },
+        {
+          "upstream_path": "skills/security-audit/delegate/omp-source.py",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/delegate/omp-source.py",
+          "blob_sha1": "5622cd21b8a549e26293d8057dde9d86da07cde0"
+        },
+        {
+          "upstream_path": "skills/security-audit/delegate/omp-source.test.py",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/delegate/omp-source.test.py",
+          "blob_sha1": "3100455b9912968497b376cc8698225a30387710"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/examples/github-actions.yml",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/examples/github-actions.yml",
+          "blob_sha1": "18cfdb8023410994ba46e33427618431e91be4b0"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/examples/gitlab-ci.yml",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/examples/gitlab-ci.yml",
+          "blob_sha1": "7287e0db162e2de33238b24288862cd57e5dbf56"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/instructions.host.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/instructions.host.md",
+          "blob_sha1": "a1e9fcae45e922f80fb04d90d3d69fa3f13bf79d"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/instructions.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/instructions.md",
+          "blob_sha1": "93a283c490eb90b443e0502e7639a2c7e1c1493d"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/review-schema.json",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/review-schema.json",
+          "blob_sha1": "dc87d01040046e85d4b0adfe54ed4106d3998ea2"
+        },
+        {
+          "upstream_path": "skills/security-audit/diff-review/verify.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/diff-review/verify.md",
+          "blob_sha1": "c37e6c0f69bfd394187b8978eac3d34fb5bf967e"
+        },
+        {
+          "upstream_path": "skills/security-audit/prompt-parts.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/prompt-parts.md",
+          "blob_sha1": "37cb02a919bc4dc65e16fa04b253e9dc81a2ebd9"
+        },
+        {
+          "upstream_path": "skills/security-audit/report-schema.json",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/report-schema.json",
+          "blob_sha1": "55815a3687a45fff63d8ebf20068611bd6ad6d9a"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/candidate-rules.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/candidate-rules.md",
+          "blob_sha1": "72e1b8835d9a19a8f1f662e25159b90411a4f54e"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/chain.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/chain.md",
+          "blob_sha1": "689bf4310cdbda003ac4ec6429cecac5ee487566"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/cross-unit.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/cross-unit.md",
+          "blob_sha1": "c56833a76c97d7cf275dcef0fe6567457ce82a61"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/dep-parser.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/dep-parser.md",
+          "blob_sha1": "e3277558afd6df1c7aafe4094d651911fede55e8"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/entry-group.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/entry-group.md",
+          "blob_sha1": "c42683df239a17e26744601cb8f159160a7bcea8"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/entry-inventory.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/entry-inventory.md",
+          "blob_sha1": "6d90e1536215be995f740d2f8b55e2fb6b95045d"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/examples/github-actions.yml",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/examples/github-actions.yml",
+          "blob_sha1": "6c81fb5b572c00a82c1aff85b91f9d5244f6a8ce"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/examples/gitlab-ci.yml",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/examples/gitlab-ci.yml",
+          "blob_sha1": "a19231f31d6b241772a19d2645555083111d8e23"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/instructions.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/instructions.md",
+          "blob_sha1": "eb7de6cfd3b1148800d7d430ff46eb786f20879a"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/lifecycle-flow.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/lifecycle-flow.md",
+          "blob_sha1": "07a198d2b91a3ad28e77cc34906d72a7fe09f7f7"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/lifecycle-inventory.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/lifecycle-inventory.md",
+          "blob_sha1": "845588c157fc259b521bbef89e9213e133dd4a33"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/variant.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/variant.md",
+          "blob_sha1": "559f9743ac78296ef6fa52b4d39377b9423c32b4"
+        },
+        {
+          "upstream_path": "skills/security-audit/unit-review/verify.md",
+          "vendor_path": "vendor/upstream/cloudflare__security-audit-skill/skills/security-audit/unit-review/verify.md",
+          "blob_sha1": "46d3657fa4e5e2e7174362bb829a7fcd3dd77104"
+        }
+      ]
     }
   ]
 }

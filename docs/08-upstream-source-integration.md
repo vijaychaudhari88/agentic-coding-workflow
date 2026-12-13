@@ -178,6 +178,8 @@ It is reference material. It is **not** installed into user workspaces.
 
 Allowed: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, CC0-1.0.
 
+Enforcement is currently **disabled** by explicit user decision (`LICENSE_GATE_ENFORCED = False`): the license of every source is still detected and recorded in the manifest and `NOTICE.md`, but a non-allowlisted license no longer skips the snapshot. See [`11-adoption-protocol.md`](11-adoption-protocol.md) §4.
+
 Everything else is skipped with a recorded reason, because copying is redistribution:
 
 - no license file → all rights reserved (`cursor/plugins`, `babyagi`)

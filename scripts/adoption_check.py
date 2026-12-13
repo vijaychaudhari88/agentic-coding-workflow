@@ -36,6 +36,9 @@ DERIVED_SKILLS = (
 )
 ATTRIBUTION_MARKER = "Sources and References"
 ALLOWED_LICENSES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0"}
+# Enforcement switch. Disabled 2026-12-13 by explicit user decision: licenses are
+# still detected and reported, but never fail the gate.
+LICENSE_GATE_ENFORCED = False
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 PHASES = {f"P{i}" for i in range(1, 10)}
 RECORD_SECTIONS = ("## S0 Intake", "## S1 Screen", "## S2 Fit", "## Decision", "## S7 Evidence")
@@ -152,10 +155,18 @@ def check_manifest(root: Path, sources: list[dict[str, Any]], findings: list[dic
             add(findings, "ERROR", "STATUS_INVALID", f"{repo}: unknown status {status!r}")
             continue
         if entry.get("license") not in ALLOWED_LICENSES:
-            add(findings, "ERROR", "LICENSE_NOT_ALLOWED",
-                f"{repo}: vendored under non-allowlisted license {entry.get('license')!r}")
+            override = str(entry.get("license_override") or "").strip()
+            if override:
+                add(findings, "NOTE", "LICENSE_NOT_ALLOWED",
+                    f"{repo}: vendored under non-allowlisted license {entry.get('license')!r} by explicit override: {override}")
+            elif not LICENSE_GATE_ENFORCED:
+                add(findings, "NOTE", "LICENSE_NOT_ALLOWED",
+                    f"{repo}: vendored under non-allowlisted license {entry.get('license')!r} (license gate disabled)")
+            else:
+                add(findings, "ERROR", "LICENSE_NOT_ALLOWED",
+                    f"{repo}: vendored under non-allowlisted license {entry.get('license')!r}")
         vendor_dir = root / VENDOR_ROOT / repo_dirname(repo)
-        if not (vendor_dir / "LICENSE").is_file():
+        if not (vendor_dir / "LICENSE").is_file() and LICENSE_GATE_ENFORCED and not entry.get("license_override"):
             add(findings, "ERROR", "LICENSE_FILE_MISSING", f"{repo}: {vendor_dir / 'LICENSE'} missing")
         files = entry.get("files") or []
         if not files:

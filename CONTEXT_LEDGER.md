@@ -45,7 +45,7 @@ Canonical state anchor protected across context compaction cycles. Update before
 ## 4. Architectural Invariants
 - `AGENTS.md` must stay strictly `< 200` lines and remain static within sessions (prefix-cache preservation).
 - `SKILL.md` frontmatter `name` must match parent directory name; `allowed-tools` must be a space-separated string.
-- New external material follows `docs/11-adoption-protocol.md`; a registry entry, pinned snapshot, and adoption record must stay consistent or `scripts/adoption_check.py` fails the gate.
+- New external material follows `docs/11-adoption-protocol.md`; a registry entry, pinned snapshot, and adoption record must stay consistent or `scripts/adoption_check.py` fails the gate. License-gate enforcement is disabled (`LICENSE_GATE_ENFORCED = False`, user decision 2026-12-13); licenses are still detected and recorded in `vendor-manifest.json` and `NOTICE.md`.
 - Original PDFs in `~/.antigem/uploads/` are read-only; verbatim extractions go under `research-study/<slug>/_extract/`.
 - Termux/Android environment: use `$TMPDIR` (`/data/user/0/ai.antigem/files/usr/tmp`), never `/tmp`.
 - Claims in `research-study/` are graded `[A]`/`[B]`/`[C]`/`[X]` and verified offline against local tools (`rtk`, `OmniRoute`, `graphify`, `jcodemunch`) and `temp_repos/`.
