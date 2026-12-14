@@ -316,6 +316,29 @@ class TestAllrounderDefectFixes(unittest.TestCase):
             self.assertIn("p2\t../../etc/hostname\toutdated00000000\tescape\toutside", synced)
             self.assertTrue(any(line.startswith("p1\tapp.py\t") and line.endswith("\tverified") for line in synced))
 
+    def test_verify_ledger_from_artifacts_materializes_tsv(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "workflow-run").mkdir()
+            (root / "workflow-run" / "P1-substrate.md").write_text("# P1\n", encoding="utf-8")
+            (root / "CONTEXT_LEDGER.md").write_text(
+                "# Ledger\n\n## 7. Phase Artifact Registry\n"
+                "| Phase | Artifact Path | Status |\n|-------|---------------|--------|\n"
+                "| P1 | workflow-run/P1-substrate.md | PASS |\n"
+                "| P2 | workflow-run/P2-triage.md | PASS |\n",
+                encoding="utf-8",
+            )
+            res = allrounder.run_verify_ledger(root, from_artifacts=True, sync=True)
+            tsv = root / "verify" / "ledger.tsv"
+            self.assertTrue(tsv.is_file())
+            lines = tsv.read_text(encoding="utf-8").splitlines()
+            self.assertIn("id\tfile\tsha256\tproperty\tstatus", lines)
+            self.assertTrue(any(ln.startswith("P1\tworkflow-run/P1-substrate.md\t") and ln.endswith("\tverified") for ln in lines))
+            self.assertTrue(any(ln.startswith("P2\tworkflow-run/P2-triage.md\t") and ln.endswith("\tmissing") for ln in lines))
+            self.assertEqual(res["missing"], ["P2"])
+            gate = allrounder.run_check_gate(root, strict_ledger=True)
+            self.assertNotIn("verify/ledger.tsv not found", "\n".join(gate["warnings"]))
+
     def test_proxy_only_heuristic_keeps_legitimate_commands(self) -> None:
         self.assertFalse(allrounder._is_proxy_only_command("echo building && make test"))
         self.assertFalse(allrounder._is_proxy_only_command("python3 -m unittest workflows/allrounder/tests/test_allrounder.py"))

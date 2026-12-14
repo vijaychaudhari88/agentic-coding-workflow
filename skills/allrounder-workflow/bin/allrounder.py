@@ -1877,6 +1877,7 @@ def run_verify_ledger(root: Path, ledger_rel: str = "verify/ledger.tsv", sync: b
     
     If from_artifacts=True, reconstructs expected ledger from workflow-run/ artifacts
     and diffs against CONTEXT_LEDGER.md (reconcile mode for crash recovery).
+    With sync=True, also materializes verify/ledger.tsv from the artifact registry.
     """
     root_path = root.resolve()
     
@@ -1922,6 +1923,20 @@ def run_verify_ledger(root: Path, ledger_rel: str = "verify/ledger.tsv", sync: b
                 entries.append({"id": phase, "file": artifact_path, "sha256": "", "property": expected_status, "status": "missing"})
                 missing.append(phase)
         
+        if sync:
+            tsv_path = root_path / ledger_rel
+            tsv_path.parent.mkdir(parents=True, exist_ok=True)
+            rows = [
+                "# verification ledger (generated from workflow-run artifacts)",
+                "# regenerate: allrounder.py verify-ledger --from-artifacts --sync",
+                "id\tfile\tsha256\tproperty\tstatus",
+            ]
+            rows.extend(
+                f"{e['id']}\t{e['file']}\t{e['sha256']}\t{e['property']}\t{e['status']}"
+                for e in entries
+            )
+            tsv_path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
         return {
             "passed": len(missing) == 0,
             "ledger": str(ledger),
